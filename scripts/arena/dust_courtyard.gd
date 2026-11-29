@@ -75,7 +75,9 @@ func _build_ground_and_walls() -> void:
 func _build_t_spawn_and_hallway() -> void:
 	# --- T-Spawn Plaza (South: X: -30 to -10, Z: 18 to 32; paver top at +0.015) ---
 	ArenaKit.box(geometry, Vector3(20.0, 0.3, 14.0), Vector3(-20.0, -0.135, 25.0), PAVER)
-	ArenaKit.box(geometry, Vector3(20.0, 0.06, 0.4), Vector3(-20.0, 0.03, 18.0), SANDSTONE_DARK)
+	# Decorative flush curb border split clear of Underpass (X: -15.5..-10.5) and Hallway (X: -26.7..-21.3)
+	ArenaKit.deco_box(decor, Vector3(3.3, 0.03, 0.4), Vector3(-28.35, 0.015, 18.0), SANDSTONE_DARK)
+	ArenaKit.deco_box(decor, Vector3(5.8, 0.03, 0.4), Vector3(-18.4, 0.015, 18.0), SANDSTONE_DARK)
 
 	# High-poly T-Spawn staging equipment: pallets, stacked crates, barrels, and terracotta urns
 	ArenaKit.pallet(geometry, Vector3(-24.0, 0.015, 26.0))
@@ -127,30 +129,30 @@ func _build_t_spawn_and_hallway() -> void:
 	ArenaKit.box(geometry, Vector3(0.2, 3.2, 1.4), Vector3(-9.5, 3.1, -8.0 - 1.3), CRATE_WOOD, Vector3(0.0, 32.0, 0.0), ArenaKit.SurfaceType.WOOD)
 	ArenaKit.box(geometry, Vector3(0.2, 3.2, 1.4), Vector3(-9.5, 3.1, -8.0 + 1.3), CRATE_WOOD, Vector3(0.0, -32.0, 0.0), ArenaKit.SurfaceType.WOOD)
 
-	# Ramp descending from Double Doors (Y = 1.5) down to Central Intersection (Y = 1.0)
-	ArenaKit.ramp(geometry, Vector3(-9.0, 1.5, -8.0), Vector3(-6.0, 1.0, -8.0), hall_w, SANDSTONE)
+	# Ramp descending from Double Doors flush at Hallway edge (X = -8.0, Y = 1.5) down to Central Intersection (X = -5.5, Y = 1.0)
+	ArenaKit.ramp(geometry, Vector3(-8.0, 1.5, -8.0), Vector3(-5.5, 1.0, -8.0), hall_w, SANDSTONE)
 
 
 func _build_underpass_and_bridge() -> void:
 	# --- The Sunken Underpass Trench (depth Y = -2.5) ---
 	var tun_w := 5.0
-	# Shallow decline ramp from T-Spawn (X = -13.0, Z = 20.0, Y = 0.015) down to (X = -13.0, Z = 11.0, Y = -2.5)
-	ArenaKit.ramp(geometry, Vector3(-13.0, 0.015, 20.0), Vector3(-13.0, -2.5, 11.0), tun_w, SANDSTONE)
+	# Smooth decline ramp starting flush at T-Spawn Plaza north edge (Z = 18.0, Y = 0.015) down to (Z = 11.0, Y = -2.5)
+	ArenaKit.ramp(geometry, Vector3(-13.0, 0.015, 18.0), Vector3(-13.0, -2.5, 11.0), tun_w, SANDSTONE)
 
-	# Continuous straight underpass canal running South to North (Z: 11.0 down to -7.0 at Y = -2.5)
-	var tun_len := 18.0
-	ArenaKit.box(geometry, Vector3(tun_w, 0.4, tun_len), Vector3(-13.0, -2.7, 2.0), PAVER)
+	# Continuous straight underpass canal + full L-turn elbow floor (X: -15.5..-10.5, Z: -12.2..11.0 at Y = -2.5)
+	ArenaKit.box(geometry, Vector3(tun_w, 0.4, 23.2), Vector3(-13.0, -2.7, -0.6), PAVER)
 
-	# Sturdy retaining stone walls flanking the sunken underpass
-	var ret_h := 3.8
-	# Left retaining wall (X = -15.95, runs from Z = 20.0 to Z = -13.0)
-	ArenaKit.box(geometry, Vector3(0.9, ret_h, 33.0), Vector3(-13.0 - tun_w * 0.5 - 0.45, -0.8, 3.5), SANDSTONE_DARK)
-	# Right retaining wall (X = -10.05, runs from Z = 20.0 to Z = -6.0)
-	ArenaKit.box(geometry, Vector3(0.9, ret_h, 26.0), Vector3(-13.0 + tun_w * 0.5 + 0.45, -0.8, 7.0), SANDSTONE_DARK)
+	# Sturdy retaining stone walls extending deep into bedrock (Y: -4.2..+1.1) so under-map access is impossible
+	var ret_h := 5.3
+	var ret_y := -1.55
+	# Left retaining wall (X = -15.95, runs flush from Z = -13.1 to Z = 20.0)
+	ArenaKit.box(geometry, Vector3(0.9, ret_h, 33.1), Vector3(-13.0 - tun_w * 0.5 - 0.45, ret_y, 3.45), SANDSTONE_DARK)
+	# Right retaining wall (X = -10.05, runs flush from Z = -6.8 to Z = 20.0)
+	ArenaKit.box(geometry, Vector3(0.9, ret_h, 26.8), Vector3(-13.0 + tun_w * 0.5 + 0.45, ret_y, 6.6), SANDSTONE_DARK)
 
 	# Retaining wall coping cornices
-	ArenaKit.cornice(decor, Vector3(-13.0 - tun_w * 0.5 - 0.45, 1.15, 3.5), Vector3(1.3, 0.3, 33.0))
-	ArenaKit.cornice(decor, Vector3(-13.0 + tun_w * 0.5 + 0.45, 1.15, 7.0), Vector3(1.3, 0.3, 26.0))
+	ArenaKit.cornice(decor, Vector3(-13.0 - tun_w * 0.5 - 0.45, 1.15, 3.45), Vector3(1.3, 0.3, 33.1))
+	ArenaKit.cornice(decor, Vector3(-13.0 + tun_w * 0.5 + 0.45, 1.15, 6.6), Vector3(1.3, 0.3, 26.8))
 
 	# Underpass tactical cover underneath and approaching the bridge
 	ArenaKit.pallet(geometry, Vector3(-14.0, -2.5, 5.0))
@@ -177,18 +179,18 @@ func _build_underpass_and_bridge() -> void:
 	# Bridge walkway continuing North and curving to align with CT Compound South Arch (X = -6.0, Z = -16.0)
 	ArenaKit.box(geometry, Vector3(bridge_w, 0.4, 10.0), Vector3(-13.0, 0.8, -7.2), PAVER)
 	ArenaKit.box(geometry, Vector3(11.4, 0.4, 4.4), Vector3(-9.5, 0.8, -12.0), PAVER)
-	# Smooth ramp descending from North Bridge deck (Y = 1.0, Z = -14.0) straight into CT Arch (Y = 0.52, Z = -16.2)
-	ArenaKit.ramp(geometry, Vector3(-6.0, 1.0, -14.0), Vector3(-6.0, 0.52, -16.2), 5.0, SANDSTONE)
+	# Smooth ramp descending flush from North Bridge deck edge (Y = 1.0, Z = -14.2) straight into CT Arch (Y = 0.52, Z = -16.0)
+	ArenaKit.ramp(geometry, Vector3(-6.0, 1.0, -14.2), Vector3(-6.0, 0.52, -16.0), 5.0, SANDSTONE)
 
 	# --- Underpass Canal Exit into Courtyard ---
 	var exit_w := 5.4
-	ArenaKit.box(geometry, Vector3(8.0, 0.4, exit_w), Vector3(-7.0, -2.7, -9.5), PAVER)
-	# North retaining wall of canal turn (Z = -12.65)
-	ArenaKit.box(geometry, Vector3(18.0, ret_h, 0.9), Vector3(-5.0, -0.8, -12.65), SANDSTONE_DARK)
-	ArenaKit.cornice(decor, Vector3(-5.0, 1.15, -12.65), Vector3(18.0, 0.3, 1.3))
-	# South retaining wall of canal turn (Z = -6.35)
-	ArenaKit.box(geometry, Vector3(12.0, ret_h, 0.9), Vector3(-2.0, -0.8, -6.35), SANDSTONE_DARK)
-	ArenaKit.cornice(decor, Vector3(-2.0, 1.15, -6.35), Vector3(12.0, 0.3, 1.3))
+	ArenaKit.box(geometry, Vector3(8.5, 0.4, exit_w), Vector3(-7.25, -2.7, -9.5), PAVER)
+	# North retaining wall of canal turn (Z = -12.65, sealed X = -16.4..+5.2 down to bedrock)
+	ArenaKit.box(geometry, Vector3(21.6, ret_h, 0.9), Vector3(-5.6, ret_y, -12.65), SANDSTONE_DARK)
+	ArenaKit.cornice(decor, Vector3(-5.6, 1.15, -12.65), Vector3(21.6, 0.3, 1.3))
+	# South retaining wall of canal turn (Z = -6.35, sealed X = -10.5..+5.2 down to bedrock)
+	ArenaKit.box(geometry, Vector3(15.7, ret_h, 0.9), Vector3(-2.65, ret_y, -6.35), SANDSTONE_DARK)
+	ArenaKit.cornice(decor, Vector3(-2.65, 1.15, -6.35), Vector3(15.7, 0.3, 1.3))
 
 	# Ramp ascending from Underpass canal (Y = -2.5) up to Courtyard (Y = 0.0)
 	ArenaKit.ramp(geometry, Vector3(-3.0, -2.5, -9.5), Vector3(5.0, 0.0, -9.5), exit_w, SANDSTONE)
@@ -206,21 +208,21 @@ func _build_east_courtyard_and_bombsite_a() -> void:
 	# Single clean ramp descending from Central Intersection (X = -4.0, Y = 1.0) through the arch to Courtyard (X = 4.5, Y = 0.0)
 	ArenaKit.ramp(geometry, Vector3(-4.0, 1.0, -3.0), Vector3(4.5, 0.0, -3.0), 5.0, SANDSTONE)
 
-	# Market awnings properly facing inward into the Courtyard (awning extends along local -Z)
-	ArenaKit.awning(decor, Vector3(5.6, 3.6, 4.0), 4.2, Vector3(0.0, -90.0, 0.0))
-	ArenaKit.awning(decor, Vector3(5.6, 3.6, 16.0), 4.2, Vector3(0.0, -90.0, 0.0))
-	ArenaKit.awning(decor, Vector3(39.0, 3.6, 6.0), 4.5, Vector3(0.0, 90.0, 0.0))
+	# Market awnings solid on geometry so storms/jumps can land cleanly on them
+	ArenaKit.awning(geometry, Vector3(5.6, 3.6, 4.0), 4.2, Vector3(0.0, -90.0, 0.0))
+	ArenaKit.awning(geometry, Vector3(5.6, 3.6, 16.0), 4.2, Vector3(0.0, -90.0, 0.0))
+	ArenaKit.awning(geometry, Vector3(39.0, 3.6, 6.0), 4.5, Vector3(0.0, 90.0, 0.0))
 
 	# --- Bombsite A: The Grand Sandstone Courtyard (centered at X = 24.0, Z = 8.0) ---
 	var a_pos := Vector3(24.0, 0.0, 8.0)
 	var platform_size := 14.0
 
-	# Paved apron stone terrace for Bombsite A (top at +0.015)
+	# Paved apron stone terrace for Bombsite A (top at +0.015) with flush decorative border trim
 	ArenaKit.box(geometry, Vector3(platform_size, 0.3, platform_size), a_pos + Vector3(0.0, -0.135, 0.0), PAVER)
-	ArenaKit.box(geometry, Vector3(platform_size + 0.6, 0.08, 0.4), a_pos + Vector3(0.0, 0.04, -platform_size * 0.5 - 0.2), SANDSTONE_DARK)
-	ArenaKit.box(geometry, Vector3(platform_size + 0.6, 0.08, 0.4), a_pos + Vector3(0.0, 0.04, platform_size * 0.5 + 0.2), SANDSTONE_DARK)
-	ArenaKit.box(geometry, Vector3(0.4, 0.08, platform_size + 0.6), a_pos + Vector3(-platform_size * 0.5 - 0.2, 0.04, 0.0), SANDSTONE_DARK)
-	ArenaKit.box(geometry, Vector3(0.4, 0.08, platform_size + 0.6), a_pos + Vector3(platform_size * 0.5 + 0.2, 0.04, 0.0), SANDSTONE_DARK)
+	ArenaKit.deco_box(decor, Vector3(platform_size + 0.6, 0.03, 0.4), a_pos + Vector3(0.0, 0.015, -platform_size * 0.5 - 0.2), SANDSTONE_DARK)
+	ArenaKit.deco_box(decor, Vector3(platform_size + 0.6, 0.03, 0.4), a_pos + Vector3(0.0, 0.015, platform_size * 0.5 + 0.2), SANDSTONE_DARK)
+	ArenaKit.deco_box(decor, Vector3(0.4, 0.03, platform_size + 0.6), a_pos + Vector3(-platform_size * 0.5 - 0.2, 0.015, 0.0), SANDSTONE_DARK)
+	ArenaKit.deco_box(decor, Vector3(0.4, 0.03, platform_size + 0.6), a_pos + Vector3(platform_size * 0.5 + 0.2, 0.015, 0.0), SANDSTONE_DARK)
 
 	# CS 1.6 de_dust Bombsite A Target crates offset slightly off (24, 0, 8) so plant zone center stays open
 	var a_stack := a_pos + Vector3(1.8, 0.015, -1.8)
@@ -249,10 +251,10 @@ func _build_east_courtyard_and_bombsite_a() -> void:
 
 func _build_ct_spawn_and_bombsite_b() -> void:
 	# --- CT Spawn & Bombsite B Fortified Compound (North: X = -18 to 6, Z = -16 to -34) ---
-	# Grounded sandstone base (bottom 0.0, top 0.50) + paver top at 0.52 (no floating slab or sunken props!)
+	# Grounded sandstone base flush at Y = 0.52 across full footprint (zero step into arches/ramps!)
 	var ct_center := Vector3(-6.0, 0.52, -25.0)
-	ArenaKit.box(geometry, Vector3(24.0, 0.5, 18.0), Vector3(-6.0, 0.25, -25.0), SANDSTONE)
-	ArenaKit.box(geometry, Vector3(22.0, 0.04, 16.0), Vector3(-6.0, 0.50, -25.0), PAVER)
+	ArenaKit.box(geometry, Vector3(24.0, 0.52, 18.0), Vector3(-6.0, 0.26, -25.0), SANDSTONE)
+	ArenaKit.deco_box(decor, Vector3(22.0, 0.015, 16.0), Vector3(-6.0, 0.522, -25.0), PAVER)
 
 	# Perimeter compound walls resting cleanly on Y = 0.50
 	ArenaKit.box(geometry, Vector3(24.0, 5.0, 0.9), Vector3(-6.0, 3.0, -34.0), SANDSTONE)
@@ -350,6 +352,10 @@ func _build_spawns_and_objectives() -> void:
 	# Power-up Spot (Suspended on the Sniper Bridge over the Underpass)
 	power_up_spots.clear()
 	power_up_spots.append(Vector3(-13.0, 1.0, 0.0))
+
+	# Foam Bat Pickup in West Courtyard (well separated from Shield & Chainstorm!)
+	bat_pickup_spots.clear()
+	bat_pickup_spots.append(Vector3(12.0, 0.015, 0.0))
 
 	# Tactical Ammo Buckets
 	add_bucket(Vector3(-24.0, 0.015, 20.0), Color(0.95, 0.45, 0.15)) # T Hallway start

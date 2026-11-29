@@ -89,6 +89,9 @@ var _air_lag: float = 0.0
 var _last_step_half: int = 0
 var is_aiming_down_sights: bool = false
 var _net_sync_timer: float = 0.0
+var _spectating: bool = false
+var _spectate_target: Actor = null
+var _spectate_query: PhysicsRayQueryParameters3D
 
 
 func _ready() -> void:
@@ -114,6 +117,9 @@ func _ready() -> void:
 	camera.add_child(_view_root)
 
 	_aim_query = PhysicsRayQueryParameters3D.new()
+	_spectate_query = PhysicsRayQueryParameters3D.new()
+	_spectate_query.collision_mask = Layers.WORLD
+	_spectate_query.collide_with_areas = false
 	_assist_query = PhysicsRayQueryParameters3D.new()
 	_assist_query.collision_mask = Layers.WORLD | Layers.HITBOX
 	_assist_query.collide_with_areas = true
@@ -192,7 +198,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fire_blocked_until_release = true
 		get_viewport().set_input_as_handled()
 		return
-	if not alive or not controls_enabled or is_zombie or is_tagged_out:
+	if not alive:
+		if _spectating and not get_tree().paused:
+			if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+				var mb := event as InputEventMouseButton
+				if mb.button_index == MOUSE_BUTTON_LEFT:
+					_cycle_spectate_target(1)
+					get_viewport().set_input_as_handled()
+				elif mb.button_index == MOUSE_BUTTON_RIGHT:
+					_cycle_spectate_target(-1)
+					get_viewport().set_input_as_handled()
+			elif event.is_action_pressed(_act(&"weapon_next")):
+				_cycle_spectate_target(1)
+				get_viewport().set_input_as_handled()
+			elif event.is_action_pressed(_act(&"weapon_prev")):
+				_cycle_spectate_target(-1)
+				get_viewport().set_input_as_handled()
+		return
+	if not controls_enabled or is_zombie or is_tagged_out:
 		return
 	if event.is_action_pressed(_act(&"weapon_next")):
 		arsenal.cycle(1)
@@ -368,6 +391,11 @@ func _handle_siege_interaction() -> void:
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	_time += delta
+	if not alive and get_tree().get_first_node_in_group(&"bomb_target") != null:
+		_update_spectate_camera(dt)
+		return
+	elif _spectating:
+		_stop_spectating()
 	var shake_setting := GameSettings.camera_shake
 
 	# Camera: gentle trauma-based shake plus a tiny upward punch per shot.
@@ -712,6 +740,7 @@ func _perform_ping() -> void:
 
 func respawn(at: Transform3D) -> void:
 	super.respawn(at)
+	_stop_spectating()
 	_pitch = 0.0
 	head.rotation.x = 0.0
 	if is_aiming_down_sights:
@@ -719,6 +748,75 @@ func respawn(at: Transform3D) -> void:
 		aiming_changed.emit(false)
 	if is_zombie:
 		_on_weapon_changed(null)
+
+
+func _get_spectate_candidates() -> Array[Actor]:
+	var mates: Array[Actor] = []
+	var others: Array[Actor] = []
+	for node in get_tree().get_nodes_in_group(&"actors"):
+		var a := node as Actor
+		if a == null or a == self or not is_instance_valid(a) or not a.alive or a.is_tagged_out:
+			continue
+		if a.team_id == team_id:
+			mates.append(a)
+		else:
+			others.append(a)
+	return mates if not mates.is_empty() else others
+
+
+func _cycle_spectate_target(step: int) -> void:
+	var candidates := _get_spectate_candidates()
+	if candidates.is_empty():
+		_spectate_target = null
+		return
+	var idx := candidates.find(_spectate_target)
+	if idx < 0:
+		_spectate_target = candidates[0]
+	else:
+		_spectate_target = candidates[posmod(idx + step, candidates.size())]
+
+
+func _update_spectate_camera(dt: float) -> void:
+	var candidates := _get_spectate_candidates()
+	if candidates.is_empty():
+		return
+	if _spectate_target == null or not is_instance_valid(_spectate_target) or not _spectate_target.alive or _spectate_target.is_tagged_out or not candidates.has(_spectate_target):
+		_spectate_target = candidates[0]
+	if not _spectating:
+		_spectating = true
+		camera.top_level = true
+		if _view_root != null:
+			_view_root.visible = false
+	var focus := _spectate_target.global_position + Vector3.UP * 1.45
+	var back_dir := _spectate_target.global_transform.basis.z
+	back_dir.y = 0.0
+	back_dir = back_dir.normalized() if back_dir.length_squared() > 0.01 else Vector3.BACK
+	var desired := focus + back_dir * 4.2 + Vector3.UP * 1.65
+	if is_inside_tree() and get_world_3d() != null:
+		_spectate_query.from = focus
+		_spectate_query.to = desired
+		var hit := get_world_3d().direct_space_state.intersect_ray(_spectate_query)
+		if not hit.is_empty():
+			var hp := hit["position"] as Vector3
+			desired = hp - (desired - focus).normalized() * 0.35
+	if camera.global_position.distance_squared_to(desired) > 400.0:
+		camera.global_position = desired
+	else:
+		camera.global_position = camera.global_position.lerp(desired, minf(8.0 * dt, 1.0))
+	if camera.global_position.distance_squared_to(focus) > 0.04:
+		camera.look_at(focus, Vector3.UP)
+	camera.fov = lerpf(camera.fov, GameSettings.fov, minf(8.0 * dt, 1.0))
+
+
+func _stop_spectating() -> void:
+	if _spectating:
+		_spectating = false
+		_spectate_target = null
+		camera.top_level = false
+		camera.position = Vector3.ZERO
+		camera.rotation = Vector3.ZERO
+	if _view_root != null:
+		_view_root.visible = true
 
 
 func _on_weapon_changed(state: WeaponState) -> void:

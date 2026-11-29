@@ -100,14 +100,18 @@ func _build_gazebo() -> void:
 		var pillar_pos := pos + Vector3(cos(angle) * (radius - 0.35), top_y + 1.8, sin(angle) * (radius - 0.35))
 		ArenaKit.cylinder(geometry, 0.14, 3.6, pillar_pos, WHITE_WOOD, ArenaKit.SurfaceType.WOOD)
 
-	# Shingle pyramid roof
-	ArenaKit.deco_cone(decor, radius + 0.8, 2.6, pos + Vector3(0.0, top_y + 4.2, 0.0), ROOF_TILE)
+	# Solid shingle pyramid roof (storms/jumps physically collide with the gazebo roof)
+	ArenaKit.cone(geometry, radius + 0.8, 2.6, pos + Vector3(0.0, top_y + 4.2, 0.0), ROOF_TILE)
 
 	# Safety perimeter railings on the 4 diagonal faces (leaving N/S/E/W ramps open)
+	# NW & SE diagonals include 1.85m wooden lattice privacy screens for real standing cover on the Gazebo!
 	for i in [1, 3, 5, 7]:
 		var angle := float(i) * TAU / 8.0
-		var rail_pos := pos + Vector3(cos(angle) * (radius - 0.35), top_y + 0.45, sin(angle) * (radius - 0.35))
-		ArenaKit.box(geometry, Vector3(2.8, 0.85, 0.12), rail_pos, WHITE_WOOD, Vector3(0.0, -rad_to_deg(angle) + 90.0, 0.0), ArenaKit.SurfaceType.WOOD)
+		var rail_rot := Vector3(0.0, -rad_to_deg(angle) + 90.0, 0.0)
+		var is_screen: bool = (i == 1 or i == 5)
+		var panel_h := 1.85 if is_screen else 0.85
+		var rail_pos := pos + Vector3(cos(angle) * (radius - 0.35), top_y + panel_h * 0.5, sin(angle) * (radius - 0.35))
+		ArenaKit.box(geometry, Vector3(2.8, panel_h, 0.14), rail_pos, WHITE_WOOD, rail_rot, ArenaKit.SurfaceType.WOOD)
 
 	# 4 Access ramps aligned flush to top_y = 2.0
 	ArenaKit.ramp(geometry, pos + Vector3(0.0, 0.0, -radius - 3.2), pos + Vector3(0.0, top_y, -radius), 2.4, WOOD, 0.2, ArenaKit.SurfaceType.WOOD)
@@ -182,27 +186,94 @@ func _build_picnic_table(at: Vector3) -> void:
 
 
 func _build_hedges_and_trees() -> void:
-	# Boxwood hedge maze corridors on South-West & North-East
-	var h_h := 1.4  # Chest-high cover
-	var h_th := 0.8
-	# L-shaped hedge 1
-	ArenaKit.box(geometry, Vector3(8.0, h_h, h_th), Vector3(-16.0, h_h * 0.5, -12.0), HEDGE)
-	ArenaKit.box(geometry, Vector3(h_th, h_h, 7.0), Vector3(-12.0, h_h * 0.5, -8.5), HEDGE)
-	# L-shaped hedge 2
-	ArenaKit.box(geometry, Vector3(8.0, h_h, h_th), Vector3(16.0, h_h * 0.5, 12.0), HEDGE)
-	ArenaKit.box(geometry, Vector3(h_th, h_h, 7.0), Vector3(12.0, h_h * 0.5, 8.5), HEDGE)
+	# Full-height (2.15m) boxwood topiary hedges providing genuine standing cover across all 4 quadrants!
+	var h_h := 2.15
+	var h_th := 0.85
+	# NW & SE L-shaped garden hedges
+	_build_hedge(Vector3(-16.0, 0.0, -12.0), Vector3(8.0, h_h, h_th))
+	_build_hedge(Vector3(-12.0, 0.0, -8.5), Vector3(h_th, h_h, 7.0))
+	_build_hedge(Vector3(16.0, 0.0, 12.0), Vector3(8.0, h_h, h_th))
+	_build_hedge(Vector3(12.0, 0.0, 8.5), Vector3(h_th, h_h, 7.0))
 
-	# 6 Large Oak Trees providing vertical cover
+	# Mid-lane angled garden hedge screens breaking long W-E sightlines (clear of buckets & ramps)
+	_build_hedge(Vector3(-11.2, 0.0, 3.6), Vector3(4.8, h_h, h_th), 20.0)
+	_build_hedge(Vector3(11.2, 0.0, -3.6), Vector3(4.8, h_h, h_th), 20.0)
+
+	# North & South meadow hedge wings flanking the Fountain and Bandstand
+	_build_hedge(Vector3(-8.5, 0.0, -16.5), Vector3(6.0, h_h, h_th))
+	_build_hedge(Vector3(8.5, 0.0, -16.5), Vector3(6.0, h_h, h_th))
+	_build_hedge(Vector3(-8.5, 0.0, 16.5), Vector3(6.0, h_h, h_th))
+	_build_hedge(Vector3(8.5, 0.0, 16.5), Vector3(6.0, h_h, h_th))
+
+	# 4 Raised Stone & Topiary Planters (2.0m standing cover in mid-field quadrants)
+	for pl: Array in [
+		[Vector3(-15.5, 0.0, 2.8), 15.0],
+		[Vector3(15.5, 0.0, -2.5), -15.0],
+		[Vector3(7.2, 0.0, 6.2), 30.0],
+		[Vector3(-7.2, 0.0, -6.2), -30.0],
+	]:
+		_build_planter_cover(pl[0] as Vector3, float(pl[1]))
+
+	# Full-Height Park Landmarks shielding both Flag Bases and breaking N-S meadows!
+	_build_park_kiosk(Vector3(-19.0, 0.0, -1.5), Color(0.86, 0.34, 0.24))
+	_build_park_kiosk(Vector3(19.0, 0.0, 1.5), Color(0.24, 0.56, 0.78))
+	_build_north_fountain(Vector3(0.0, 0.0, -20.5))
+	_build_south_bandstand(Vector3(0.0, 0.0, 20.5))
+
+	# 12 Oak Trees (6 perimeter + 6 interior tactical sightline breakers)
 	var tree_spots: Array[Vector3] = [
 		Vector3(-24.0, 0.0, -18.0),
 		Vector3(-24.0, 0.0, 18.0),
-		Vector3(-8.0, 0.0, -18.0),
-		Vector3(8.0, 0.0, 18.0),
+		Vector3(-8.0, 0.0, -21.0),
+		Vector3(8.0, 0.0, 21.0),
 		Vector3(24.0, 0.0, -20.0),
 		Vector3(25.0, 0.0, 18.0),
+		# Interior sightline-breaking oaks (clear of spawns, pond, buckets & paths)
+		Vector3(-18.5, 0.0, -10.0),
+		Vector3(-6.2, 0.0, 11.5),
+		Vector3(6.2, 0.0, -11.5),
+		Vector3(22.0, 0.0, 9.0),
+		Vector3(-23.5, 0.0, 11.5),
+		Vector3(23.5, 0.0, -16.5),
 	]
 	for p in tree_spots:
 		_build_oak_tree(p)
+
+
+func _build_hedge(at: Vector3, size: Vector3, rot_y: float = 0.0) -> void:
+	ArenaKit.box(geometry, size, at + Vector3(0.0, size.y * 0.5, 0.0), HEDGE, Vector3(0.0, rot_y, 0.0))
+	ArenaKit.deco_box(decor, Vector3(size.x + 0.12, 0.22, size.z + 0.12), at + Vector3(0.0, size.y + 0.08, 0.0), LEAF_LIGHT, Vector3(0.0, rot_y, 0.0))
+
+
+func _build_planter_cover(at: Vector3, rot_y: float) -> void:
+	ArenaKit.box(geometry, Vector3(2.6, 0.9, 1.2), at + Vector3(0.0, 0.45, 0.0), STONE, Vector3(0.0, rot_y, 0.0), ArenaKit.SurfaceType.COBBLE)
+	ArenaKit.box(geometry, Vector3(2.3, 1.15, 0.95), at + Vector3(0.0, 1.475, 0.0), HEDGE, Vector3(0.0, rot_y, 0.0))
+
+
+func _build_park_kiosk(at: Vector3, roof_col: Color) -> void:
+	# Compact 3.4m x 2.8m x 3.8m park concession / garden shed with solid pitched roof
+	ArenaKit.box(geometry, Vector3(3.4, 2.7, 3.8), at + Vector3(0.0, 1.35, 0.0), WHITE_WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.deco_box(decor, Vector3(3.55, 0.35, 3.95), at + Vector3(0.0, 0.18, 0.0), STONE, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.COBBLE)
+	ArenaKit.deco_box(decor, Vector3(3.55, 0.18, 3.95), at + Vector3(0.0, 1.15, 0.0), WOOD, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.prism(geometry, Vector3(4.1, 1.25, 4.4), at + Vector3(0.0, 3.325, 0.0), roof_col, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+
+
+func _build_north_fountain(at: Vector3) -> void:
+	# Tiered stone fountain providing 2.5m central cover in the North meadow
+	ArenaKit.cylinder(geometry, 2.8, 0.75, at + Vector3(0.0, 0.375, 0.0), STONE, ArenaKit.SurfaceType.COBBLE)
+	ArenaKit.deco_cylinder(decor, 2.45, 0.08, at + Vector3(0.0, 0.74, 0.0), Color(0.28, 0.72, 0.96))
+	ArenaKit.cylinder(geometry, 1.15, 2.4, at + Vector3(0.0, 1.2, 0.0), STONE, ArenaKit.SurfaceType.COBBLE)
+	ArenaKit.cylinder(geometry, 1.65, 0.25, at + Vector3(0.0, 2.4, 0.0), WHITE_WOOD, ArenaKit.SurfaceType.COBBLE)
+	ArenaKit.deco_sphere(decor, 0.55, at + Vector3(0.0, 2.9, 0.0), Color(0.62, 0.88, 1.0), 1.3)
+
+
+func _build_south_bandstand(at: Vector3) -> void:
+	# Curved park bandstand wall + solid roof canopy in the South meadow
+	ArenaKit.box(geometry, Vector3(7.4, 0.4, 3.2), at + Vector3(0.0, 0.2, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.box(geometry, Vector3(7.4, 2.6, 0.7), at + Vector3(0.0, 1.7, 1.25), WHITE_WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.box(geometry, Vector3(0.7, 2.6, 2.2), at + Vector3(-3.35, 1.7, 0.15), WHITE_WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.box(geometry, Vector3(0.7, 2.6, 2.2), at + Vector3(3.35, 1.7, 0.15), WHITE_WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.box(geometry, Vector3(8.0, 0.3, 3.8), at + Vector3(0.0, 3.15, 0.0), ROOF_TILE, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
 
 
 func _build_oak_tree(at: Vector3) -> void:
@@ -279,7 +350,7 @@ func _build_spawns_and_points() -> void:
 		Vector3(26.0, 0.0, 8.0),
 	]
 	for p in spawns:
-		add_spawn(p, Vector3.ZERO.direction_to(Vector3(-p.x, 0.0, -p.z)))
+		add_spawn(p, Vector3(0.0, p.y, 0.0))
 
 	# Clear unobstructed roam points for bots
 	roam_points.clear()
@@ -293,9 +364,11 @@ func _build_spawns_and_points() -> void:
 	roam_points.append(Vector3(-12.0, 0.0, 0.0))
 	roam_points.append(Vector3(12.0, 0.0, 0.0))
 
-	# Power-up spot (Center of Gazebo)
+	# Power-up spot (Center of Gazebo) & separated Foam Bat spot (South Lawn)
 	power_up_spots.clear()
 	power_up_spots.append(Vector3(0.0, 2.0, 0.0))
+	bat_pickup_spots.clear()
+	bat_pickup_spots.append(Vector3(-5.5, 0.0, 14.5))
 
 	# Ammo buckets
 	add_bucket(Vector3(-14.0, 0.0, 0.0), Color(0.3, 0.75, 0.95))

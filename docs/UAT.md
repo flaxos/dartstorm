@@ -187,6 +187,18 @@ UAT proves the *game* works. A release isn't done until both pass.
 | S4 | Tour Backyard Fortress & all 9 arenas (especially Mirror Alley & Windy Way) | Multi-cluster swaying tree canopies, beveled oak planks, shingled treehouse roof & rope ladder, waving cloth team flags, glowing beveled cyan mirrors with sheen streaks, curved flowing wind ribbons (no box edges), and zero navmesh/bot path regressions |
 | S5 | Cycle Graphics Quality (`Ultra` → `High` → `Medium` → `Low`) & test 2P Split-Screen | Outlines and VFX scale cleanly with zero visual glitches or shader errors; split-screen hides the other player's FP hands properly and locks smooth frame rate |
 
+### T. v1.0 UAT Mega Patch Verification *(Post-v2.0.0)*
+| ID | Do this | Expect |
+|---|---|---|
+| T1 | Watch bots & split-screen players run, aim up/down, flinch, and stop | Upper torso & head stay smoothly aligned with legs (zero vertical spinning, zero crooked spine/mid-stride freeze on idle) |
+| T2 | Play **Plant The Bomb** on Dusty Courtyard / Duststorm II; die as Defender and watch when Attackers drop the bomb | Spectator camera smoothly follows a living teammate (click to cycle); Attackers actively retrieve & plant the dropped bomb; Defenders actively patrol & contest with zero frozen bots across rounds |
+| T3 | Explore **Dusty Courtyard** underpass & L-turn elbow | Floor and retaining walls are 100% solid with zero holes to drop under the map; Foam Shield and Foam Bat spawn in separate lanes |
+| T4 | Sprint through **Duststorm II** Mid Double Doors, B Double Doors, and Long Doors | Smooth unobstructed passage through every double door for both players and bots |
+| T5 | Walk (without jumping) up every ramp on **Dusty Courtyard** and **Duststorm II** (Pit Exit, Lower B Tunnel, Double Doors, Underpass, Lower Mid→CT, B Platform) | Zero top lips or vertical snags; smooth ramp-to-deck transitions everywhere |
+| T6 | Ride a **Whirlwind / Gale Storm** or jump pad onto building roofs (Two Fortresses bridge, Backyard treehouse & dog house, Home Turf porch & shed, Sunny Park gazebo, Playground Tower B, Dust market awnings) | Every building roof is physically solid; walkable roofs support standing and steep cones/gables deflect cleanly |
+| T7 | Play **Capture The Flag** & **Teams** on **Tempest Treehouse** | Multi-tree Ewok Village with 3 elevated canopy lanes (Center Rope Bridge, North High Canopy Ring, South Ewok Hub Loop), `60 m` sheltered flag separation, gentle North/South ground ramps, grounded jump pads, and clean team-safe spawns |
+| T8 | Play matches on **Sunny Park** and **Playground** | Abundant full-height standing cover (topiary hedges, park kiosks, fountain, bandstand, enclosed under-tower playhouses, play-castle walls, SE toy blocks, sandcastle) breaking cross-map spawn/flag sightlines |
+
 ### E. Comfort
 | ID | Do this | Expect |
 |---|---|---|
@@ -209,4 +221,4 @@ UAT proves the *game* works. A release isn't done until both pass.
 | 0.5.3 | — | — | ⏳ Pending | Progression, Levels, Missions & Coin Shop: section N |
 | 0.6.0 | — | — | ⏳ Pending | Tempest Treehouse: section O |
 | 0.7.0 | — | — | ⏳ Pending | Zombie Siege (Base Defense) & Blaster Skins: section P |
-| 1.0.0 | — | — | ⏳ Pending | Production 1.0 release: sections Q & R plus controller/split-screen/Windows/Android/Linux/online check |
+| 1.0.0 | 2026-11-29 | Playtester UAT | ⚠️ **PASSED WITH NOTES** | 9 findings triaged & fixed in the v1.0 UAT Mega Patch (Section T): upper-body aim spin, Bomb AI freeze on dropped bomb/dead player, Dusty Courtyard underpass hole & Shield/Bat overlap, Duststorm II Mid Double Doors gap, Dust 1/2 ramp top lips, non-solid roofs across 6 arenas, Tempest Treehouse Ewok Village redesign & CTF flags/spawns, and Sunny Park/Playground cover uplift |

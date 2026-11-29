@@ -21,6 +21,8 @@ class ChestAimModifier extends SkeletonModifier3D:
 		if chest_index < 0 or is_zero_approx(pitch):
 			return
 		var skeleton := get_skeleton()
+		if skeleton == null:
+			return
 		var animated_pose := skeleton.get_bone_pose_rotation(chest_index)
 		skeleton.set_bone_pose_rotation(chest_index, animated_pose * Quaternion(Vector3.RIGHT, pitch))
 
@@ -441,7 +443,8 @@ func get_weapon() -> BlasterModel:
 func set_aim_pitch(radians: float) -> void:
 	_aim_pitch = clampf(radians, -0.85, 0.85)
 	if _hero_skeleton != null:
-		_aim_modifier.pitch = _aim_pitch * 0.35
+		if _aim_modifier != null:
+			_aim_modifier.pitch = _aim_pitch * 0.35
 		_apply_hero_arm_poses()
 		return
 	if _upper != null:

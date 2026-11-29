@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=4]
+[gd_scene load_steps=34 format=4]
 
 [ext_resource type="Shader" path="res://assets/materials/dartstorm_toon.gdshader" id="1_tm45d"]
 [ext_resource type="Texture2D" path="res://assets/textures/arenas/wood_normal.png" id="2_efvjo"]
@@ -610,7 +610,10 @@ shader_parameter/electric_arc = null
 [sub_resource type="BoxShape3D" id="BoxShape3D_8coj8"]
 size = Vector3(2, 1.6, 2.2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_plrsl"]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_plrsl"]
+points = PackedVector3Array(-1.2, -0.48, -1.25, 1.2, -0.48, -1.25, 0, 0.48, -1.25, -1.2, -0.48, 1.25, 1.2, -0.48, 1.25, 0, 0.48, 1.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4qq8n"]
 size = Vector3(0.85, 0.85, 1.35)
 
 [node name="DogHouse" type="StaticBody3D"]
@@ -649,5 +652,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("BoxShape3D_8coj8")
 
 [node name="@CollisionShape3D@17" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+shape = SubResource("ConvexPolygonShape3D_plrsl")
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 2)
-shape = SubResource("BoxShape3D_plrsl")
+shape = SubResource("BoxShape3D_4qq8n")

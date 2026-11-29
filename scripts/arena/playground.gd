@@ -88,6 +88,9 @@ func _build_jungle_gym() -> void:
 			ArenaKit.cylinder(geometry, 0.16, deck_a_h, pos_a + Vector3(ox, deck_a_h * 0.5, oz), WOOD, ArenaKit.SurfaceType.WOOD)
 	# Platform slab
 	ArenaKit.box(geometry, size_a, pos_a + Vector3(0.0, deck_a_h, 0.0), RED, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	# Under-Tower A Playhouse cover walls (West & North solid walls breaking the 56m flag-to-flag sightline!)
+	ArenaKit.box(geometry, Vector3(0.32, deck_a_h - 0.15, 3.6), pos_a + Vector3(-1.8, (deck_a_h - 0.15) * 0.5, 0.0), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.box(geometry, Vector3(3.6, deck_a_h - 0.15, 0.32), pos_a + Vector3(0.0, (deck_a_h - 0.15) * 0.5, -1.8), GREEN, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
 	# Safety railings (South railing split cleanly to leave ramp entrance wide open!)
 	ArenaKit.box(geometry, Vector3(4.2, 0.9, 0.15), pos_a + Vector3(0.0, deck_a_h + 0.45, -2.0), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.METAL)
 	ArenaKit.box(geometry, Vector3(1.0, 0.9, 0.15), pos_a + Vector3(-1.6, deck_a_h + 0.45, 2.0), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.METAL)
@@ -106,8 +109,15 @@ func _build_jungle_gym() -> void:
 			# Upper canopy posts supporting high pyramid roof above head clearance
 			ArenaKit.cylinder(geometry, 0.12, 2.6, pos_b + Vector3(ox, deck_b_h + 1.4, oz), WOOD, ArenaKit.SurfaceType.WOOD)
 	ArenaKit.box(geometry, size_b, pos_b + Vector3(0.0, deck_b_h, 0.0), BLUE, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
-	# Pyramid canopy roof raised clear of player heads
-	ArenaKit.deco_cone(decor, 3.6, 2.2, pos_b + Vector3(0.0, deck_b_h + 3.7, 0.0), YELLOW)
+	# Under-Tower B Playhouse cover walls (East & South solid walls framing a sheltered mid courtyard!)
+	ArenaKit.box(geometry, Vector3(0.32, 2.4, 4.0), pos_b + Vector3(2.0, 1.2, 0.0), PURPLE, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.box(geometry, Vector3(4.0, 2.4, 0.32), pos_b + Vector3(0.0, 1.2, 2.0), RED, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	# Tower B upper deck fort battlements (South full rail + West/East corner shields, keeping bridge/slide/jump-pad open)
+	ArenaKit.box(geometry, Vector3(4.4, 1.2, 0.18), pos_b + Vector3(0.0, deck_b_h + 0.75, 2.15), RED, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.box(geometry, Vector3(0.18, 1.15, 1.2), pos_b + Vector3(-2.15, deck_b_h + 0.72, -1.55), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.box(geometry, Vector3(0.18, 1.15, 1.2), pos_b + Vector3(2.15, deck_b_h + 0.72, 1.55), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	# Solid pyramid canopy roof raised clear of player heads
+	ArenaKit.cone(geometry, 3.6, 2.2, pos_b + Vector3(0.0, deck_b_h + 3.7, 0.0), YELLOW, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
 
 	# Suspension bridge between Tower A and Tower B with sloped safety railings
 	var bridge_w := 1.8
@@ -161,17 +171,43 @@ func _build_swing_sets() -> void:
 
 
 func _build_tire_stacks_and_tubes() -> void:
-	# Tire Stack 1 (West cover)
+	# Full-height 3-tire stacks (1.95m standing cover) across lanes & flanking Bomb Sites A/B
 	_build_tire_pile(Vector3(-14.0, 0.0, 8.0), 3)
-	# Tire Stack 2 (Mid-North cover)
-	_build_tire_pile(Vector3(-12.0, 0.0, -6.0), 2)
-	# Tire Stack 3 (East cover)
+	_build_tire_pile(Vector3(-12.0, 0.0, -7.2), 3)
 	_build_tire_pile(Vector3(12.0, 0.0, -8.0), 3)
+	_build_tire_pile(Vector3(-9.8, 0.0, -4.5), 3)
+	_build_tire_pile(Vector3(9.8, 0.0, -4.5), 3)
 
-	# Plastic crawl tunnel 1 (Blue)
+	# Plastic crawl tunnel 1 (Blue, SW lane)
 	_build_crawl_tube(Vector3(-6.0, 0.0, 11.0), 1.2, 5.5, BLUE)
-	# Plastic crawl tunnel 2 (Yellow)
-	_build_crawl_tube(Vector3(5.0, 0.0, -11.0), 1.2, 5.5, YELLOW)
+	# Plastic crawl tunnel 2 (Yellow, clear of both monkey-bar pillar and swing-set frame!)
+	_build_crawl_tube(Vector3(4.5, 0.0, 11.5), 1.2, 5.5, YELLOW)
+
+	# Base Play-Castle / Chalkboard Shield Walls protecting both Flag Bases (clear of Bomb Sites!)
+	_build_play_wall(Vector3(-16.8, 0.0, 2.4), BLUE, YELLOW)
+	_build_play_wall(Vector3(16.8, 0.0, 2.4), RED, YELLOW)
+
+	# Giant Stacked Toy Play-Block Bunkers (2.2m standing cover filling SE, SW, North & South lanes)
+	_build_toy_block_bunker(Vector3(16.0, 0.0, 18.5), RED, BLUE)
+	_build_toy_block_bunker(Vector3(21.5, 0.0, 10.5), GREEN, YELLOW)
+	_build_toy_block_bunker(Vector3(-20.0, 0.0, 10.5), PURPLE, YELLOW)
+	_build_toy_block_bunker(Vector3(-5.8, 0.0, -17.5), BLUE, GREEN)
+	_build_toy_block_bunker(Vector3(5.8, 0.0, -17.5), RED, PURPLE)
+	_build_toy_block_bunker(Vector3(-12.5, 0.0, 16.5), YELLOW, BLUE)
+	_build_toy_block_bunker(Vector3(5.8, 0.0, 17.5), GREEN, RED)
+
+
+func _build_play_wall(at: Vector3, main_col: Color, trim_col: Color) -> void:
+	# 0.65m thick x 2.3m tall x 4.8m wide crenellated schoolyard fort wall
+	ArenaKit.box(geometry, Vector3(0.65, 2.25, 4.8), at + Vector3(0.0, 1.125, 0.0), main_col, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	for cz: float in [-1.8, 0.0, 1.8]:
+		ArenaKit.box(geometry, Vector3(0.75, 0.35, 0.9), at + Vector3(0.0, 2.42, cz), trim_col, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+
+
+func _build_toy_block_bunker(at: Vector3, col_a: Color, col_b: Color) -> void:
+	# Giant colorful stacked schoolyard play blocks (~2.25m tall standing cover)
+	ArenaKit.box(geometry, Vector3(2.4, 1.25, 1.6), at + Vector3(0.0, 0.625, 0.0), col_a, Vector3(0.0, 12.0, 0.0), ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.box(geometry, Vector3(1.5, 1.1, 1.4), at + Vector3(0.15, 1.8, 0.0), col_b, Vector3(0.0, -10.0, 0.0), ArenaKit.SurfaceType.PLASTIC)
 
 
 func _build_tire_pile(at: Vector3, count: int) -> void:
@@ -227,6 +263,13 @@ func _build_sandpit() -> void:
 	ArenaKit.box(geometry, Vector3(w + 0.6, 0.4, 0.4), at + Vector3(0.0, 0.2, d * 0.5), LOG, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
 	ArenaKit.box(geometry, Vector3(0.4, 0.4, d), at + Vector3(-w * 0.5, 0.2, 0.0), LOG, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
 	ArenaKit.box(geometry, Vector3(0.4, 0.4, d), at + Vector3(w * 0.5, 0.2, 0.0), LOG, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	# Giant playable Sandcastle (2.15m tall cover inside the sandpit!)
+	var castle_sand := SAND.darkened(0.08)
+	ArenaKit.box(geometry, Vector3(2.4, 2.0, 2.0), at + Vector3(0.0, 1.05, 0.0), castle_sand, Vector3.ZERO, ArenaKit.SurfaceType.SAND)
+	for tx: float in [-1.15, 1.15]:
+		for tz: float in [-0.95, 0.95]:
+			ArenaKit.cylinder(geometry, 0.5, 2.25, at + Vector3(tx, 1.18, tz), castle_sand, ArenaKit.SurfaceType.SAND)
+			ArenaKit.cone(geometry, 0.58, 0.65, at + Vector3(tx, 2.62, tz), RED, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
 
 
 func _build_spawns_and_points() -> void:
@@ -255,7 +298,7 @@ func _build_spawns_and_points() -> void:
 		Vector3(22.0, 0.0, 6.0),
 	]
 	for p in spawn_coords:
-		add_spawn(p, Vector3.ZERO.direction_to(Vector3(-p.x, 0.0, -p.z)))
+		add_spawn(p, Vector3(0.0, p.y, 0.0))
 
 	# Clear unobstructed roam points for bot navigation
 	roam_points.clear()
@@ -269,9 +312,11 @@ func _build_spawns_and_points() -> void:
 	roam_points.append(Vector3(10.0, 0.0, -14.0))
 	roam_points.append(Vector3(-10.0, 0.0, -16.0))
 
-	# Power-up spot (Top of Tower B lookout)
+	# Power-up spot (Top of Tower B lookout) & separated Foam Bat spot (North-Center)
 	power_up_spots.clear()
 	power_up_spots.append(Vector3(4.5, 3.65, 0.0))
+	bat_pickup_spots.clear()
+	bat_pickup_spots.append(Vector3(0.0, 0.0, -15.0))
 
 	# Ammo buckets
 	add_bucket(Vector3(-12.0, 0.0, 0.0), Color(0.95, 0.45, 0.2))

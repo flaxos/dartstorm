@@ -148,6 +148,7 @@ func _build_anim_idle(sp: String) -> Animation:
 		[0.9, Vector3(0.0, 0.685, 0.0)],
 		[1.8, Vector3(0.0, 0.66, 0.0)],
 	])
+	_add_rot_track(a, sp, "Spine", [[0.0, Vector3.ZERO], [1.8, Vector3.ZERO]])
 	_add_rot_track(a, sp, "Chest", [
 		[0.0, Vector3(0.0, 0.0, 0.0)],
 		[0.9, Vector3(2.8, 2.0, 0.0)],
@@ -158,6 +159,10 @@ func _build_anim_idle(sp: String) -> Animation:
 		[0.9, Vector3(-2.5, 3.0, 2.0)],
 		[1.8, Vector3(0.0, -2.0, 0.0)],
 	])
+	_add_rot_track(a, sp, "UpperLeg_L", [[0.0, Vector3.ZERO], [1.8, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_L", [[0.0, Vector3.ZERO], [1.8, Vector3.ZERO]])
+	_add_rot_track(a, sp, "UpperLeg_R", [[0.0, Vector3.ZERO], [1.8, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_R", [[0.0, Vector3.ZERO], [1.8, Vector3.ZERO]])
 	_add_rot_track(a, sp, "UpperArm_L", [
 		[0.0, Vector3(6.0, 0.0, -7.0)],
 		[0.9, Vector3(11.0, 0.0, -10.0)],
@@ -181,6 +186,16 @@ func _build_anim_run(sp: String) -> Animation:
 		[0.00, Vector3(-11.0, 6.0, 0.0)],
 		[0.28, Vector3(-11.0, -6.0, 0.0)],
 		[0.56, Vector3(-11.0, 6.0, 0.0)],
+	])
+	_add_rot_track(a, sp, "Chest", [
+		[0.00, Vector3(0.0, -3.0, 0.0)],
+		[0.28, Vector3(0.0, 3.0, 0.0)],
+		[0.56, Vector3(0.0, -3.0, 0.0)],
+	])
+	_add_rot_track(a, sp, "Head", [
+		[0.00, Vector3(6.0, 0.0, 0.0)],
+		[0.28, Vector3(6.0, 0.0, 0.0)],
+		[0.56, Vector3(6.0, 0.0, 0.0)],
 	])
 	_add_rot_track(a, sp, "UpperLeg_L", [
 		[0.00, Vector3(42.0, 0.0, 0.0)],
@@ -216,26 +231,36 @@ func _build_anim_strafe(sp: String, dir: float) -> Animation:
 	var a := Animation.new()
 	a.length = 0.52
 	a.loop_mode = Animation.LOOP_LINEAR
+	_add_pos_track(a, sp, "Hips", [[0.0, Vector3(0.0, 0.66, 0.0)], [0.52, Vector3(0.0, 0.66, 0.0)]])
 	_add_rot_track(a, sp, "Spine", [
 		[0.0, Vector3(-5.0, 0.0, dir * -8.0)],
 		[0.52, Vector3(-5.0, 0.0, dir * -8.0)],
 	])
+	_add_rot_track(a, sp, "Chest", [[0.0, Vector3.ZERO], [0.52, Vector3.ZERO]])
+	_add_rot_track(a, sp, "Head", [[0.0, Vector3.ZERO], [0.52, Vector3.ZERO]])
 	_add_rot_track(a, sp, "UpperLeg_L", [
 		[0.00, Vector3(0.0, 0.0, dir * 20.0)],
 		[0.26, Vector3(0.0, 0.0, dir * -12.0)],
 		[0.52, Vector3(0.0, 0.0, dir * 20.0)],
 	])
+	_add_rot_track(a, sp, "LowerLeg_L", [[0.0, Vector3(-12.0, 0.0, 0.0)], [0.52, Vector3(-12.0, 0.0, 0.0)]])
 	_add_rot_track(a, sp, "UpperLeg_R", [
 		[0.00, Vector3(0.0, 0.0, dir * -12.0)],
 		[0.26, Vector3(0.0, 0.0, dir * 20.0)],
 		[0.52, Vector3(0.0, 0.0, dir * -12.0)],
 	])
+	_add_rot_track(a, sp, "LowerLeg_R", [[0.0, Vector3(-12.0, 0.0, 0.0)], [0.52, Vector3(-12.0, 0.0, 0.0)]])
+	_add_rot_track(a, sp, "UpperArm_L", [[0.0, Vector3(8.0, 0.0, -8.0)], [0.52, Vector3(8.0, 0.0, -8.0)]])
 	return a
 
 
 func _build_anim_jump(sp: String) -> Animation:
 	var a := Animation.new()
 	a.length = 0.45
+	_add_pos_track(a, sp, "Hips", [[0.0, Vector3(0.0, 0.72, 0.0)]])
+	_add_rot_track(a, sp, "Spine", [[0.0, Vector3(-6.0, 0.0, 0.0)]])
+	_add_rot_track(a, sp, "Chest", [[0.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "Head", [[0.0, Vector3.ZERO]])
 	_add_rot_track(a, sp, "UpperLeg_L", [[0.0, Vector3(36.0, 0.0, -8.0)]])
 	_add_rot_track(a, sp, "LowerLeg_L", [[0.0, Vector3(-52.0, 0.0, 0.0)]])
 	_add_rot_track(a, sp, "UpperLeg_R", [[0.0, Vector3(-24.0, 0.0, 8.0)]])
@@ -247,6 +272,8 @@ func _build_anim_jump(sp: String) -> Animation:
 func _build_anim_flinch(sp: String) -> Animation:
 	var a := Animation.new()
 	a.length = 0.28
+	_add_pos_track(a, sp, "Hips", [[0.0, Vector3(0.0, 0.66, 0.0)], [0.28, Vector3(0.0, 0.66, 0.0)]])
+	_add_rot_track(a, sp, "Spine", [[0.0, Vector3.ZERO], [0.28, Vector3.ZERO]])
 	_add_rot_track(a, sp, "Chest", [
 		[0.00, Vector3(0.0, 0.0, 0.0)],
 		[0.08, Vector3(18.0, -14.0, 10.0)],
@@ -257,6 +284,10 @@ func _build_anim_flinch(sp: String) -> Animation:
 		[0.08, Vector3(14.0, 10.0, -8.0)],
 		[0.28, Vector3(0.0, 0.0, 0.0)],
 	])
+	_add_rot_track(a, sp, "UpperLeg_L", [[0.0, Vector3.ZERO], [0.28, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_L", [[0.0, Vector3.ZERO], [0.28, Vector3.ZERO]])
+	_add_rot_track(a, sp, "UpperLeg_R", [[0.0, Vector3.ZERO], [0.28, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_R", [[0.0, Vector3.ZERO], [0.28, Vector3.ZERO]])
 	return a
 
 
@@ -271,6 +302,12 @@ func _build_anim_victory(sp: String) -> Animation:
 		[0.75, Vector3(0.0, 0.78, 0.0)],
 		[1.00, Vector3(0.0, 0.66, 0.0)],
 	])
+	_add_rot_track(a, sp, "Spine", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "Chest", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "UpperLeg_L", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_L", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "UpperLeg_R", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
+	_add_rot_track(a, sp, "LowerLeg_R", [[0.0, Vector3.ZERO], [1.0, Vector3.ZERO]])
 	_add_rot_track(a, sp, "UpperArm_L", [
 		[0.00, Vector3(145.0, 0.0, -24.0)],
 		[0.50, Vector3(162.0, 0.0, -40.0)],

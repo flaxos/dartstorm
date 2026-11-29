@@ -530,8 +530,8 @@ func _position_lobby_stage() -> void:
 	_arena_overview = true
 	# Turn the stage and camera together to get a clear view across each arena.
 	if _backdrop_arena is TempestTreehouse:
-		anchor = Vector3(0.0, 11.5, 38.0)
-		heading = -32.0
+		anchor = Vector3(0.0, 13.0, 44.0)
+		heading = -30.0
 	elif _backdrop_arena is SunnyPark:
 		anchor = Vector3(0.0, 10.0, 33.0)
 		heading = 32.0

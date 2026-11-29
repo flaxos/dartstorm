@@ -19,9 +19,9 @@ enum BombState { CARRIED, DROPPED, PLANTING, PLANTED, DEFUSING, DEFUSED, DETONAT
 const PLANT_TIME := 2.5
 const DEFUSE_TIME := 3.5
 const FUSE_TIME := 40.0
-const PICKUP_RADIUS := 1.8
+const PICKUP_RADIUS := 2.1
 const SITE_RADIUS := 4.2
-const DEFUSE_RADIUS := 2.4
+const DEFUSE_RADIUS := 2.5
 
 var state: BombState = BombState.DROPPED
 var carrier: Actor = null
@@ -156,10 +156,10 @@ func _build_bomb_model() -> void:
 	_pickup_area.monitorable = false
 	var shape := CylinderShape3D.new()
 	shape.radius = PICKUP_RADIUS
-	shape.height = 2.0
+	shape.height = 2.4
 	var col := CollisionShape3D.new()
 	col.shape = shape
-	col.position.y = 1.0
+	col.position.y = 1.2
 	_pickup_area.add_child(col)
 	_pickup_area.body_entered.connect(_on_pickup_entered)
 	_bomb_model.add_child(_pickup_area)
@@ -190,18 +190,38 @@ func spawn_bomb(pos: Vector3, initial_carrier: Actor = null) -> void:
 func _snap_to_ground(pos: Vector3) -> Vector3:
 	if not is_inside_tree() or get_world_3d() == null:
 		return pos
+	var space := get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.new()
 	q.from = pos + Vector3.UP * 0.8
 	q.to = pos + Vector3.DOWN * 30.0
 	q.collision_mask = Layers.WORLD
 	q.collide_with_areas = false
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var hit := space.intersect_ray(q)
+	var ground_pos := pos
 	if not hit.is_empty():
-		return hit["position"] as Vector3
-	# Dropped over void: recover to Site A if available, else clamp Y >= 0.
-	if not _sites.is_empty():
+		ground_pos = hit["position"] as Vector3
+	elif not _sites.is_empty():
+		# Dropped over void: recover to Site A if available.
 		return get_site_position(str(_sites.keys()[0]))
-	return Vector3(pos.x, maxf(pos.y, 0.0), pos.z)
+	else:
+		ground_pos = Vector3(pos.x, maxf(pos.y, 0.0), pos.z)
+
+	# Keep dropped bombs reachable on walkable navmesh (never stranded atop crates/ledges).
+	var nav_map := get_world_3d().navigation_map
+	if nav_map.is_valid() and NavigationServer3D.map_get_iteration_id(nav_map) > 0:
+		var nav_pos := NavigationServer3D.map_get_closest_point(nav_map, ground_pos)
+		var horiz := Vector2(nav_pos.x - ground_pos.x, nav_pos.z - ground_pos.z).length()
+		if horiz <= 6.0 and absf(nav_pos.y - ground_pos.y) <= 2.8:
+			var nq := PhysicsRayQueryParameters3D.new()
+			nq.from = nav_pos + Vector3.UP * 0.8
+			nq.to = nav_pos + Vector3.DOWN * 3.0
+			nq.collision_mask = Layers.WORLD
+			nq.collide_with_areas = false
+			var nhit := space.intersect_ray(nq)
+			if not nhit.is_empty():
+				return nhit["position"] as Vector3
+			return nav_pos
+	return ground_pos
 
 
 func _attach_carrier(actor: Actor) -> void:

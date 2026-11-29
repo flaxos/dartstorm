@@ -654,6 +654,10 @@ func _perform_melee_swing(state: WeaponState) -> void:
 		var to_t := wt.global_position - eye
 		var d := to_t.length()
 		if d <= max_range + 0.7 and (d < 0.4 or aim.dot(to_t / d) >= min_dot):
+			var query := PhysicsRayQueryParameters3D.create(eye, wt.global_position, Layers.WORLD)
+			query.hit_from_inside = true
+			if not space.intersect_ray(query).is_empty():
+				continue
 			wt.on_melee_hit(self)
 			CombatFx.spawn_comic_starburst(fx_parent, wt.global_position + Vector3.UP * 0.35, "POW!", Color(1.0, 0.72, 0.14), 0.92)
 			Sfx.play_at(&"bat_bonk", wt.global_position, 1.2, -1.0)

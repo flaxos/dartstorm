@@ -257,17 +257,14 @@ func _physics_process(delta: float) -> void:
 	var to := from + velocity * delta
 	var hit := _sweep(from, to)
 	var pass_throughs := 0
-	while not hit.is_empty() and not _spent and pass_throughs < 4:
-		var consumed := _on_hit(hit)
-		if consumed or not active or _resting or _spent:
+	while not hit.is_empty() and pass_throughs < 4:
+		if _on_hit(hit):
 			break
 		pass_throughs += 1
 		from = hit["position"]
 		hit = _sweep(from, to)
 	if hit.is_empty() and active and not _resting:
 		global_position = to
-	elif not hit.is_empty() and _spent and active and not _resting:
-		_on_hit(hit)
 	if not active or _resting:
 		return
 	if _spent:
@@ -294,6 +291,9 @@ func _on_hit(hit: Dictionary) -> bool:
 	var collider: Object = hit.get("collider")
 	var point: Vector3 = hit["position"]
 	var normal: Vector3 = hit["normal"]
+	# Inside a collider Godot returns a zero normal. Rebound along the entry path.
+	if normal.is_zero_approx():
+		normal = Vector3.UP if velocity.is_zero_approx() else -velocity.normalized()
 	var rid: RID = hit["rid"]
 
 	if _spent:

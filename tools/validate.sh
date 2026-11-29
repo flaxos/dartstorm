@@ -90,6 +90,10 @@ if [ "$QUICK" -eq 0 ]; then
 	timeout 300 "$GODOT" --headless --path . res://tests/test_runner.tscn >"$LOG" 2>&1
 	status=$?
 	grep -E '^\[|FAIL|====' "$LOG"
+	if grep -E -A3 'SCRIPT ERROR|Parse Error|PARSER ERROR' "$LOG"; then
+		echo "FAILED: tests reported script errors"
+		FAILED=1
+	fi
 	if [ "$status" -ne 0 ]; then
 		echo "FAILED: tests (exit $status)"
 		FAILED=1

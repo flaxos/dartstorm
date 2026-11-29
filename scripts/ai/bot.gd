@@ -141,10 +141,11 @@ func _physics_process(delta: float) -> void:
 		_is_planting_or_defusing = false
 		var bomb_target_node := get_tree().get_first_node_in_group(&"bomb_target") as BombTarget
 		if bomb_target_node != null:
-			if bomb_target_node.carrier == self and not bomb_target_node.get_site_at(global_position).is_empty():
+			if bomb_target_node.carrier == self:
 				bomb_target_node.progress_plant(self, delta)
-				wish = Vector3.ZERO
-				_is_planting_or_defusing = true
+				if bomb_target_node.state in [BombTarget.BombState.PLANTING, BombTarget.BombState.PLANTED]:
+					wish = Vector3.ZERO
+					_is_planting_or_defusing = true
 			elif team_id == 0 and is_designated_defuser and (bomb_target_node.state == BombTarget.BombState.PLANTED or bomb_target_node.state == BombTarget.BombState.DEFUSING) and global_position.distance_to(bomb_target_node.get_bomb_position()) <= BombTarget.DEFUSE_RADIUS:
 				bomb_target_node.progress_defuse(self, delta)
 				wish = Vector3.ZERO

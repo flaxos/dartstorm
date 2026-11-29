@@ -279,28 +279,32 @@ func _ready() -> void:
 	elif NetworkManager != null and NetworkManager.is_online:
 		if not NetworkManager.is_dedicated_server:
 			var my_entry: Dictionary = {}
-			for entry in NetworkManager.roster:
+			var my_slot := NetworkManager.roster.size()
+			for slot in NetworkManager.roster.size():
+				var entry := NetworkManager.roster[slot]
 				if int(entry.get("peer_id", 0)) == NetworkManager.local_peer_id:
 					my_entry = entry
+					my_slot = slot
 					break
 			player = PLAYER_SCENE.instantiate() as Player
 			player.display_name = str(my_entry.get("name", GameSettings.display_name()))
 			player.hat_id = StringName(str(my_entry.get("hat", GameSettings.player_hat)))
 			player.skin_id = StringName(str(my_entry.get("skin", GameSettings.player_skin)))
-			player.team_id = int(my_entry.get("team_id", 0)) if mode.is_team_mode() else mode.team_for(0)
+			player.team_id = int(my_entry.get("team_id", 0)) if mode.is_team_mode() else mode.team_for(my_slot)
 			player.color = GameMode.team_color(player.team_id) if mode.is_team_mode() else Cosmetics.color_at(int(my_entry.get("color", 0)))
 			player.dart_pool = dart_pool
 			add_child(player)
 			fx.watch_actor(player)
 			controller.register(player)
 
-		for entry in NetworkManager.roster:
+		for slot in NetworkManager.roster.size():
+			var entry := NetworkManager.roster[slot]
 			var pid := int(entry.get("peer_id", 0))
 			if pid != NetworkManager.local_peer_id:
 				var net_p := NetworkPlayer.new()
 				net_p.name = "NetPlayer_%d" % pid
 				var r_team := int(entry.get("team_id", 0))
-				net_p.team_id = r_team if mode.is_team_mode() else mode.team_for(controller.actors.size())
+				net_p.team_id = r_team if mode.is_team_mode() else mode.team_for(slot)
 				var r_col: Color = GameMode.team_color(net_p.team_id) if mode.is_team_mode() else Cosmetics.color_at(int(entry.get("color", 0)))
 				net_p.dart_pool = dart_pool
 				add_child(net_p)
@@ -329,6 +333,8 @@ func _ready() -> void:
 	var p_base_col: Color = player.color if player != null else Color.ORANGE
 	var colors := bot_colors(p_base_col, bot_count, player2.color if player2 != null else Color.TRANSPARENT)
 	var bot_team_offset := 2 if GameSettings.split_screen else 1
+	if not mode.is_team_mode():
+		bot_team_offset = controller.actors.size()
 	for i in bot_count:
 		var bot := BOT_SCENE.instantiate() as Bot
 		bot.display_name = BOT_ROSTER[i]["name"]

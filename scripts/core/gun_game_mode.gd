@@ -1,7 +1,7 @@
 class_name GunGameMode
 extends GameMode
-## Gun Game: everyone starts on the first rung of the weapon ladder, and each tag
-## moves you up to the next blaster. Tag someone with the last blaster to win.
+## Gun Game: a tag with the current rung's weapon advances the ladder.
+## Tag someone with the last weapon to win immediately.
 ## The ladder is just an exported array: add weapons in the inspector, no code.
 
 @export_group("Ladder")
@@ -17,8 +17,11 @@ func get_loadout(entry: ScoreEntry) -> Array[WeaponData]:
 	return held
 
 
-func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool) -> int:
-	var points := super.apply_tag(attacker, victim, ricochet)
+func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool, weapon: WeaponData = null) -> int:
+	var points := super.apply_tag(attacker, victim, ricochet, weapon)
+	# Live darts and elemental effects can still score after the loadout changes.
+	if weapon == null or attacker.tier >= ladder.size() or weapon.id != ladder[attacker.tier].id:
+		return points
 	attacker.tier_progress += 1
 	if attacker.tier_progress >= tags_per_tier:
 		attacker.tier_progress = 0
@@ -27,6 +30,8 @@ func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool) -> int:
 
 
 func get_early_winner(board: Scoreboard) -> ScoreEntry:
+	if ladder.is_empty():
+		return null
 	for entry in board.entries:
 		if entry.tier >= ladder.size():
 			return entry

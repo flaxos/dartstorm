@@ -45,7 +45,7 @@ func get_loadout(entry: ScoreEntry) -> Array[WeaponData]:
 	return loadout
 
 
-func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool) -> int:
+func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool, weapon: WeaponData = null) -> int:
 	if attacker.team == ZOMBIE_TEAM and victim.team == SURVIVOR_TEAM:
 		victim.team = ZOMBIE_TEAM
 		victim.color = ZOMBIE_COLOR
@@ -56,7 +56,7 @@ func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool) -> int:
 		var points := points_per_tag + (ricochet_bonus if ricochet else 0)
 		attacker.score += points
 		return points
-	return super.apply_tag(attacker, victim, ricochet)
+	return super.apply_tag(attacker, victim, ricochet, weapon)
 
 
 func count_survivors(board: Scoreboard) -> int:

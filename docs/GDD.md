@@ -407,7 +407,7 @@ so you can plan your route. Gun Game hands out bottomless ammo, so buckets don't
 gives 4×100 + 50 + 30 = **480**.
 
 ### 3.13 Gun Game
-- Everyone starts on **rung 1** with **bottomless ammo**. Each tag swaps your blaster for the next rung
+- Everyone starts on **rung 1** with **bottomless ammo**. A tag with the current rung's weapon equips the next one
   ("NEW BLASTER: …" popup and a level-up jingle).
 - **Full 11-rung ladder:** Pocket Popper → Double Trouble → Dart Sprayer → Wind Whisperer → Foam Hammer →
   Hydro Soaker → Ricochet Ranger → Thunder Cannon → Longshot → **Flax's Chainstorm** → **Foam Bat**.

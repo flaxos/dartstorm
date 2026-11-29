@@ -36,6 +36,7 @@ var time_left: float = 0.0
 ## Seconds of actual play so far.
 var play_time: float = 0.0
 var total_tags: int = 0
+var match_report: MatchReport
 
 var _countdown_left: float = 0.0
 var _last_whole_second: int = -1
@@ -66,6 +67,8 @@ func register(actor: Actor) -> void:
 	actor.arsenal.fired.connect(_on_fired.bind(actor))
 	actor.landed_hit.connect(_on_landed_hit.bind(actor))
 	actor.ammo_collected.connect(_on_ammo_collected.bind(actor))
+	if match_report != null:
+		match_report.register(actor)
 
 
 func unregister(actor: Actor) -> void:
@@ -137,6 +140,8 @@ func _physics_process(delta: float) -> void:
 		State.PLAYING:
 			time_left = maxf(time_left - delta, 0.0)
 			play_time += delta
+			if match_report != null:
+				match_report.record_equipped_time(actors, delta)
 			var whole := int(ceilf(time_left))
 			if whole != _last_whole_second:
 				_last_whole_second = whole
@@ -171,6 +176,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _start_play() -> void:
+	if match_report != null:
+		match_report.start()
 	_last_whole_second = -1
 	for actor in actors:
 		if is_instance_valid(actor):
@@ -190,6 +197,8 @@ func _finish() -> void:
 		if is_instance_valid(actor):
 			actor.controls_enabled = false
 			actor.arsenal.set_trigger(false)
+	if match_report != null:
+		match_report.stop()
 	_set_state(State.ENDED)
 	match_ended.emit(mode.rank(board))
 
@@ -236,9 +245,11 @@ func _on_tagged_out(victim: Actor, attacker: Actor, weapon: WeaponData, ricochet
 
 	var tier_before := attacker_entry.tier
 	attacker_entry.tags += 1
+	if match_report != null:
+		match_report.record_tag(attacker, weapon, ricochet)
 	if ricochet:
 		attacker_entry.ricochet_tags += 1
-	var points := mode.apply_tag(attacker_entry, victim_entry, ricochet)
+	var points := mode.apply_tag(attacker_entry, victim_entry, ricochet, weapon)
 	if mode is ZombieMode:
 		if attacker.is_zombie and not victim.is_zombie:
 			victim.set_zombie(true)

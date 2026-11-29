@@ -51,7 +51,7 @@ func get_loadout(_entry: ScoreEntry) -> Array[WeaponData]:
 	return loadout
 
 
-func apply_tag(attacker: ScoreEntry, _victim: ScoreEntry, ricochet: bool) -> int:
+func apply_tag(attacker: ScoreEntry, _victim: ScoreEntry, ricochet: bool, _weapon: WeaponData = null) -> int:
 	var points := points_per_tag + (ricochet_bonus if ricochet else 0)
 	attacker.score += points
 	return points

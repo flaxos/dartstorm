@@ -89,7 +89,7 @@ After changing a dart, regenerate the GDD's flight table:
 | `loadout` | SOLO/DUOS/TEAMS: the blasters everyone carries, in key order 1, 2, 3 … |
 | `infinite_reserve` | Bottomless ammo (Gun Game uses this) |
 | `ladder` (Gun Game) | The blaster sequence; the last one wins |
-| `tags_per_tier` (Gun Game) | Tags needed per rung (1 = every tag promotes) |
+| `tags_per_tier` (Gun Game) | Tags with the rung's weapon needed to advance (1 by default) |
 | `power_weapon` | The blaster that becomes the map power-up when the menu's CHAINSTORM option is POWER-UP |
 | `power_weapon_first_delay` / `power_weapon_respawn` | Seconds of play before it first lands (20) / before it returns after each grab (45) |
 | `power_weapon_belt` | Darts on its belt when grabbed (300) |
@@ -103,6 +103,29 @@ These live in short lists at the top of a script. Change the values and keep the
 | Award names and minimums | `RULES` in `scripts/core/awards.gd` |
 | Announcer words and timing | `MULTI_TAG_TEXT`, `STREAK_TEXT`, `MULTI_TAG_WINDOW` in `scripts/core/match_controller.gd` |
 | Music tempo, chords and tunes | `_match_style()` / `_menu_style()` in `scripts/core/sfx.gd` (notes are MIDI numbers: 60 = middle C) |
+
+## Collecting match data
+
+Run `./tools/run.sh report` and finish a match. The game prints the path to a JSON file under
+`user://match_reports/` (typically `~/.local/share/dartstorm/match_reports/` on Linux).
+Reports stay on the machine and use numbered participant slots. They include the arena and mode,
+round duration, per-weapon trigger actions, darts fired, direct hits, tags and time held while alive, plus match rewards
+and the change in each local player's coin balance. A Foam Bat swing can hit multiple opponents.
+Deflected dart hits have a separate count. Tags follow the game's scoring credit, which includes
+tags from elemental effects.
+
+Run a baseline with four Hard bots and stock loadouts using the same match rules:
+
+```sh
+godot --headless --fixed-fps 60 --path . -s res://tools/balance_match.gd -- --mode=solo --arena=0 --seed=11
+```
+
+Use `--mode=gun-game` to sample the full weapon ladder, `--arena=1` for Home Turf, and additional
+seeds for repeat runs. Use `--solo-weapon=pocket_popper` (or `dart_sprayer` or `flaxs_chainstorm`)
+to equip all the bots with the same blaster and remove the Foam Bat pickup. Coins in bot reports
+are projected base match rewards and exclude missions.
+For offline dart accuracy, divide direct dart hits by darts fired. Online reports reflect the
+recording peer's simulation, so compare them separately from offline reports.
 
 ## Recipes
 

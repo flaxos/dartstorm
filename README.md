@@ -123,7 +123,7 @@ Fully playable with **Keyboard & Mouse**, any **Gamepad** (Xbox, PlayStation, Sw
 Play **Solo vs Bots**, **2-Player Couch Split-Screen** (KBM + Gamepad or Dual Gamepads), or **LAN / Online Multiplayer**:
 
 1. **SOLO (Backyard Battle):** Fast-paced 5-minute free-for-all against 2–7 bots.
-2. **GUN GAME:** 11-rung elemental blaster ladder — advance with every tag past Flax's Chainstorm and land the final **Foam Bat** bonk to win!
+2. **GUN GAME:** Advance up the 11-rung ladder with a tag from each rung's weapon. Land the final **Foam Bat** bonk to win!
 3. **DUOS:** Partner with a bot buddy (or Player 2 in split-screen) with adjacent buddy spawning and contextual 3D squad pings.
 4. **TEAMS (Blue vs Orange):** Up to 4 v 4 team battles with home-base respawns, team score chips, colorblind-safe palettes, and team podiums.
 5. **ZOMBIES:** Asymmetrical infection tag. 1 Alpha Zombie hunts survivors armed with blasters and a Foam Bat; tagged survivors join the horde.

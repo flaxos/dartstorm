@@ -122,6 +122,7 @@ func fire_network_dart(weapon_idx: int, origin: Vector3, dir: Vector3, charge: f
 		dart_data = _get_infused_dart_data(dart_data, elem_enum)
 	var exclude: Array[RID] = [hitbox.get_rid(), get_rid()]
 	var dart := dart_pool.fire(dart_data, origin, dir.normalized(), self, weapon_data, color, exclude)
+	weapon_used.emit(weapon_data, 1)
 	if dart != null and charge != 1.0:
 		dart.velocity *= lerpf(0.85, 1.15, clampf(charge, 0.0, 1.0))
 

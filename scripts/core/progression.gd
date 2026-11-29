@@ -289,7 +289,7 @@ func get_profile_data(idx: int = active_profile_index) -> Dictionary:
 
 func award_match_rewards(player_idx: int, tags: int, won: bool, finished: bool) -> void:
 	var xp := (tags * XP_PER_TAG) + (XP_MATCH_FINISH if finished else 0) + (XP_MATCH_WIN if won else 0)
-	var earned_coins := (tags * COINS_PER_TAG) + (COINS_MATCH_FINISH if finished else 0) + (COINS_MATCH_WIN if won else 0)
+	var earned_coins := match_reward_coins(tags, won, finished)
 	if player_idx == active_profile_index:
 		add_xp(xp)
 		add_coins(earned_coins)
@@ -298,6 +298,10 @@ func award_match_rewards(player_idx: int, tags: int, won: bool, finished: bool) 
 		p["lifetime_xp"] = int(p.get("lifetime_xp", 0)) + xp
 		p["coins"] = int(p.get("coins", STARTING_COINS)) + earned_coins
 		save_progression()
+
+
+func match_reward_coins(tags: int, won: bool, finished: bool) -> int:
+	return tags * COINS_PER_TAG + (COINS_MATCH_FINISH if finished else 0) + (COINS_MATCH_WIN if won else 0)
 
 
 func activate_boss_mode() -> void:

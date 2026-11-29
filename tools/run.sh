@@ -3,6 +3,7 @@
 #   ./tools/run.sh           # play the game (main menu)
 #   ./tools/run.sh editor    # open the project in the Godot editor
 #   ./tools/run.sh demo      # watch an automatic demo match for 20 seconds
+#   ./tools/run.sh report    # play and save local match reports
 set -euo pipefail
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,5 +17,6 @@ fi
 case "${1:-play}" in
 	editor) exec "$GODOT" --path "$ROOT" --editor ;;
 	demo) exec "$GODOT" --path "$ROOT" res://scenes/game/match.tscn -- --demo --quit-after=20 ;;
+	report) exec "$GODOT" --path "$ROOT" -- --match-report ;;
 	*) exec "$GODOT" --path "$ROOT" ;;
 esac

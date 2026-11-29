@@ -34,7 +34,7 @@ func team_for(index: int) -> int:
 	return index
 
 
-func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool) -> int:
+func apply_tag(attacker: ScoreEntry, victim: ScoreEntry, ricochet: bool, _weapon: WeaponData = null) -> int:
 	var points := points_per_tag + (ricochet_bonus if ricochet else 0)
 	# Check if victim was in or near lava level when tagged out for bonus
 	if lava_hazard != null and victim.actor != null and is_instance_valid(victim.actor):

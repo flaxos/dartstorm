@@ -11,6 +11,20 @@ const HAT_Y := 1.86
 const ZOMBIE_GREEN := Color(0.38, 0.78, 0.28)
 const ZOMBIE_SKIN := Color(0.48, 0.82, 0.38)
 
+
+## Apply pitch after animation playback so it never accumulates in the base pose.
+class ChestAimModifier extends SkeletonModifier3D:
+	var chest_index := -1
+	var pitch := 0.0
+
+	func _process_modification() -> void:
+		if chest_index < 0 or is_zero_approx(pitch):
+			return
+		var skeleton := get_skeleton()
+		var animated_pose := skeleton.get_bone_pose_rotation(chest_index)
+		skeleton.set_bone_pose_rotation(chest_index, animated_pose * Quaternion(Vector3.RIGHT, pitch))
+
+
 static var _cloth_normal: Texture2D = preload("res://assets/textures/pbr/cloth_fabric_normal.png")
 static var _fleece_normal: Texture2D = preload("res://assets/textures/stylized/hoodie_fleece_normal.png")
 static var _denim_normal: Texture2D = preload("res://assets/textures/stylized/denim_weave_normal.png")
@@ -133,6 +147,7 @@ var _shield_bubble: MeshInstance3D
 var _hero_model_node: Node3D = null
 var _hero_skeleton: Skeleton3D = null
 var _victory_mode: bool = false
+var _aim_modifier: ChestAimModifier
 
 ## Per-character stylized toon ShaderMaterials enabling live hit-flash & elemental visuals.
 var _my_shirt_mat: ShaderMaterial = null
@@ -249,6 +264,8 @@ func clear_elemental_visuals() -> void:
 ## Plays the cheerful victory wave animation (used on the end-of-match podium).
 func play_victory() -> void:
 	_victory_mode = true
+	if _aim_modifier != null:
+		_aim_modifier.active = false
 	if _hero_model_node != null:
 		var anim_player: AnimationPlayer = _hero_model_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if anim_player != null and anim_player.has_animation("victory"):
@@ -378,12 +395,16 @@ func _process(delta: float) -> void:
 
 ## Triggers a visible third-person arm + bat swing animation.
 func play_melee_swing() -> void:
+	if _weapon == null or not _weapon.data.is_melee():
+		return
 	_melee_swing_left = 0.34
-	if _weapon != null:
+	# The rig swings the weapon with the hand. Animating its mesh as well slides the grip out of the palm.
+	if _hero_skeleton == null:
 		_weapon.swing()
 
 
 func set_weapon(data: WeaponData, skin_id: StringName = &"", attachments: Dictionary = {}) -> void:
+	_melee_swing_left = 0.0
 	if _weapon != null:
 		_weapon.queue_free()
 		_weapon = null
@@ -420,6 +441,7 @@ func get_weapon() -> BlasterModel:
 func set_aim_pitch(radians: float) -> void:
 	_aim_pitch = clampf(radians, -0.85, 0.85)
 	if _hero_skeleton != null:
+		_aim_modifier.pitch = _aim_pitch * 0.35
 		_apply_hero_arm_poses()
 		return
 	if _upper != null:
@@ -431,7 +453,6 @@ func _apply_hero_arm_poses() -> void:
 		return
 	var arm_r_idx := _hero_skeleton.find_bone("UpperArm_R")
 	var arm_l_idx := _hero_skeleton.find_bone("UpperArm_L")
-	var chest_idx := _hero_skeleton.find_bone("Chest")
 	if _is_zombie:
 		var lurch := sin(_walk_phase * 0.9) * 0.14
 		if arm_r_idx >= 0:
@@ -445,16 +466,22 @@ func _apply_hero_arm_poses() -> void:
 				var swing_y := 0.0
 				if _melee_swing_left > 0.0:
 					var p := 1.0 - (_melee_swing_left / 0.34)
-					var arc := sin(p * PI)
-					swing_x = lerpf(deg_to_rad(36.0), deg_to_rad(-65.0), p) * arc
-					swing_y = deg_to_rad(52.0) * arc
+					if p < 0.22:
+						var windup := smoothstep(0.0, 0.22, p)
+						swing_x = 0.28 * windup
+						swing_y = -0.35 * windup
+					elif p < 0.52:
+						var swing := smoothstep(0.22, 0.52, p)
+						swing_x = lerpf(0.28, -0.5, swing)
+						swing_y = lerpf(-0.35, 0.68, swing)
+					else:
+						var recovery := 1.0 - smoothstep(0.52, 1.0, p)
+						swing_x = -0.5 * recovery
+						swing_y = 0.68 * recovery
 				var arm_rot := Quaternion(Vector3.RIGHT, deg_to_rad(72.0) + _aim_pitch * 0.65 + swing_x) * Quaternion(Vector3.UP, swing_y)
 				_hero_skeleton.set_bone_pose_rotation(arm_r_idx, arm_rot)
 			else:
 				_hero_skeleton.set_bone_pose_rotation(arm_r_idx, Quaternion.IDENTITY)
-		if chest_idx >= 0 and absf(_aim_pitch) > 0.01:
-			var base_rot := _hero_skeleton.get_bone_pose_rotation(chest_idx)
-			_hero_skeleton.set_bone_pose_rotation(chest_idx, base_rot * Quaternion(Vector3.RIGHT, _aim_pitch * 0.35))
 
 
 ## 0 = fresh, 1 = about to be tagged out.
@@ -508,6 +535,7 @@ func _clear_model() -> void:
 			_hero_model_node.queue_free()
 		_hero_model_node = null
 		_hero_skeleton = null
+		_aim_modifier = null
 	if _upper != null:
 		if is_instance_valid(_upper) and _upper != _hero_model_node:
 			if _upper.get_parent() == self:
@@ -645,6 +673,11 @@ func _build_from_hero_model() -> bool:
 					c.bone_idx = b_idx
 					c.transform = _hero_skeleton.get_bone_global_rest(b_idx)
 					_hero_skeleton.force_update_bone_child_transform(b_idx)
+		_aim_modifier = ChestAimModifier.new()
+		_aim_modifier.chest_index = _hero_skeleton.find_bone("Chest")
+		_aim_modifier.pitch = _aim_pitch * 0.35
+		_aim_modifier.active = not _victory_mode
+		_hero_skeleton.add_child(_aim_modifier)
 
 	_ensure_instance_materials()
 	var hair_mat := _make_toon_mat(Color(0.48, 0.27, 0.14), 0.44, _hair_normal, 0.62, false, 0.14, 0.18, 4.0)

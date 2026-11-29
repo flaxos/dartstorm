@@ -80,6 +80,12 @@ var lava_director: LavaDirector
 var weather_director: WeatherDirector
 var flags: Array[FlagPickup] = []
 var bomb_target: BombTarget = null
+var collect_match_report := OS.get_cmdline_user_args().has("--match-report")
+## Set by the headless balance runner before adding the match to the tree.
+var bot_run_seed := -1
+var bot_only: bool:
+	get:
+		return bot_run_seed >= 0
 
 
 ## Loads a resource without ever crashing: returns null if the file is missing
@@ -198,6 +204,20 @@ func _ready() -> void:
 	controller = MatchController.new()
 	controller.name = "MatchController"
 	controller.setup(mode, arena)
+	if bot_only or collect_match_report:
+		var network := "offline"
+		if NetworkManager.is_online:
+			network = "host" if NetworkManager.is_host else "client"
+		controller.match_report = MatchReport.new({
+			"mode": str(mode.id),
+			"arena": arena.arena_name,
+			"game_version": ProjectSettings.get_setting("application/config/version"),
+			"bot_difficulty": difficulty.display_name,
+			"bot_run_seed": bot_run_seed,
+			"network": network,
+			"chainstorm_powerup": mode.power_up_mode,
+			"weather_events": GameSettings.weather_events,
+		})
 	add_child(controller)
 
 	if GameSettings.split_screen:
@@ -312,7 +332,7 @@ func _ready() -> void:
 				fx.watch_actor(net_p)
 				controller.register(net_p)
 				remote_players[pid] = net_p
-	else:
+	elif not bot_only:
 		player = PLAYER_SCENE.instantiate() as Player
 		player.display_name = GameSettings.display_name()
 		player.hat_id = GameSettings.player_hat
@@ -491,7 +511,7 @@ func _ready() -> void:
 		if target != null:
 			target.hit.connect(controller.award_target_hit)
 
-	if not (NetworkManager != null and NetworkManager.is_dedicated_server):
+	if not bot_only and not (NetworkManager != null and NetworkManager.is_dedicated_server):
 		hud = HUD_SCENE.instantiate() as Hud
 		if viewport1 != null:
 			viewport1.add_child(hud)
@@ -589,6 +609,7 @@ func _on_match_ended(ranking: Array[ScoreEntry]) -> void:
 		var srv: Node = get_node_or_null("/root/DedicatedServer")
 		if srv != null and srv.has_method("on_match_completed"):
 			srv.call("on_match_completed", summary_text)
+		_write_match_report(ranking)
 		return
 
 	var prog: Node = get_node_or_null("/root/Progression")
@@ -609,6 +630,9 @@ func _on_match_ended(ranking: Array[ScoreEntry]) -> void:
 					var winning_team := mode.winning_team(controller.board)
 					won = winning_team == p.team_id
 			prog.call("award_match_rewards", p.player_index, tags, won, true)
+	_write_match_report(ranking)
+	if bot_only:
+		return
 	if ranking.is_empty():
 		podium.show_places([], "MATCH\nOVER", UiKit.ORANGE_HOT)
 	elif not mode.is_team_mode():
@@ -628,6 +652,11 @@ func _on_match_ended(ranking: Array[ScoreEntry]) -> void:
 			tint = GameMode.team_color(team).lightened(0.25)
 		podium.show_places(mode.podium_places(controller.board), banner, tint, mode is ZombieMode or mode is ZombieSiegeMode)
 	get_tree().create_timer(RESULTS_MUSIC_DELAY).timeout.connect(func() -> void: Sfx.play_music(&"menu"))
+
+
+func _write_match_report(ranking: Array[ScoreEntry]) -> void:
+	if controller.match_report != null:
+		controller.match_report.write(controller.play_time, controller.mode, controller.board, ranking)
 
 
 func _create_power_up(mode: GameMode) -> void:

@@ -42,6 +42,7 @@ func _ready() -> void:
 	await _test_scoring()
 	await _test_navigation()
 	await _test_bot_match()
+	await _test_match_report()
 	await _test_gun_game_match()
 	# Hardening regressions (v0.1.1)
 	await _test_ricochet_back_to_back()
@@ -502,14 +503,18 @@ func _test_scoring() -> void:
 	var climber := board2.add_actor(a)
 	var other := board2.add_actor(b)
 	check(gun_game.get_loadout(climber)[0].id == &"pocket_popper", "everyone starts on the Pocket Popper")
-	gun_game.apply_tag(climber, other, false)
+	gun_game.apply_tag(climber, other, false, gun_game.ladder[0])
 	check(climber.tier == 1, "a tag climbs one rung")
 	check(gun_game.get_loadout(climber)[0] == gun_game.ladder[1], "loadout follows the ladder")
-	for i in gun_game.ladder.size() - 2:
-		gun_game.apply_tag(climber, other, false)
+	for i in range(1, gun_game.ladder.size() - 1):
+		gun_game.apply_tag(climber, other, false, gun_game.ladder[i])
 	check(gun_game.get_early_winner(board2) == null, "no winner while still holding the last blaster")
 	check(gun_game.get_loadout(climber)[0].id == &"foam_bat", "the last rung is the Foam Bat")
+	gun_game.apply_tag(climber, other, false, gun_game.ladder[-2])
 	gun_game.apply_tag(climber, other, false)
+	check(gun_game.get_early_winner(board2) == null and climber.tier_progress == 0,
+		"late blaster tags and weaponless tags cannot skip the final rung")
+	gun_game.apply_tag(climber, other, false, gun_game.ladder[-1])
 	check(gun_game.get_early_winner(board2) == climber, "a tag with the last blaster wins Gun Game")
 	stage.queue_free()
 	await physics_frames(1)
@@ -637,6 +642,50 @@ func _test_bot_match() -> void:
 	await physics_frames(2)
 
 
+func _test_match_report() -> void:
+	section("Local match reports")
+	var saved_mode := GameSettings.match_mode
+	var saved_missions := Progression.active_missions.duplicate(true)
+	Progression.active_missions.clear()
+	GameSettings.match_mode = GameSettings.MatchMode.FREE_FOR_ALL
+	var game := (load("res://scenes/game/match.tscn") as PackedScene).instantiate() as MatchScene
+	game.collect_match_report = true
+	add_child(game)
+	var controller := game.controller
+	var player := game.player
+	var rival := game.bots[0]
+	controller._start_play()
+	controller._physics_process(1.0 / 60.0)
+
+	var fired := player.arsenal.current()
+	player.arsenal.fired.emit(fired)
+	var dart := game.dart_pool._live.back() as DartProjectile
+	player.arsenal.select(1, true)
+	rival.receive_dart(dart) # Spawn protection blocks a hit.
+	rival._protect_left = 0.0
+	rival.tag_meter = rival.tag_meter_max - 1.0
+	rival.receive_dart(dart)
+	controller.end_match()
+
+	var path := controller.match_report.saved_path
+	check(FileAccess.file_exists(path), "finishing a match with reporting enabled saves a JSON report")
+	if FileAccess.file_exists(path):
+		var data := JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary
+		var local: Dictionary = data["participants"][0]
+		var weapons: Dictionary = local["weapons"]
+		var popper: Dictionary = weapons[str(fired.data.id)]
+		check(weapons.size() == 1 and int(popper["actions"]) == 1 and int(popper["darts_fired"]) == 1
+			and int(popper["dart_hits"]) == 1 and int(popper["tags"]) == 1,
+			"the report credits the dart's original weapon after switching and excludes protected hits")
+		check(local["kind"] == "local" and not local.has("name"), "the winning local player uses an anonymous slot")
+		check(int(local["base_reward_coins"]) == 80 and int(local["net_coins"]) == 80,
+			"the saved coin delta includes the tag, finish and win rewards")
+		DirAccess.remove_absolute(path)
+	Progression.active_missions = saved_missions
+	Progression.save_progression()
+	await end_match(game, saved_mode)
+
+
 ## Gun Game boots, hands everyone the first rung with bottomless ammo, and
 ## promotes a bot to the next blaster when it scores a tag.
 func _test_gun_game_match() -> void:
@@ -668,6 +717,21 @@ func _test_gun_game_match() -> void:
 	var hunter_held := hunter.arsenal.current()
 	check(hunter_held != null and hunter_held.data.id == &"double_trouble", "a tag promotes the bot to Double Trouble")
 	check(controller.board.entry_for(hunter).tier == 1, "the scoreboard tracks the new rung")
+
+	var ladder := (controller.mode as GunGameMode).ladder
+	var entry := controller.board.entry_for(hunter)
+	entry.tier = ladder.size() - 1
+	controller._equip(hunter)
+	var late_victim := bots[2] as Bot
+	late_victim._tag_out(hunter, ladder[-2], false)
+	check(controller.state == MatchController.State.PLAYING and entry.tier == ladder.size() - 1 and entry.tags == 2,
+		"a Chainstorm tag scores normally on the final rung while the match continues")
+	prey.respawn(prey.global_transform)
+	prey._protect_left = 0.0
+	prey.tag_meter = prey.tag_meter_max - 1.0
+	prey.receive_melee_hit(hunter, hunter.arsenal.current().data, Vector3.FORWARD)
+	check(controller.state == MatchController.State.ENDED and entry.tier == ladder.size(),
+		"a Foam Bat tag closes out the match")
 
 	GameSettings.match_mode = saved_mode
 	game.queue_free()
@@ -2123,7 +2187,7 @@ func _test_blaster_skins_and_shader() -> void:
 	var initial_rot: Vector3 = view_root.rotation
 	fp_player.call("_on_reload_started", fp_player.arsenal.current(), 0.8)
 	check(bool(fp_player.get("_reloading")) == true, "Player enters _reloading state on reload started")
-	await physics_frames(10)
+	fp_player._process(0.15)
 	var reloading_rot: Vector3 = view_root.rotation
 	check(reloading_rot != initial_rot, "Blaster rotates/tilts during procedural reload animation")
 	fp_player.call("_on_reload_finished", fp_player.arsenal.current())
@@ -3946,10 +4010,35 @@ func _test_hero_character_and_skeletal_animations() -> void:
 	check(char_model._weapon_mount != null, "Weapon is attached to Socket_Hand_R")
 
 	# Aim Pitch tilt
-	char_model.set_aim_pitch(0.4)
 	if char_model._hero_skeleton != null:
-		var chest_idx := char_model._hero_skeleton.find_bone("Chest")
+		var skeleton := char_model._hero_skeleton
+		var chest_idx := skeleton.find_bone("Chest")
 		check(chest_idx >= 0, "Chest bone found for aim pitch rotation")
+		var chest_angles: Array[float] = []
+		var sample_pose := func() -> void:
+			chest_angles.append(Quaternion.IDENTITY.angle_to(skeleton.get_bone_pose_rotation(chest_idx)))
+		skeleton.skeleton_updated.connect(sample_pose)
+		for i in 120:
+			char_model.set_aim_pitch(0.85)
+		await physics_frames(3)
+		skeleton.skeleton_updated.disconnect(sample_pose)
+		check(not chest_angles.is_empty() and float(chest_angles.min()) > 0.2 and float(chest_angles.max()) < 0.36,
+			"repeated pitch updates add one bounded lean to the idle animation")
+
+		var bat := load("res://resources/weapons/foam_bat.tres") as WeaponData
+		char_model.set_weapon(bat)
+		var right_arm := skeleton.find_bone("UpperArm_R")
+		var ready_pose := skeleton.get_bone_pose_rotation(right_arm)
+		char_model.play_melee_swing()
+		char_model._process(0.17)
+		var swing_pose := skeleton.get_bone_pose_rotation(right_arm)
+		check(ready_pose.angle_to(swing_pose) > 0.4
+			and char_model.get_weapon().grip_marker.global_position.distance_to(char_model._weapon_mount.global_position) < 0.001
+			and char_model.get_weapon()._swing_phase < 0.0, "third-person swing moves the arm and keeps the bat in its grip")
+		char_model._process(0.17)
+		check(ready_pose.angle_to(skeleton.get_bone_pose_rotation(right_arm)) < 0.01, "the swing returns smoothly to the ready pose")
+		char_model.set_weapon(popper_data)
+		char_model.set_aim_pitch(0.0)
 
 	# Animation transitions
 	char_model.animate(0.0, 0.016)

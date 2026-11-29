@@ -16,6 +16,8 @@ signal grenade_count_changed(count: int, max_val: int)
 signal infusion_changed(element: DartData.Element, time_left: float)
 signal tagged_out_status_changed(actor: Actor, is_out: bool)
 signal damage_received(attacker: Actor, amount: float)
+signal weapon_used(weapon: WeaponData, darts: int)
+signal direct_weapon_hit(attacker: Actor, weapon: WeaponData, deflected: bool)
 
 const GRAVITY := 20.0
 const BODY_RADIUS := 0.4
@@ -255,6 +257,7 @@ func receive_dart(dart: DartProjectile) -> void:
 	if not alive or is_tagged_out or _protect_left > 0.0:
 		return
 	var attacker: Actor = dart.shooter if is_instance_valid(dart.shooter) else null
+	direct_weapon_hit.emit(attacker, dart.weapon, dart.was_deflected)
 	var power := dart.data.tag_power * dart.tag_power_multiplier * (attacker.damage_scale if attacker != null else 1.0)
 	var ricochet := dart.ricochet_count > 0
 
@@ -301,6 +304,7 @@ func receive_melee_hit(attacker: Actor, weapon: WeaponData, knockback_dir: Vecto
 	var valid_attacker: Actor = attacker if is_instance_valid(attacker) else null
 	if valid_attacker != null and not accepts_dart_from(valid_attacker.team_id):
 		return
+	direct_weapon_hit.emit(valid_attacker, weapon, false)
 
 	var base_power := weapon.melee_damage if weapon != null else 100.0
 	var power := base_power * (valid_attacker.damage_scale if valid_attacker != null else 1.0)
@@ -577,11 +581,13 @@ func _on_arsenal_fired(state: WeaponState) -> void:
 	if state == null or state.data == null:
 		return
 	if state.data.is_melee():
+		weapon_used.emit(state.data, 0)
 		_perform_melee_swing(state)
 		return
 	if dart_pool == null or state.data.dart == null:
 		return
 	var weapon := state.data
+	weapon_used.emit(weapon, weapon.darts_per_shot)
 	var origin := get_muzzle_position()
 	var aim := get_aim_direction(origin)
 	var exclude: Array[RID] = [hitbox.get_rid(), get_rid()]

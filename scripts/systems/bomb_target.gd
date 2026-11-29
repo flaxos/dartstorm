@@ -300,12 +300,10 @@ func progress_plant(actor: Actor, delta: float) -> bool:
 		return false
 	var site := get_site_at(actor.global_position)
 	if site.is_empty():
-		plant_progress_left = 0.0
-		state = BombState.CARRIED
-		plant_progress.emit(0.0)
+		cancel_plant()
 		return false
 
-	if state != BombState.PLANTING:
+	if state != BombState.PLANTING or active_site != site:
 		state = BombState.PLANTING
 		plant_progress_left = 0.0
 		active_site = site

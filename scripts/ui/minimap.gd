@@ -16,9 +16,20 @@ var _enemy_blips: Dictionary = {} # instance_id -> { "pos": Vector3, "time": flo
 var _cover_scanned: bool = false
 var _pulse_time: float = 0.0
 var _connected_actors: Dictionary = {} # instance_id -> true
+# Godot retains this layer's draw commands between cover redraws.
+var _cover_layer := Node2D.new()
+var _cover_position := Vector2.INF
+var _cover_heading := 0.0
 var _clip_circle: PackedVector2Array = PackedVector2Array()
 var _clip_radius: float = -1.0
 var _clip_centre: Vector2 = Vector2.ZERO
+
+
+func _init() -> void:
+	_cover_layer.show_behind_parent = true
+	add_child(_cover_layer)
+	_cover_layer.draw.connect(_draw_cover)
+	resized.connect(_cover_layer.queue_redraw)
 
 
 func setup(player: Player, controller: MatchController, diameter: float = 152.0) -> void:
@@ -37,6 +48,9 @@ func _process(delta: float) -> void:
 		return
 	if not _cover_scanned:
 		_scan_arena_cover()
+	var position_xz := Vector2(_player.global_position.x, _player.global_position.z)
+	if position_xz != _cover_position or _player.rotation.y != _cover_heading:
+		_cover_layer.queue_redraw()
 	_watch_actors()
 	# Decay enemy gunfire blips
 	for key: int in _enemy_blips.keys():
@@ -83,6 +97,8 @@ func _is_teammate(other: Actor) -> bool:
 
 func _scan_arena_cover() -> void:
 	_cover_boxes.clear()
+	_cover_scanned = false
+	_cover_layer.queue_redraw()
 	if _controller == null or _controller.arena == null or _controller.arena.geometry == null:
 		return
 	_collect_boxes_recursive(_controller.arena.geometry)
@@ -124,23 +140,25 @@ func _world_to_radar(world_pos: Vector3, centre: Vector2, radius: float, p_pos: 
 	return centre + scaled
 
 
-func _draw() -> void:
+func _draw_cover() -> void:
 	if _player == null or _controller == null or not is_instance_valid(_player):
 		return
 	var centre := size * 0.5
 	var radius := minf(size.x, size.y) * 0.5 - 3.0
 	var p_pos := _player.global_position
 	var p_yaw := _player.rotation.y
+	_cover_position = Vector2(p_pos.x, p_pos.z)
+	_cover_heading = p_yaw
 	var scale_px := radius / RADAR_RANGE
 
 	# Circular tactical radar backdrop
-	draw_circle(centre, radius + 2.0, Color(UiKit.NAVY_DARK, 0.92))
-	draw_circle(centre, radius, Color(0.05, 0.11, 0.24, 0.82))
+	_cover_layer.draw_circle(centre, radius + 2.0, Color(UiKit.NAVY_DARK, 0.92))
+	_cover_layer.draw_circle(centre, radius, Color(0.05, 0.11, 0.24, 0.82))
 
 	# Subtle range rings & cross axes
-	draw_arc(centre, radius * 0.5, 0.0, TAU, 36, Color(UiKit.SKY, 0.18), 1.2, true)
-	draw_line(centre - Vector2(radius, 0.0), centre + Vector2(radius, 0.0), Color(UiKit.SKY, 0.12), 1.0, true)
-	draw_line(centre - Vector2(0.0, radius), centre + Vector2(0.0, radius), Color(UiKit.SKY, 0.12), 1.0, true)
+	_cover_layer.draw_arc(centre, radius * 0.5, 0.0, TAU, 36, Color(UiKit.SKY, 0.18), 1.2, true)
+	_cover_layer.draw_line(centre - Vector2(radius, 0.0), centre + Vector2(radius, 0.0), Color(UiKit.SKY, 0.12), 1.0, true)
+	_cover_layer.draw_line(centre - Vector2(0.0, radius), centre + Vector2(0.0, radius), Color(UiKit.SKY, 0.12), 1.0, true)
 
 	# Player FOV cone wedge pointing up
 	var fov_pts := PackedVector2Array([
@@ -149,7 +167,7 @@ func _draw() -> void:
 		centre + Vector2(0.0, -radius * 0.78),
 		centre + Vector2(sin(0.55), -cos(0.55)) * (radius * 0.72),
 	])
-	draw_colored_polygon(fov_pts, Color(UiKit.SKY, 0.11))
+	_cover_layer.draw_colored_polygon(fov_pts, Color(UiKit.SKY, 0.11))
 
 	# Arena tactical cover footprints clipped cleanly inside the radar circle
 	var clip_r := radius - 2.5
@@ -184,7 +202,16 @@ func _draw() -> void:
 			corners.append(centre + Vector2(rx, ry) * scale_px)
 		for clipped: PackedVector2Array in Geometry2D.intersect_polygons(corners, _clip_circle):
 			if clipped.size() >= 3 and not Geometry2D.triangulate_polygon(clipped).is_empty():
-				draw_colored_polygon(clipped, cover_col)
+				_cover_layer.draw_colored_polygon(clipped, cover_col)
+
+
+func _draw() -> void:
+	if _player == null or _controller == null or not is_instance_valid(_player):
+		return
+	var centre := size * 0.5
+	var radius := minf(size.x, size.y) * 0.5 - 3.0
+	var p_pos := _player.global_position
+	var p_yaw := _player.rotation.y
 
 	var arena := _controller.arena
 	if arena != null:

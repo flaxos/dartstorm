@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _test_dart_gravity()
 	await _test_dart_wind()
 	await _test_dart_ricochet()
+	await _test_darts_inside_cover()
 	await _test_dart_no_tunnelling()
 	await _test_dart_tags_actor()
 	await _test_arsenal()
@@ -301,6 +302,37 @@ func _test_dart_ricochet() -> void:
 	check(ranger.ricochet_count == 1 and ranger.velocity.z > 0.0, "ricochet_any_surface bounces off walls")
 	wall.queue_free()
 	stage.queue_free()
+
+
+func _test_darts_inside_cover() -> void:
+	section("Darts fired from inside cover")
+	var stage := make_stage()
+	var pool := make_pool(stage)
+	var fx := CombatFx.new()
+	stage.add_child(fx)
+	fx.watch_pool(pool)
+	var wall := ArenaKit.box(stage, Vector3(3, 3, 0.3), Vector3(0, 50, 0), Color.WHITE)
+	var mirror := ReflectiveSurface.new()
+	stage.add_child(mirror)
+	mirror.global_position = Vector3(5, 50, 0)
+	await physics_frames(2)
+	var kinds: Array[int] = []
+	var normals: Array[Vector3] = []
+	pool.impact.connect(func(kind: int, _at: Vector3, normal: Vector3, _color: Color) -> void:
+		kinds.append(kind)
+		normals.append(normal))
+	var data := make_dart_data(40.0)
+	var spent := pool.fire(data, wall.global_position, Vector3.FORWARD, null, null, Color.WHITE, [])
+	var reflected := pool.fire(data, mirror.global_position, Vector3.FORWARD, null, null, Color.WHITE, [])
+	spent._physics_process(1.0 / 60.0)
+	reflected._physics_process(1.0 / 60.0)
+	check(kinds == [DartProjectile.Impact.WORLD, DartProjectile.Impact.RICOCHET]
+			and normals == [Vector3.BACK, Vector3.BACK], "each embedded dart reports one impact with a usable normal")
+	check(spent._spent and spent.velocity.z > 0.0, "ordinary cover sends the spent dart back after a single bounce")
+	check(reflected.ricochet_count == 1 and reflected.velocity.z > 0.0, "reflective cover sends the live dart back")
+	check(FoamSplat.live_count() == 1, "the ordinary cover impact creates one splat")
+	stage.queue_free()
+	await physics_frames(2)
 
 
 func _test_dart_no_tunnelling() -> void:
@@ -1342,6 +1374,10 @@ func _test_lobby() -> void:
 	var pmodel: CharacterModel = menu.get("player_model") as CharacterModel
 	check(pmodel != null, "player_model exists in customise")
 	var pmodel_children_before := pmodel.get_child_count()
+	var saved_hat := GameSettings.player_hat
+	var saved_unlocks := Progression.unlocked_hats.duplicate()
+	if not Progression.is_unlocked(&"hat", &"cowboy"):
+		Progression.unlocked_hats.append(&"cowboy")
 	menu.call("_pick_hat", &"cowboy")
 	await physics_frames(1)
 	check(pmodel.hat_id() == &"cowboy", "player_model equipped cowboy hat")
@@ -1353,6 +1389,8 @@ func _test_lobby() -> void:
 	check(slots.all(func(slot: Node3D) -> bool: return slot.visible), "…and everyone comes back afterwards")
 
 	menu.queue_free()
+	GameSettings.player_hat = saved_hat
+	Progression.unlocked_hats = saved_unlocks
 	GameSettings.match_mode = saved_mode
 	GameSettings.bot_count = saved_bots
 	GameSettings.save_settings()
@@ -3374,6 +3412,8 @@ func _test_multiplayer_profiles_and_bossmode() -> void:
 	check(NetworkManager.is_online, "NetworkManager marks is_online == true when hosting")
 	check(NetworkManager.is_host, "NetworkManager marks is_host == true for host instance")
 	check(NetworkManager.roster.size() == 1, "NetworkManager registers host in lobby roster")
+	if host_err == OK:
+		await _test_online_ffa_bot_fill()
 	NetworkManager.disconnect_game()
 	check(not NetworkManager.is_online, "NetworkManager disconnect_game resets online state cleanly")
 	check(not NetworkManager.is_host, "NetworkManager disconnect_game clears host flag")
@@ -3400,6 +3440,35 @@ func _test_multiplayer_profiles_and_bossmode() -> void:
 	check(mp_ui._host_panel != null and mp_ui._host_panel.visible, "MultiplayerMenu successfully switches to HOST tab")
 	mp_ui.queue_free()
 	await physics_frames(2)
+
+
+func _test_online_ffa_bot_fill() -> void:
+	var saved_mode := GameSettings.match_mode
+	var saved_fill := NetworkManager.bot_fill_count
+	NetworkManager.roster.append({"peer_id": 2, "name": "Remote"})
+	NetworkManager.bot_fill_count = 2
+	var game := start_match(GameSettings.MatchMode.FREE_FOR_ALL) as MatchScene
+	var teams := {}
+	for actor in game.controller.actors:
+		teams[actor.team_id] = true
+	check(teams.size() == 4, "listen host, remote player and both fill bots have unique FFA teams")
+	var remote := game.remote_players[2] as NetworkPlayer
+	var bot := game.bots[0]
+	remote.set_physics_process(false)
+	bot.set_physics_process(false)
+	remote.global_position = Vector3(0, 50, 0)
+	bot.global_position = Vector3(0, 50, -3)
+	remote._protect_left = 0.0
+	bot._protect_left = 0.0
+	await physics_frames(2)
+	var data := make_dart_data(60.0)
+	data.tag_power = 500.0
+	game.dart_pool.fire(data, remote.global_position + Vector3.UP, Vector3.FORWARD, remote, null, remote.color, [remote.hitbox.get_rid()])
+	game.dart_pool.fire(data, bot.global_position + Vector3.UP, Vector3.BACK, bot, null, bot.color, [bot.hitbox.get_rid()])
+	await physics_frames(5)
+	check(not remote.alive and not bot.alive, "the remote player and first bot can tag each other with darts")
+	await end_match(game, saved_mode)
+	NetworkManager.bot_fill_count = saved_fill
 
 
 func _test_new_arenas_and_realistic_mode() -> void:
@@ -4910,8 +4979,20 @@ func _test_objective_bot_ai() -> void:
 	att_escort._think_bomb_objective(bomb)
 	check(att_escort.tactical_role == Bot.TacticalRole.BOMB_ESCORT, "Escort protects carrier during planting")
 
-	# Plant completed -> switch to post-plant crossfire
-	bomb.progress_plant(att_carrier, 3.5)
+	att_carrier.controls_enabled = true
+	att_carrier._think_left = 10.0
+	att_carrier.global_position = Vector3.ZERO
+	att_carrier._physics_process(0.1)
+	check(bomb.state == BombTarget.BombState.CARRIED and is_zero_approx(bomb.plant_progress_left),
+			"a bot pushed outside the site loses its plant progress")
+	att_carrier.global_position = bomb.get_site_position("A")
+	bomb.progress_plant(att_carrier, 1.0)
+	att_carrier.global_position = bomb.get_site_position("B")
+	bomb.progress_plant(att_carrier, BombTarget.PLANT_TIME - 0.25)
+	check(bomb.state == BombTarget.BombState.PLANTING and bomb.active_site == "B",
+			"planting at the other site requires its own full countdown")
+	bomb.progress_plant(att_carrier, 0.25)
+	att_carrier.controls_enabled = false
 	check(bomb.state == BombTarget.BombState.PLANTED, "Bomb is PLANTED at site")
 	att_carrier._think_bomb_objective(bomb)
 	check(att_carrier.tactical_role == Bot.TacticalRole.BOMB_POST_PLANT, "Carrier shifts to BOMB_POST_PLANT role")
@@ -5317,6 +5398,20 @@ func _test_v1_0_release_regressions() -> void:
 	check(enemy_dart.shooter == batter and enemy_dart.ricochet_count >= 1 and enemy_dart.velocity.z < 0.0,
 		"Foam Bat swing deflects incoming enemy foam dart back with ricochet credit")
 
+	var bullseye := WobbleTarget.new()
+	bullseye.position = Vector3(0, 1.4, -2.0)
+	melee_stage.add_child(bullseye)
+	var hits: Array[Actor] = []
+	bullseye.hit.connect(func(shooter: Actor) -> void: hits.append(shooter))
+	var cover := ArenaKit.box(melee_stage, Vector3(2, 2, 0.05), Vector3(0, 1.4, -1), Color.WHITE)
+	await physics_frames(2)
+	batter._perform_melee_swing(batter.arsenal.current())
+	check(hits.is_empty(), "thin cover blocks a bullseye inside the bat's swing arc")
+	cover.queue_free()
+	await physics_frames(2)
+	batter._perform_melee_swing(batter.arsenal.current())
+	check(hits == [batter], "the same swing scores the exposed bullseye")
+
 	# BatPickup spawns in standard modes (FFA) and grants Foam Bat on touch
 	var bp := BatPickup.new()
 	melee_stage.add_child(bp)
@@ -5434,7 +5529,7 @@ func _test_v2_cover_art_parity() -> void:
 		var edata := load(elem_paths[i]) as DartData
 		var d := fx_pool.fire(edata, Vector3(float(i) * 2.0, 4.0, 0.0), Vector3.FORWARD, null, null, Color.CYAN, [])
 		check(d != null and d._elem_fx != null and d._elem_fx.visible and d._elem_parts.size() == 4,
-			"Elemental dart '%s' activates pooled 4-part 3D flight trail" % edata.id)
+			"Elemental dart '%s' activates pooled 4-part 3D flight trail" % edata.display_name)
 		fired_darts.append(d)
 	await physics_frames(2)
 	for d in fired_darts:

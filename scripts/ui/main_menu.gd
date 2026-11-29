@@ -39,6 +39,8 @@ const PLAYER_SPOT := Vector3(0.0, 0.0, 0.7)
 ## button column on the left and the mode picker on the right.
 const CAMERA_LOBBY := Vector3(1.0, 3.9, 10.6)
 const LOOK_LOBBY := Vector3(1.0, 1.1, -1.6)
+const CAMERA_OVERVIEW := Vector3(1.0, 10.25, 16.0)
+const LOOK_OVERVIEW := Vector3(1.0, 2.1, -1.6)
 const CAMERA_CLOSE := Vector3(-1.45, 1.9, 4.6)
 const LOOK_CLOSE := Vector3(-1.45, 1.15, 0.0)
 const BLASTERS := [
@@ -93,6 +95,7 @@ var _stage: Node3D
 var _squad_root: Node3D
 var _camera: Camera3D
 var _camera_tween: Tween
+var _arena_overview := false
 var _ui: Control
 var _menu: Control
 var _settings: SettingsPanel
@@ -164,13 +167,12 @@ func _ready() -> void:
 	_camera.current = true
 	# Soft focus on the yard far behind, so the squad stands out like on a poster.
 	var focus := CameraAttributesPractical.new()
-	focus.dof_blur_far_enabled = true
 	focus.dof_blur_far_distance = 26.0
 	focus.dof_blur_far_transition = 14.0
 	focus.dof_blur_amount = 0.06
 	_camera.attributes = focus
-	add_child(_camera)
-	_place_camera(CAMERA_LOBBY, LOOK_LOBBY)
+	_stage.add_child(_camera)
+	_show_lobby_camera()
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -375,6 +377,10 @@ func _swap_backdrop_arena(arena_idx: int) -> void:
 		_backdrop_arena.bake_navigation = false
 		add_child(_backdrop_arena)
 		move_child(_backdrop_arena, 0)
+	if _stage != null:
+		_position_lobby_stage()
+		if not _customise.visible:
+			_show_lobby_camera()
 
 
 # --- The island (3D) ---------------------------------------------------------------
@@ -383,7 +389,7 @@ func _build_island() -> void:
 	_stage = Node3D.new()
 	_stage.name = "Lobby"
 	add_child(_stage)
-	_stage.position = STAGE
+	_position_lobby_stage()
 	var grass := ArenaKit.deco_cylinder(_stage, 7.6, 0.5, Vector3(0.0, -0.25, -1.6), Color(0.36, 0.72, 0.28))
 	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lawn_mat := ShaderMaterial.new()
@@ -518,17 +524,46 @@ func _show_squad(shown: bool) -> void:
 		slot.visible = shown
 
 
+func _position_lobby_stage() -> void:
+	var anchor := STAGE
+	var heading := 0.0
+	_arena_overview = true
+	# Turn the stage and camera together to get a clear view across each arena.
+	if _backdrop_arena is TempestTreehouse:
+		anchor = Vector3(0.0, 11.5, 38.0)
+		heading = -32.0
+	elif _backdrop_arena is SunnyPark:
+		anchor = Vector3(0.0, 10.0, 33.0)
+		heading = 32.0
+	else:
+		_arena_overview = false
+	var facing := Basis(Vector3.UP, deg_to_rad(heading))
+	_stage.transform = Transform3D(facing, facing * anchor)
+
+
+func _show_lobby_camera(smooth: bool = false) -> void:
+	_camera.fov = 50.0
+	(_camera.attributes as CameraAttributesPractical).dof_blur_far_enabled = not _arena_overview
+	var offset := CAMERA_OVERVIEW if _arena_overview else CAMERA_LOBBY
+	var look := LOOK_OVERVIEW if _arena_overview else LOOK_LOBBY
+	if smooth:
+		_move_camera(offset, look)
+	else:
+		_place_camera(offset, look)
+
+
 func _place_camera(offset: Vector3, look: Vector3) -> void:
-	_camera.position = STAGE + offset
-	_camera.look_at(STAGE + look, Vector3.UP)
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	_camera.transform = Transform3D(Basis.IDENTITY, offset).looking_at(look)
 
 
 func _move_camera(offset: Vector3, look: Vector3) -> void:
 	if _camera_tween != null and _camera_tween.is_valid():
 		_camera_tween.kill()
-	var target := Transform3D(Basis.IDENTITY, STAGE + offset).looking_at(STAGE + look, Vector3.UP)
+	var target := Transform3D(Basis.IDENTITY, offset).looking_at(look)
 	_camera_tween = create_tween()
-	_camera_tween.tween_property(_camera, "global_transform", target, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.tween_property(_camera, "transform", target, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _reset_customise_view(update_cam: bool = true) -> void:
@@ -550,14 +585,11 @@ func _zoom_customise(amount: float) -> void:
 func _update_customise_camera() -> void:
 	if _camera == null:
 		return
-	if _camera_tween != null and _camera_tween.is_valid():
-		_camera_tween.kill()
 	_camera.fov = _customise_fov
 	var zoom_t := inverse_lerp(52.0, 18.0, _customise_fov)
 	var look_y := lerpf(LOOK_CLOSE.y, LOOK_CLOSE.y + 0.48, zoom_t) + _customise_pitch
 	var cam_y := lerpf(CAMERA_CLOSE.y, CAMERA_CLOSE.y + 0.22, zoom_t) + _customise_pitch * 0.5
-	_camera.position = STAGE + Vector3(CAMERA_CLOSE.x, cam_y, CAMERA_CLOSE.z)
-	_camera.look_at(STAGE + Vector3(LOOK_CLOSE.x, look_y, LOOK_CLOSE.z), Vector3.UP)
+	_place_camera(Vector3(CAMERA_CLOSE.x, cam_y, CAMERA_CLOSE.z), Vector3(LOOK_CLOSE.x, look_y, LOOK_CLOSE.z))
 
 
 # --- The lobby screen (2D) ------------------------------------------------------------
@@ -1189,6 +1221,7 @@ func _show_customise(shown: bool) -> void:
 	if shown:
 		_reset_customise_view(false)
 		_camera.fov = _customise_fov
+		(_camera.attributes as CameraAttributesPractical).dof_blur_far_enabled = true
 		_move_camera(CAMERA_CLOSE, LOOK_CLOSE)
 		_refresh_customise()
 		_update_preview_weapon()
@@ -1196,8 +1229,7 @@ func _show_customise(shown: bool) -> void:
 		if _inspect_light != null:
 			_inspect_light.light_energy = 1.8
 	else:
-		_camera.fov = 50.0
-		_move_camera(CAMERA_LOBBY, LOOK_LOBBY)
+		_show_lobby_camera(true)
 		_is_dragging_model = false
 		_turntable_auto = true
 		if _turntable_btn != null:

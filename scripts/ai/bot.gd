@@ -76,6 +76,11 @@ var _grudge_left: float = 0.0
 var _weapon_lock_left: float = 0.0
 var _sight_query: PhysicsRayQueryParameters3D
 var _is_planting_or_defusing: bool = false
+var _nav_initialized: bool = false
+var _nav_repath_timer: float = 0.0
+var _bomb_patrol_index: int = 0
+var _bomb_patrol_timer: float = 0.0
+var _bomb_pickup_stall: float = 0.0
 
 
 func _ready() -> void:
@@ -127,6 +132,8 @@ func _physics_process(delta: float) -> void:
 	_grudge_left = maxf(_grudge_left - delta, 0.0)
 	_weapon_lock_left = maxf(_weapon_lock_left - delta, 0.0)
 	_sighting_cooldown = maxf(_sighting_cooldown - delta, 0.0)
+	_nav_repath_timer = maxf(_nav_repath_timer - delta, 0.0)
+	_bomb_patrol_timer = maxf(_bomb_patrol_timer - delta, 0.0)
 
 	var wish := Vector3.ZERO
 	var jump := false
@@ -134,7 +141,10 @@ func _physics_process(delta: float) -> void:
 		_think_left -= delta
 		if _think_left <= 0.0:
 			_think_left = THINK_INTERVAL + randf() * 0.1
+			var mood_before := _mood
 			_think()
+			if mood_before == Mood.FIGHT and _mood != Mood.FIGHT:
+				_reset_nav_target()
 		_update_aim(delta)
 		_update_trigger(delta)
 		wish = _choose_direction(delta)
@@ -189,6 +199,13 @@ func _physics_process(delta: float) -> void:
 					_melee_cooldown = 1.0
 		# Unstick: hop, and if that fails pick somewhere else to go.
 		var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+		if bomb_target_node != null and bomb_target_node.state == BombTarget.BombState.DROPPED and tactical_role == TacticalRole.BOMB_CARRIER:
+			if horizontal_speed < 0.8 and not _is_planting_or_defusing:
+				_bomb_pickup_stall += delta
+			else:
+				_bomb_pickup_stall = maxf(_bomb_pickup_stall - delta * 2.0, 0.0)
+		else:
+			_bomb_pickup_stall = 0.0
 		if wish.length_squared() > 0.25 and horizontal_speed < 1.0:
 			_stuck_for += delta
 			if _stuck_for > 0.5 and is_on_floor():
@@ -197,6 +214,9 @@ func _physics_process(delta: float) -> void:
 			if _stuck_for > 2.0:
 				_stuck_for = 0.0
 				_has_goal = false
+				_bomb_patrol_index += 1
+				_bomb_patrol_timer = 0.0
+				_reset_nav_target()
 		else:
 			_stuck_for = 0.0
 
@@ -470,16 +490,25 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 				var living_attackers := _get_living_teammates()
 				living_attackers.append(self)
 				var closest_attacker: Actor = null
-				var closest_d := INF
+				var best_score := INF
 				for a in living_attackers:
-					var d := a.global_position.distance_to(bomb_pos)
-					if d < closest_d:
-						closest_d = d
+					var diff := a.global_position - bomb_pos
+					var horiz_d := Vector2(diff.x, diff.z).length()
+					var score := horiz_d + absf(diff.y) * 4.0
+					if a is Bot and (a as Bot)._bomb_pickup_stall > 2.5:
+						score += 35.0
+					if score < best_score:
+						best_score = score
 						closest_attacker = a
 				if closest_attacker == self:
 					tactical_role = TacticalRole.BOMB_CARRIER
 					_mood = Mood.ROAM
-					_set_goal(bomb_pos)
+					var to_bomb := bomb_pos - global_position
+					var horiz_to_bomb := Vector2(to_bomb.x, to_bomb.z).length()
+					if horiz_to_bomb <= 3.5 and absf(to_bomb.y) <= 2.5:
+						_set_goal(bomb_pos)
+					else:
+						_set_goal(_closest_nav_point(bomb_pos))
 					return true
 				else:
 					tactical_role = TacticalRole.BOMB_ESCORT
@@ -487,9 +516,13 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 						_callout_sighting(_target)
 						_mood = Mood.FIGHT
 						return true
-					var cover_pos := bomb_pos + Vector3(sin(hash(display_name)), 0.0, cos(hash(display_name))).normalized() * 6.0
+					if _grudge_left > 0.0 and is_instance_valid(_grudge) and _grudge.alive and not _grudge.is_tagged_out and _grudge.team_id != team_id and global_position.distance_to(_grudge.global_position) < 22.0:
+						_mood = Mood.ROAM
+						_set_goal(_grudge.global_position)
+						return true
 					_mood = Mood.ROAM
-					_set_goal(cover_pos)
+					_advance_bomb_patrol_if_needed()
+					_set_goal(_get_dynamic_bomb_patrol_pos(bomb_pos, 5.0, 9.0))
 					return true
 
 			BombTarget.BombState.PLANTED, BombTarget.BombState.DEFUSING:
@@ -506,15 +539,18 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 					return true
 				if _target != null and is_instance_valid(_target) and _target.alive:
 					var dist_to_bomb := _target.global_position.distance_to(bomb_pos)
-					if dist_to_bomb < 10.0 or _has_line_of_sight(_target):
+					if dist_to_bomb < 12.0 or _has_line_of_sight(_target):
 						_mood = Mood.FIGHT
 						return true
-				# Hold post-plant crossfire watching the bomb
+				if _grudge_left > 0.0 and is_instance_valid(_grudge) and _grudge.alive and not _grudge.is_tagged_out and _grudge.team_id != team_id and global_position.distance_to(_grudge.global_position) < 20.0:
+					_mood = Mood.ROAM
+					_set_goal(_grudge.global_position)
+					return true
+				# Hold dynamic post-plant crossfire watching the bomb
+				_advance_bomb_patrol_if_needed()
 				var crossfire_pos := _get_crossfire_position(bomb_pos)
 				_mood = Mood.ROAM
 				_set_goal(crossfire_pos)
-				if global_position.distance_to(crossfire_pos) < 2.5:
-					_aim = (bomb_pos - global_position).normalized()
 				return true
 
 			_:
@@ -543,6 +579,31 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 					_mood = Mood.FIGHT
 					return true
 
+				if _grudge_left > 0.0 and is_instance_valid(_grudge) and _grudge.alive and not _grudge.is_tagged_out and _grudge.team_id != team_id and global_position.distance_to(_grudge.global_position) < 24.0:
+					_mood = Mood.ROAM
+					_set_goal(_grudge.global_position)
+					return true
+
+				_advance_bomb_patrol_if_needed()
+
+				# When bomb is dropped, closest defender actively contests & patrols around the dropped bomb!
+				if bomb.state == BombTarget.BombState.DROPPED:
+					var living_defenders := _get_living_teammates()
+					living_defenders.append(self)
+					var closest_def: Actor = null
+					var closest_def_d := INF
+					for d_act in living_defenders:
+						if d_act.is_human:
+							continue
+						var dd := d_act.global_position.distance_to(bomb_pos)
+						if dd < closest_def_d:
+							closest_def_d = dd
+							closest_def = d_act
+					if closest_def == self:
+						_mood = Mood.ROAM
+						_set_goal(_get_dynamic_bomb_patrol_pos(bomb_pos, 3.0, 7.5))
+						return true
+
 				var site_guard_pos := _get_site_guard_position(assigned_bomb_site, bomb)
 				_mood = Mood.ROAM
 				_set_goal(site_guard_pos)
@@ -552,21 +613,23 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 				# Bomb is planted: rotate to active site and coordinate single defuser + cover
 				assigned_bomb_site = bomb.active_site
 
-				var living_defenders: Array[Actor] = []
+				var living_bot_defenders: Array[Actor] = []
 				var has_human_defuser_near := false
 				for act in get_tree().get_nodes_in_group(&"actors"):
 					var a := act as Actor
 					if a != null and is_instance_valid(a) and a.alive and not a.is_tagged_out and a.team_id == 0:
-						living_defenders.append(a)
-						if a.is_human and a.global_position.distance_to(bomb_pos) <= 8.0:
-							has_human_defuser_near = true
+						if a.is_human:
+							if a.global_position.distance_to(bomb_pos) <= 8.0:
+								has_human_defuser_near = true
+						else:
+							living_bot_defenders.append(a)
 
 				if has_human_defuser_near:
 					is_designated_defuser = false
 				else:
 					var closest_d := INF
 					var closest_actor: Actor = null
-					for d in living_defenders:
+					for d in living_bot_defenders:
 						var dist := d.global_position.distance_to(bomb_pos)
 						if dist < closest_d:
 							closest_d = dist
@@ -583,13 +646,14 @@ func _think_bomb_objective(bomb: BombTarget) -> bool:
 					if _target != null and is_instance_valid(_target) and _target.alive and _has_line_of_sight(_target):
 						_mood = Mood.FIGHT
 						return true
+					if _grudge_left > 0.0 and is_instance_valid(_grudge) and _grudge.alive and not _grudge.is_tagged_out and _grudge.team_id != team_id and global_position.distance_to(_grudge.global_position) < 20.0:
+						_mood = Mood.ROAM
+						_set_goal(_grudge.global_position)
+						return true
+					_advance_bomb_patrol_if_needed()
 					var cover_pos := _get_crossfire_position(bomb_pos)
 					_mood = Mood.ROAM
 					_set_goal(cover_pos)
-					if global_position.distance_to(cover_pos) < 2.5:
-						var out_dir := (cover_pos - bomb_pos).normalized()
-						if out_dir.length_squared() > 0.01:
-							_aim = out_dir
 					return true
 
 			_:
@@ -713,42 +777,61 @@ func _callout_sighting(target_actor: Actor, ping_type: PingBeacon.Type = PingBea
 					b.on_squad_ping(beacon)
 
 
-func _get_crossfire_position(bomb_pos: Vector3) -> Vector3:
-	var angle := float(posmod(int(hash(display_name)), 360)) * (PI / 180.0)
-	var dist := 7.0 + float(posmod(int(hash(display_name)), 5))
-	var offset := Vector3(cos(angle), 0.0, sin(angle)) * dist
-	var target_pos := bomb_pos + offset
+func _advance_bomb_patrol_if_needed() -> void:
+	var arrived := _has_goal and global_position.distance_to(_goal) < 2.2
+	if _bomb_patrol_timer <= 0.0 or arrived:
+		_bomb_patrol_index = (_bomb_patrol_index + 1) % 6
+		_bomb_patrol_timer = randf_range(3.2, 5.2)
+
+
+func _closest_nav_point(target_pos: Vector3) -> Vector3:
+	if _nav == null or arena == null or not arena.is_navigation_ready:
+		return target_pos
+	var nav_map := _nav.get_navigation_map()
+	if not nav_map.is_valid() or NavigationServer3D.map_get_iteration_id(nav_map) == 0:
+		return target_pos
+	var nav_pt := NavigationServer3D.map_get_closest_point(nav_map, target_pos)
+	if nav_pt.is_zero_approx() and target_pos.length_squared() > 4.0:
+		return target_pos
+	if nav_pt.distance_to(target_pos) > 8.0:
+		return target_pos
+	return nav_pt
+
+
+func _get_dynamic_bomb_patrol_pos(anchor: Vector3, min_r: float, max_r: float) -> Vector3:
+	var base_seed := posmod(int(hash(display_name)), 360)
+	var angle := float((base_seed + _bomb_patrol_index * 67) % 360) * (PI / 180.0)
+	var dist := lerpf(min_r, max_r, float((base_seed + _bomb_patrol_index * 31) % 10) / 9.0)
+	var target_pos := anchor + Vector3(cos(angle), 0.0, sin(angle)) * dist
 	if arena != null and not arena.roam_points.is_empty():
 		var nearest_roam := Vector3.ZERO
 		var nearest_d := INF
 		for rp in arena.roam_points:
 			var d := rp.distance_to(target_pos)
-			if d < nearest_d and d < 6.0:
+			if d < nearest_d and d < 4.5 and absf(rp.y - anchor.y) <= 3.0:
 				nearest_d = d
 				nearest_roam = rp
-		if nearest_d < 6.0:
+		if nearest_d < 4.5:
 			return nearest_roam
-	return target_pos
+	return _closest_nav_point(target_pos)
+
+
+func _get_crossfire_position(bomb_pos: Vector3) -> Vector3:
+	return _get_dynamic_bomb_patrol_pos(bomb_pos, 6.0, 11.5)
 
 
 func _get_site_guard_position(site_id: String, bomb: BombTarget) -> Vector3:
 	var site_pos := bomb.get_site_position(site_id)
 	if site_pos == Vector3.ZERO and arena != null:
 		site_pos = arena.get_bomb_site_pos(site_id)
-	var angle := float(posmod(int(hash(display_name)), 360)) * (PI / 180.0)
-	var dist := 3.5 + float(posmod(int(hash(display_name)), 4))
-	var target_pos := site_pos + Vector3(cos(angle), 0.0, sin(angle)) * dist
-	if arena != null and not arena.roam_points.is_empty():
-		var nearest_roam := Vector3.ZERO
-		var nearest_d := INF
-		for rp in arena.roam_points:
-			var d := rp.distance_to(target_pos)
-			if d < nearest_d and d < 5.0:
-				nearest_d = d
-				nearest_roam = rp
-		if nearest_d < 5.0:
-			return nearest_roam
-	return target_pos
+	return _get_dynamic_bomb_patrol_pos(site_pos, 3.2, 8.5)
+
+
+func _reset_nav_target() -> void:
+	_nav_initialized = false
+	_nav_repath_timer = 0.0
+	if _nav != null:
+		_nav.target_position = global_position
 
 
 func _get_living_teammates() -> Array[Actor]:
@@ -1202,19 +1285,32 @@ func _fight_direction(delta: float) -> Vector3:
 ## Next step along the navmesh toward `goal` (falls back to a straight line).
 func _path_direction(goal: Vector3) -> Vector3:
 	var direct := goal - global_position
+	var dy := absf(direct.y)
 	direct.y = 0.0
+	var horiz_dist := direct.length()
+	if horiz_dist <= 0.15 and dy <= 1.5:
+		return Vector3.ZERO
 	# Until the background navmesh bake lands, steer straight at the goal.
 	var nav_pending := arena != null and not arena.is_navigation_ready
 	if nav_pending or NavigationServer3D.map_get_iteration_id(_nav.get_navigation_map()) == 0:
 		return direct.normalized()
-	if _nav.target_position.distance_squared_to(goal) > 0.25:
+	if not _nav_initialized or _nav.target_position.distance_squared_to(goal) > 0.25 or _nav_repath_timer <= 0.0:
 		_nav.target_position = goal
+		_nav_initialized = true
+		_nav_repath_timer = 0.75
 	if _nav.is_navigation_finished():
-		return Vector3.ZERO
+		if horiz_dist <= maxf(_nav.target_desired_distance, 1.35) and dy <= 2.2:
+			return Vector3.ZERO
+		# Stale finished state (e.g. after strafing in combat) or goal slightly off-navmesh:
+		# force a fresh path request and fall back to direct steering so bots never freeze.
+		_nav.target_position = goal
+		_nav_repath_timer = 0.75
+		if _nav.is_navigation_finished():
+			return direct.normalized() if horiz_dist > 0.15 else Vector3.ZERO
 	var step := _nav.get_next_path_position() - global_position
 	step.y = 0.0
 	if step.length_squared() < 0.01:
-		return direct.normalized()
+		return direct.normalized() if horiz_dist > 0.15 else Vector3.ZERO
 	return step.normalized()
 
 
@@ -1245,6 +1341,10 @@ func respawn(at: Transform3D) -> void:
 	_grudge_left = 0.0
 	_lunge_telegraph_left = 0.0
 	_is_planting_or_defusing = false
+	_bomb_pickup_stall = 0.0
+	_bomb_patrol_timer = 0.0
+	_bomb_patrol_index = posmod(int(hash(display_name)), 6)
+	_reset_nav_target()
 	_model.set_meter(0.0)
 	tactical_role = TacticalRole.UNASSIGNED
 	assigned_bomb_site = ""

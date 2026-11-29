@@ -32,6 +32,8 @@ var spawn_points: Array[Marker3D] = []
 var roam_points: Array[Vector3] = []
 ## Where a power-up blaster (the Chainstorm in power-up mode) appears.
 var power_up_spots: Array[Vector3] = []
+## Optional explicit Foam Bat pickup pad locations (falls back to spaced roam points).
+var bat_pickup_spots: Array[Vector3] = []
 var buckets: Array[AmmoBucket] = []
 ## Each team's home end, by team number (0 blue, 1 orange). Team modes respawn
 ## players at the end nearest their own base.

@@ -7,7 +7,8 @@
 
 | Milestone | State |
 |---|---|
-| **v2.0.0 Cover-Art Parity (Stylized Models, Chromatic Toon, FP Arms & Elemental VFX)** | ✅ Built & Validated (Sprints 0–6 complete) |
+| **v1.0 UAT Mega Patch (Hero Rig, Bomb AI, Dust Geometry, Solid Roofs, Ewok Treehouse & Cover Uplift)** | ✅ Built & Validated (Sprints 1–4 complete) |
+| **v2.0.0 Cover-Art Parity (Stylized Models, Chromatic Toon, FP Arms & Elemental VFX)** | ✅ Shipped & Tagged (`v2.0.0`, Sprints 0–6 complete) |
 | **v1.0.0 Production Release (Full Polish, Hardening, Foam Bat & Multi-Platform Releases)** | ✅ Shipped & Tagged (`v1.0.0`, 1,544 tests, Windows/Linux/Android/Web/Server) |
 | Phase 0–6 Core Game & Modes (v0.1.0–v0.9.2) | ✅ Done |
 | Local Split-Screen, Web/Android, Stylized Uplift, 9 Arenas & 10 Modes | ✅ Done |

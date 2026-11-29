@@ -429,7 +429,7 @@ func _build_yards() -> void:
 	_floor(Rect2(-10.0, 18.0, 8.0, 3.6), Color(0.75, 0.55, 0.45), 0.05)
 	for post: float in [-9.6, -2.4]:
 		ArenaKit.box(geometry, Vector3(0.5, 6.0, 0.5), Vector3(post, 3.0, 21.3), Color.WHITE)
-	ArenaKit.deco_box(decor, Vector3(8.6, 0.4, 4.2), Vector3(-6.0, 6.2, 19.9), WALL_EDGE)
+	ArenaKit.box(geometry, Vector3(8.6, 0.4, 4.2), Vector3(-6.0, 6.2, 19.9), WALL_EDGE)
 	_yard_tree(Vector3(-28.0, 0.0, 30.0), 1.3)
 	for bush: Vector3 in [Vector3(-15.0, 0.0, 30.5), Vector3(-21.0, 0.0, 29.0), Vector3(24.0, 0.0, 28.0)]:
 		_bush(bush, 1.6)
@@ -439,11 +439,9 @@ func _build_yards() -> void:
 	ArenaKit.box(geometry, Vector3(2.2, 3.3, 2.4), Vector3(-33.6, 1.65, 1.2), Color(0.85, 0.2, 0.2))
 	ArenaKit.deco_cylinder(decor, 0.8, 0.5, Vector3(-35.3, 1.6, -12.0), Color(0.2, 0.7, 0.3), Vector3(0.0, 0.0, 90.0))
 
-	# Backyard: a shed, a sandpit with a toy truck, a big tree, bushes.
+	# Backyard: a shed (with solid pitched roof), a sandpit with a toy truck, a big tree, bushes.
 	ArenaKit.box(geometry, Vector3(9.0, 6.0, 7.0), Vector3(24.0, 3.0, -46.0), Color(0.55, 0.7, 0.55))
-	var prism := PrismMesh.new()
-	prism.size = Vector3(9.8, 2.2, 7.6)
-	ArenaKit.deco(decor, prism, Vector3(24.0, 7.1, -46.0), Color(0.45, 0.3, 0.25))
+	ArenaKit.prism(geometry, Vector3(9.8, 2.2, 7.6), Vector3(24.0, 7.1, -46.0), Color(0.45, 0.3, 0.25))
 	_floor(Rect2(-18.0, -48.0, 9.0, 7.0), Color(0.95, 0.85, 0.55), 0.06)
 	ArenaKit.box(geometry, Vector3(4.6, 2.6, 2.6), Vector3(-13.5, 1.3, -44.5), Color(1.0, 0.75, 0.1), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
 	ArenaKit.box(geometry, Vector3(2.0, 1.4, 2.6), Vector3(-10.9, 3.3, -44.5), Color(0.95, 0.35, 0.2), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)

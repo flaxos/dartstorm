@@ -2,6 +2,27 @@
 
 All notable releases of **DARTSTORM: Elemental Arena** are documented in this file.
 
+## [Unreleased] — v1.0 UAT Mega Patch
+
+### Added
+- **Tempest Treehouse "Ewok Tree Village" Redesign (`tempest_treehouse.gd`):** Re-architected the canopy arena across 8 giant redwood trees with wrap-around timber decks, glowing village lanterns, 3 interconnected elevated walkway rings (Center Suspension Bridges + Crossroads Platform, North High Canopy Ring via NW/NE Watch Trees & Crow's Nest, and South Ewok Village Loop via SW/SE Trees & South Hub), 4 gentle (24°) North & South ground-to-canopy ramps, 4 grounded jump pads, an unobstructed Canopy Escape Ice Slide onto Center Crossroads, sheltered rear flag pavilions (`60.4 m` CTF flag separation), and 14 team-safe spawns.
+- **Plant The Bomb Teammate Spectator Camera (`player.gd`):** Eliminated players automatically follow a living teammate in third-person with wall-clip raycast clamping and LMB/RMB or weapon-cycle target switching until the next round begins.
+- **Solid Cone & Gable Prism Roof Primitives (`ArenaKit.cone`, `ArenaKit.prism`):** Added matching convex hull physics colliders on `Layers.WORLD` for conical and triangular gable structure roofs.
+- **Sunny Park & Playground Tactical Cover Uplift (`sunny_park.gd`, `playground.gd`):** Added full-height (`>= 2.0 m`) standing cover and sightline breakers across both maps — tall topiary hedges, mid-lane screens, raised stone planters, dual Park Kiosks shielding flag bases, North Stone Fountain, South Bandstand, 6 interior oaks, and Gazebo privacy screens in Sunny Park; enclosed under-tower Playhouses breaking the `56 m` flag-to-flag sightline, Tower B battlements, base play-castle walls, stacked toy-block bunkers across the empty SE quadrant, 3-high tire stacks, and a Giant Sandcastle in Playground.
+- **Comprehensive UAT Automated Regression Suite (`_test_v1_uat_remediations`):** Added automated checks verifying bounded hero skeletal aim/reset tracks, Bomb Mode dropped-bomb/dead-player AI motion, Dusty Courtyard underpass floor & wall sealing, Duststorm II Double Doors capsule sweep clearance, zero-jump physics capsule walks up every Dust 1 & Dust 2 ramp, solid building roofs across all affected arenas, Bat/Shield pickup separation, Tempest Treehouse CTF/spawn/jump-pad integrity, and Sunny Park/Playground cover & spawn clearance.
+
+### Fixed
+- **Hero Character Skeletal Rig & Animation Transitions (`pack_hero_scene.gd`, `character_model.gd`):** Added full neutral bone reset tracks (`Spine`, `Chest`, `Head`, `UpperLeg_L/R`, `LowerLeg_L/R`, `UpperArm_L`) across all 7 `hero_base.tscn` clips alongside `ChestAimModifier` so characters never spin from the hips upward and never freeze crooked or mid-stride across `run`/`idle`/`flinch` transitions.
+- **Bomb Mode Bot Freeze (`bot.gd`, `bomb_target.gd`):** Eliminated stale `NavigationAgent3D.target_position` lockups after combat/respawn/origin-goals, snapped dropped bombs onto nearest walkable navmesh points, added vertical-weighted carrier selection with stall handoff, replaced static Defender/Escort camping with dynamic patrolling and dropped-bomb contesting, and fixed post-plant bot defuser designation when a human defender is dead or far away.
+- **Dusty Courtyard Underground Hole (`dust_courtyard.gd`):** Sealed the missing `4.5 m × 5.2 m` underpass elbow floor slab and extended all 4 retaining walls down to bedrock (`Y = -4.2`), closing every under-map breach.
+- **Duststorm II Impassable Double Doors (`dust2.gd`):** Widened Mid Double Doors clear passage from `0.696 m` to `1.52 m` (and B Double Doors to `1.56 m`) so players (`0.80 m`) and NavMesh bots (`1.00 m`) pass through smoothly.
+- **Dusty Courtyard & Duststorm II Ramp Top Lips (`dust_courtyard.gd`, `dust2.gd`):** Eliminated every overhanging paver, ground slab, curb, seam, and misaligned ramp lip across all ramps on both maps (including the `0.815 m` Pit Exit cliff, `0.66 m` T-Spawn Underpass cliff, `0.238 m` Lower B Tunnel lip, `0.167 m` Double Doors lip, `0.129 m` Lower Mid→CT lip, Suicide curb, and B Platform ramps).
+- **Non-Solid Building Roofs Across Multiple Arenas:** Solidified playable roofs on **Two Fortresses** (Center Covered Bridge), **Backyard Fortress** (Treehouse gable pavilion + Dog House pitched roof collider), **Home Turf** (Front Porch & Backyard Shed pitched roof), **Sunny Park** (Gazebo roof), **Playground** (Tower B canopy), and **Dust 1 / Dust 2** (all 5 Market Awnings).
+- **Bat & Shield Pickup Overlap (`match.gd`, `arena.gd`):** Added explicit `bat_pickup_spots` support and enforced minimum pickup clearance from `ShieldPickup`, `PowerUpPickup`, `FlagPedestal`, and `AmmoBucket` nodes across all arenas (fixing overlaps on Dusty Courtyard, Playground, and Soccer Stadium).
+- **Playground & Sunny Park Polish:** Relocated Playground's Yellow Crawl Tube out of the monkey-bar pillar clip and fixed `add_spawn()` look-at coordinates on both maps.
+
+---
+
 ## [2.0.0] - 2026-11-28 (Cover-Art Parity Visual & Model Uplift)
 
 ### Added

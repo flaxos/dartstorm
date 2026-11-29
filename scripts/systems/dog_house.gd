@@ -43,9 +43,22 @@ func _ready() -> void:
 	add_child(collision)
 
 	ArenaKit.deco_box(self, SIZE, Vector3(0.0, SIZE.y * 0.5, 0.0), Color(0.9, 0.25, 0.22))
+	var roof_size := Vector3(SIZE.x + 0.4, 0.9, SIZE.z + 0.3)
 	var roof := PrismMesh.new()
-	roof.size = Vector3(SIZE.x + 0.4, 0.9, SIZE.z + 0.3)
+	roof.size = roof_size
 	ArenaKit.deco(self, roof, Vector3(0.0, SIZE.y + 0.45, 0.0), Color(0.35, 0.3, 0.55))
+	var roof_col := CollisionShape3D.new()
+	var roof_shape := ConvexPolygonShape3D.new()
+	var rhx := roof_size.x * 0.5
+	var rhy := roof_size.y * 0.5
+	var rhz := roof_size.z * 0.5
+	roof_shape.points = PackedVector3Array([
+		Vector3(-rhx, -rhy, -rhz), Vector3(rhx, -rhy, -rhz), Vector3(0.0, rhy, -rhz),
+		Vector3(-rhx, -rhy,  rhz), Vector3(rhx, -rhy,  rhz), Vector3(0.0, rhy,  rhz),
+	])
+	roof_col.shape = roof_shape
+	roof_col.position = Vector3(0.0, SIZE.y + 0.45, 0.0)
+	add_child(roof_col)
 	ArenaKit.deco_box(self, Vector3(0.9, 1.0, 0.05), Vector3(0.0, 0.5, SIZE.z * 0.5 + 0.01), Color(0.12, 0.08, 0.1))
 	var plate := ArenaKit.sign_text(self, "WOOF", Vector3(0.0, SIZE.y - 0.15, SIZE.z * 0.5 + 0.03), Vector3.ZERO, UiKit.CREAM, 60, 0.006)
 	plate.outline_size = 8

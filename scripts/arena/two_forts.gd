@@ -140,9 +140,9 @@ func _build_center_bridge() -> void:
 		ArenaKit.cylinder(geometry, 0.16, 3.2, Vector3(-bw * 0.5 + 0.15, 1.62, z_pos), TIMBER)
 		ArenaKit.cylinder(geometry, 0.16, 3.2, Vector3(bw * 0.5 - 0.15, 1.62, z_pos), TIMBER)
 
-	# Bridge pitched roof
-	ArenaKit.deco_box(decor, Vector3(bw + 0.8, 0.3, bl + 0.4), Vector3(0.0, 3.22, 0.0), BRIDGE_RED)
-	ArenaKit.deco_box(decor, Vector3(bw * 0.7, 0.6, bl + 0.4), Vector3(0.0, 3.62, 0.0), BRIDGE_RED)
+	# Solid bridge pitched roof (walkable classic 2Fort bridge roof!)
+	ArenaKit.box(geometry, Vector3(bw + 0.8, 0.3, bl + 0.4), Vector3(0.0, 3.22, 0.0), BRIDGE_RED, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.box(geometry, Vector3(bw * 0.7, 0.6, bl + 0.4), Vector3(0.0, 3.62, 0.0), BRIDGE_RED, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
 
 	# Staggered bridge flank crates keeping center (0, 0, 0) open for Bomb Site B & Power-Up
 	ArenaKit.crate(geometry, Vector3(-1.5, 0.02, -3.8), Vector3(1.1, 1.1, 1.1), Vector3(0.0, 12.0, 0.0))

@@ -682,25 +682,48 @@ func _create_bat_pickup() -> void:
 	if arena == null:
 		return
 	var bat_pos := Vector3.ZERO
-	var power_pos := power_up.global_position if power_up != null else Vector3(9999.0, 9999.0, 9999.0)
-	if arena.power_up_spots.size() >= 2:
+	var power_pos := power_up.global_position if power_up != null else (arena.power_up_spots[0] if not arena.power_up_spots.is_empty() else Vector3(9999.0, 9999.0, 9999.0))
+	if not arena.bat_pickup_spots.is_empty():
+		bat_pos = arena.bat_pickup_spots[0]
+	elif arena.power_up_spots.size() >= 2:
 		bat_pos = arena.power_up_spots[1]
 	else:
-		# Pick an open ground-level roam point near the centre of the arena, clear of the Chainstorm pad
-		var best_dist := INF
+		# Pick an open ground-level roam point near the centre of the arena, well clear
+		# of Chainstorm, Shield pickups, flag pedestals, and ammo buckets.
 		var found := false
-		for rp in arena.roam_points:
-			if rp.distance_to(power_pos) < 3.5:
-				continue
-			if rp.y < -1.0 or rp.y > 4.0:
-				continue
-			var d := Vector2(rp.x, rp.z).length()
-			if d < best_dist:
-				best_dist = d
-				bat_pos = rp
-				found = true
+		for min_clear: float in [8.0, 5.5, 3.5]:
+			var best_dist := INF
+			for rp in arena.roam_points:
+				if rp.distance_to(power_pos) < min_clear:
+					continue
+				if rp.y < -1.0 or rp.y > 4.0:
+					continue
+				var too_close := false
+				for sp in arena.shield_pickups:
+					if is_instance_valid(sp) and rp.distance_to(sp.global_position) < min_clear:
+						too_close = true
+						break
+				if not too_close:
+					for fp in arena.flag_pedestals:
+						if rp.distance_to(fp) < minf(min_clear, 5.0):
+							too_close = true
+							break
+				if not too_close:
+					for b in arena.buckets:
+						if is_instance_valid(b) and rp.distance_to(b.global_position) < minf(min_clear * 0.5, 3.5):
+							too_close = true
+							break
+				if too_close:
+					continue
+				var d := Vector2(rp.x, rp.z).length()
+				if d < best_dist:
+					best_dist = d
+					bat_pos = rp
+					found = true
+			if found:
+				break
 		if not found and not arena.power_up_spots.is_empty():
-			bat_pos = arena.power_up_spots[0] + Vector3(3.0, 0.0, 0.0)
+			bat_pos = arena.power_up_spots[0] + Vector3(6.5, 0.0, 0.0)
 	bat_pickup = BatPickup.new()
 	bat_pickup.name = "FoamBatPickup"
 	bat_pickup.active = false

@@ -276,7 +276,23 @@ func _add_prop_colliders(body: StaticBody3D, pname: String) -> void:
 			_col_cyl(body, 0.44, 1.14, Vector3(0.0, 0.57, 0.0))
 		"dog_house":
 			_col_box(body, Vector3(2.0, 1.6, 2.2), Vector3(0.0, 0.8, 0.0))
+			_col_prism(body, Vector3(2.4, 0.96, 2.5), Vector3(0.0, 2.08, 0.0))
 			_col_box(body, Vector3(0.85, 0.85, 1.35), Vector3(0.0, 0.425, 2.0))
+
+
+func _col_prism(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:
+	var c := CollisionShape3D.new()
+	var s := ConvexPolygonShape3D.new()
+	var hx := size.x * 0.5
+	var hy := size.y * 0.5
+	var hz := size.z * 0.5
+	s.points = PackedVector3Array([
+		Vector3(-hx, -hy, -hz), Vector3(hx, -hy, -hz), Vector3(0.0, hy, -hz),
+		Vector3(-hx, -hy,  hz), Vector3(hx, -hy,  hz), Vector3(0.0, hy,  hz),
+	])
+	c.shape = s
+	c.position = pos
+	body.add_child(c)
 
 
 func _col_box(body: StaticBody3D, size: Vector3, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO) -> void:

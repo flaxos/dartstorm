@@ -435,6 +435,51 @@ static func cylinder(parent: Node, radius: float, height: float, pos: Vector3,
 	return body
 
 
+## Solid conical / pyramid roof with matching convex hull collider on Layers.WORLD.
+static func cone(parent: Node, radius: float, height: float, pos: Vector3, color: Color,
+		rot_deg: Vector3 = Vector3.ZERO, surface: int = SurfaceType.DEFAULT) -> StaticBody3D:
+	var body := _body(pos, rot_deg)
+	var mesh := CylinderMesh.new()
+	mesh.bottom_radius = radius
+	mesh.top_radius = 0.001
+	mesh.height = height
+	mesh.radial_segments = 16
+	mesh.rings = 1
+	_add_mesh(body, mesh, color, surface)
+	var pts := PackedVector3Array()
+	var segs := 12
+	var half_h := height * 0.5
+	for i in segs:
+		var ang := float(i) * TAU / float(segs)
+		pts.append(Vector3(cos(ang) * radius, -half_h, sin(ang) * radius))
+	pts.append(Vector3(0.0, half_h, 0.0))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	_add_shape(body, shape)
+	parent.add_child(body)
+	return body
+
+
+## Solid triangular gable prism roof with matching 6-vertex convex collider on Layers.WORLD.
+static func prism(parent: Node, size: Vector3, pos: Vector3, color: Color,
+		rot_deg: Vector3 = Vector3.ZERO, surface: int = SurfaceType.DEFAULT) -> StaticBody3D:
+	var body := _body(pos, rot_deg)
+	var mesh := PrismMesh.new()
+	mesh.size = size
+	_add_mesh(body, mesh, color, surface)
+	var hx := size.x * 0.5
+	var hy := size.y * 0.5
+	var hz := size.z * 0.5
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = PackedVector3Array([
+		Vector3(-hx, -hy, -hz), Vector3(hx, -hy, -hz), Vector3(0.0, hy, -hz),
+		Vector3(-hx, -hy,  hz), Vector3(hx, -hy,  hz), Vector3(0.0, hy,  hz),
+	])
+	_add_shape(body, shape)
+	parent.add_child(body)
+	return body
+
+
 ## A walkable slab whose top surface runs from `low` to `high` (centre line).
 ## Used for ramps, slides and sloped walkways.
 static func ramp(parent: Node, low: Vector3, high: Vector3, width: float, color: Color,
@@ -548,9 +593,9 @@ static func house(parent: Node, at: Vector3, size: Vector3, wall: Color, roof: C
 	found.material_override = toon_mat(Color(0.64, 0.62, 0.58), 0.90, 0.12)
 	var fascia := deco_box(parent, Vector3(size.x + 0.65, 0.42, size.z + 0.65), at + Vector3(0.0, size.y - 0.12, 0.0), Color(0.98, 0.96, 0.90))
 	fascia.material_override = toon_mat(Color(0.98, 0.96, 0.90), 0.65, 0.22)
-	var prism := PrismMesh.new()
-	prism.size = Vector3(size.x + 2.0, size.y * 0.58, size.z + 2.0)
-	var roof_m := deco(parent, prism, at + Vector3(0.0, size.y + size.y * 0.29, 0.0), roof)
+	var roof_prism := PrismMesh.new()
+	roof_prism.size = Vector3(size.x + 2.0, size.y * 0.58, size.z + 2.0)
+	var roof_m := deco(parent, roof_prism, at + Vector3(0.0, size.y + size.y * 0.29, 0.0), roof)
 	roof_m.material_override = shingle_mat(roof, 0.28)
 	# Brick chimney with crown cap
 	var chim := deco_box(parent, Vector3(1.5, 2.8, 1.5), at + Vector3(size.x * 0.28, size.y + size.y * 0.38, 0.0), Color(0.72, 0.34, 0.26))

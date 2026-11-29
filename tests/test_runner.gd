@@ -132,6 +132,8 @@ func _ready() -> void:
 	await _test_v1_0_release_regressions()
 	# Cover-Art Parity Visual & Model Uplift (v2.0.0)
 	await _test_v2_cover_art_parity()
+	# v1.0 UAT Mega Patch Regressions (v2.1.0)
+	await _test_v1_uat_remediations()
 	print("\n==== %d passed, %d failed ====" % [_passed, _failed])
 	Sfx.quit_game(1 if _failed > 0 else 0)
 
@@ -5656,6 +5658,317 @@ func _test_v2_cover_art_parity() -> void:
 				"Sculpted dog_house preserves animated _dog and _tail child nodes")
 		if pinst != null:
 			pinst.free()
+
+
+func _walk_capsule_up_ramp(parent: Node, low: Vector3, high: Vector3) -> float:
+	var walker := CharacterBody3D.new()
+	walker.collision_layer = Layers.ACTORS
+	walker.collision_mask = Layers.WORLD
+	walker.floor_max_angle = deg_to_rad(48.0)
+	walker.floor_snap_length = 0.3
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = Actor.BODY_RADIUS
+	cap.height = Actor.BODY_HEIGHT
+	col.shape = cap
+	col.position.y = Actor.BODY_HEIGHT * 0.5
+	walker.add_child(col)
+	parent.add_child(walker)
+	var dir := Vector3(high.x - low.x, 0.0, high.z - low.z).normalized()
+	walker.global_position = low - dir * 0.5 + Vector3.UP * 0.06
+	var goal_xz := Vector2(high.x + dir.x * 1.1, high.z + dir.z * 1.1)
+	var best_y := low.y
+	var max_steps := maxi(120, int(ceil(low.distance_to(high) / (6.5 / 60.0))) + 50)
+	for _step in max_steps:
+		var pos_xz := Vector2(walker.global_position.x, walker.global_position.z)
+		var to_goal := goal_xz - pos_xz
+		if to_goal.length() < 0.35:
+			best_y = maxf(best_y, walker.global_position.y)
+			break
+		var step_dir := to_goal.normalized()
+		walker.velocity.x = step_dir.x * 6.5
+		walker.velocity.z = step_dir.y * 6.5
+		walker.velocity.y = maxf(walker.velocity.y - 22.0 * (1.0 / 60.0), -18.0)
+		walker.move_and_slide()
+		best_y = maxf(best_y, walker.global_position.y)
+	walker.queue_free()
+	return best_y
+
+
+func _test_v1_uat_remediations() -> void:
+	section("v1.0 UAT Mega Patch Regressions (All 9 Playtest Findings)")
+
+	# UAT-01: Character torso/head never spin vertically and reset cleanly across run -> idle -> flinch -> run
+	var hero := CharacterModel.new()
+	add_child(hero)
+	hero.setup("UatHero", Color(0.2, 0.5, 1.0))
+	await physics_frames(2)
+	var skel: Skeleton3D = hero._hero_skeleton
+	check(skel != null, "UAT-01: hero skeleton loads cleanly")
+	if skel != null:
+		var chest_idx := skel.find_bone("Chest")
+		var spine_idx := skel.find_bone("Spine")
+		var leg_l_idx := skel.find_bone("UpperLeg_L")
+		var chest_angles: Array[float] = []
+		var sample_fn := func() -> void:
+			chest_angles.append(Quaternion.IDENTITY.angle_to(skel.get_bone_pose_rotation(chest_idx)))
+		skel.skeleton_updated.connect(sample_fn)
+		hero.set_aim_pitch(0.85)
+		for _f in 20:
+			hero.animate(7.0, 0.016)
+			await physics_frames(1)
+		hero.flinch()
+		for _f in 6:
+			hero.animate(7.0, 0.016)
+			await physics_frames(1)
+		for _f in 12:
+			hero.animate(0.0, 0.016)
+			await physics_frames(1)
+		skel.skeleton_updated.disconnect(sample_fn)
+		var chest_max := float(chest_angles.max()) if not chest_angles.is_empty() else 0.0
+		var spine_idle_ang := Quaternion.IDENTITY.angle_to(skel.get_bone_pose_rotation(spine_idx))
+		var leg_idle_ang := Quaternion.IDENTITY.angle_to(skel.get_bone_pose_rotation(leg_l_idx))
+		check(not chest_angles.is_empty() and chest_max < 0.72, "UAT-01: chest pitch stays bounded across run/flinch/idle (max=%.2f rad)" % chest_max)
+		check(spine_idle_ang < 0.08 and leg_idle_ang < 0.08,
+			"UAT-01: spine & legs reset cleanly when transitioning run -> idle (spine=%.2f, leg=%.2f)" % [spine_idle_ang, leg_idle_ang])
+	hero.queue_free()
+	await physics_frames(2)
+
+	# UAT-03 & UAT-05 (Dust 1): Underground elbow sealed + zero-jump walk up every ramp
+	var dust1 := DustCourtyard.new()
+	dust1.bake_navigation = false
+	add_child(dust1)
+	await physics_frames(2)
+	var d1_space := dust1.get_world_3d().direct_space_state
+	var d1_holes := 0
+	var rq := PhysicsRayQueryParameters3D.new()
+	rq.collision_mask = Layers.WORLD
+	# Dense grid covering entire underpass + L-turn elbow floor
+	for x_i in range(-15, -10):
+		for z_i in range(-12, 11):
+			rq.from = Vector3(float(x_i) + 0.5, -1.7, float(z_i) + 0.5)
+			rq.to = Vector3(float(x_i) + 0.5, -4.3, float(z_i) + 0.5)
+			var h := d1_space.intersect_ray(rq)
+			if h.is_empty() or (h["position"] as Vector3).y < -2.9:
+				d1_holes += 1
+	for x_i in range(-11, -3):
+		for z_i in range(-12, -7):
+			rq.from = Vector3(float(x_i) + 0.5, -1.7, float(z_i) + 0.5)
+			rq.to = Vector3(float(x_i) + 0.5, -4.3, float(z_i) + 0.5)
+			var h := d1_space.intersect_ray(rq)
+			if h.is_empty() or (h["position"] as Vector3).y < -2.9:
+				d1_holes += 1
+	check(d1_holes == 0, "UAT-03: Dusty Courtyard underpass & elbow floor have zero holes (%d holes)" % d1_holes)
+	# Check NW & inner-elbow retaining walls sealed against under-map escape
+	rq.from = Vector3(-14.7, -2.0, -11.5)
+	rq.to = Vector3(-14.7, -2.0, -14.0)
+	check(not d1_space.intersect_ray(rq).is_empty(), "UAT-03: Dusty Courtyard NW underpass retaining wall is sealed")
+	rq.from = Vector3(-9.0, -2.0, -7.2)
+	rq.to = Vector3(-9.0, -2.0, -5.0)
+	check(not d1_space.intersect_ray(rq).is_empty(), "UAT-03: Dusty Courtyard inner-elbow south retaining wall is sealed")
+	# Walk every Dusty Courtyard ramp without jumping
+	var d1_ramps := [
+		["T-Spawn Underpass", Vector3(-13.0, -2.5, 11.0), Vector3(-13.0, 0.015, 18.0)],
+		["Double Doors", Vector3(-5.5, 1.0, -8.0), Vector3(-8.0, 1.5, -8.0)],
+		["North Bridge", Vector3(-6.0, 0.52, -16.0), Vector3(-6.0, 1.0, -14.2)],
+		["Underpass Exit", Vector3(-3.0, -2.5, -9.5), Vector3(5.0, 0.0, -9.5)],
+		["CT Connector", Vector3(8.5, 0.015, -22.0), Vector3(6.0, 0.52, -22.0)],
+	]
+	for r_info: Array in d1_ramps:
+		var top_y := _walk_capsule_up_ramp(dust1, r_info[1] as Vector3, r_info[2] as Vector3)
+		var target_y := (r_info[2] as Vector3).y
+		check(top_y >= target_y - 0.12,
+			"UAT-05: Dusty Courtyard '%s' ramp climbs cleanly with zero jump (reached %.2f / %.2f)" % [r_info[0], top_y, target_y])
+	# Solid market awning check on Dust 1
+	rq.from = Vector3(6.5, 5.2, 4.0)
+	rq.to = Vector3(6.5, 2.0, 4.0)
+	check(not d1_space.intersect_ray(rq).is_empty(), "UAT-06: Dusty Courtyard market awning has solid roof collision")
+	dust1.queue_free()
+	await physics_frames(2)
+
+	# UAT-04 & UAT-05 (Dust 2): Double Doors passable + zero-jump walk up every ramp
+	var dust2 := Dust2.new()
+	dust2.bake_navigation = false
+	add_child(dust2)
+	await physics_frames(2)
+	var d2_space := dust2.get_world_3d().direct_space_state
+	var door_cap := CapsuleShape3D.new()
+	door_cap.radius = Actor.BODY_RADIUS
+	door_cap.height = Actor.BODY_HEIGHT
+	var door_q := PhysicsShapeQueryParameters3D.new()
+	door_q.shape = door_cap
+	door_q.collision_mask = Layers.WORLD
+	var mid_clear := true
+	for step_i in 12:
+		var z_pos := lerpf(-2.2, -5.8, float(step_i) / 11.0)
+		door_q.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, z_pos))
+		if not d2_space.intersect_shape(door_q, 1).is_empty():
+			mid_clear = false
+			break
+	check(mid_clear, "UAT-04: Duststorm II Mid Double Doors allow full player capsule passage")
+	var b_door_clear := true
+	for step_i in 10:
+		var x_pos := lerpf(-12.2, -15.8, float(step_i) / 9.0)
+		door_q.transform = Transform3D(Basis.IDENTITY, Vector3(x_pos, 1.0, -9.0))
+		if not d2_space.intersect_shape(door_q, 1).is_empty():
+			b_door_clear = false
+			break
+	check(b_door_clear, "UAT-04: Duststorm II B Double Doors allow full player capsule passage")
+	var d2_ramps := [
+		["Pit Exit", Vector3(28.25, -1.6, 5.0), Vector3(28.25, 0.015, 1.0)],
+		["Lower B -> Mid", Vector3(-7.0, -1.5, 1.0), Vector3(-4.0, 0.015, 1.0)],
+		["CT -> Lower Mid", Vector3(0.0, -0.5, -17.5), Vector3(0.0, 0.015, -15.0)],
+		["Suicide South", Vector3(0.0, -1.0, 16.0), Vector3(0.0, 0.015, 30.0)],
+		["Lower B -> Upper B", Vector3(-14.0, -1.5, 1.0), Vector3(-20.3, 0.015, 1.0)],
+		["B Plat South", Vector3(-26.1, 0.015, -6.5), Vector3(-26.1, 1.0, -10.0)],
+		["B Plat North", Vector3(-21.5, 0.015, -15.5), Vector3(-21.5, 1.0, -19.0)],
+	]
+	for r_info: Array in d2_ramps:
+		var top_y := _walk_capsule_up_ramp(dust2, r_info[1] as Vector3, r_info[2] as Vector3)
+		var target_y := (r_info[2] as Vector3).y
+		check(top_y >= target_y - 0.12,
+			"UAT-05: Duststorm II '%s' ramp climbs cleanly with zero jump (reached %.2f / %.2f)" % [r_info[0], top_y, target_y])
+	rq.from = Vector3(21.4, 5.2, -3.0)
+	rq.to = Vector3(21.4, 2.0, -3.0)
+	check(not d2_space.intersect_ray(rq).is_empty(), "UAT-06: Duststorm II market awning has solid roof collision")
+	dust2.queue_free()
+	await physics_frames(2)
+
+	# UAT-06: Solid roofs across Backyard Fortress, Home Turf, Two Fortresses, Sunny Park & Playground
+	var roof_probes := [
+		["Two Fortresses bridge roof", TwoForts.new(), Vector3(0.0, 6.0, 0.0), 3.3],
+		["Backyard treehouse roof", BackyardFortress.new(), Vector3(-1.8, 12.0, 0.0), 8.5],
+		["Home Turf porch roof", HomeTurf.new(), Vector3(-6.0, 8.5, 19.9), 6.0],
+		["Sunny Park gazebo roof", SunnyPark.new(), Vector3(0.0, 9.5, 0.0), 5.0],
+		["Playground Tower B canopy", Playground.new(), Vector3(4.5, 10.0, 0.0), 6.2],
+	]
+	for rp_info: Array in roof_probes:
+		var a := rp_info[1] as Arena
+		a.bake_navigation = false
+		add_child(a)
+		await physics_frames(2)
+		var sp := a.get_world_3d().direct_space_state
+		var probe_from := rp_info[2] as Vector3
+		rq.from = probe_from
+		rq.to = Vector3(probe_from.x, 0.0, probe_from.z)
+		var hit := sp.intersect_ray(rq)
+		var hit_y: float = (hit["position"] as Vector3).y if not hit.is_empty() else -99.0
+		check(not hit.is_empty() and hit_y >= float(rp_info[3]),
+			"UAT-06: %s is solid on Layers.WORLD (hit Y=%.2f >= %.2f)" % [rp_info[0], hit_y, float(rp_info[3])])
+		if a is HomeTurf:
+			rq.from = Vector3(24.0, 10.0, -46.0)
+			rq.to = Vector3(24.0, 6.2, -46.0)
+			var shed_hit := sp.intersect_ray(rq)
+			check(not shed_hit.is_empty() and (shed_hit["position"] as Vector3).y >= 7.5,
+				"UAT-06: Home Turf backyard shed pitched roof is solid")
+		if a is BackyardFortress:
+			rq.from = Vector3(29.5, 4.0, -15.5)
+			rq.to = Vector3(29.5, 1.7, -15.5)
+			var dog_hit := sp.intersect_ray(rq)
+			check(not dog_hit.is_empty() and (dog_hit["position"] as Vector3).y >= 2.1,
+				"UAT-06: Backyard Fortress dog house pitched roof is solid")
+		a.queue_free()
+		await physics_frames(2)
+
+	# UAT-07: Bat & Shield Pickup separation on Dusty Courtyard, Playground & Sunny Park
+	var saved_arena_uat := GameSettings.arena
+	var saved_mode_uat := GameSettings.match_mode
+	for arena_idx: int in [7, 3, 4]:
+		GameSettings.arena = arena_idx
+		var m := start_match(GameSettings.MatchMode.FREE_FOR_ALL)
+		var bp := m.get("bat_pickup") as BatPickup
+		var ma := m.get("arena") as Arena
+		var min_shield_d := INF
+		if bp != null and ma != null:
+			for sp_node in ma.shield_pickups:
+				if is_instance_valid(sp_node):
+					min_shield_d = minf(min_shield_d, bp.global_position.distance_to(sp_node.global_position))
+		check(bp != null and min_shield_d >= 6.0,
+			"UAT-07: Arena #%d Foam Bat pickup is well separated from Shield (%.1fm >= 6.0m)" % [arena_idx, min_shield_d])
+		await end_match(m, saved_mode_uat)
+	GameSettings.arena = saved_arena_uat
+
+	# UAT-08: Tempest Treehouse Ewok Village CTF separation, grounded jump pads & team-safe spawns
+	var ewok := TempestTreehouse.new()
+	ewok.bake_navigation = false
+	add_child(ewok)
+	await physics_frames(2)
+	var flag_dist := ewok.flag_pedestals[0].distance_to(ewok.flag_pedestals[1])
+	check(flag_dist >= 55.0, "UAT-08: Tempest Treehouse CTF flags are widely separated (%.1fm >= 55m)" % flag_dist)
+	var min_cross_spawn := INF
+	for s1 in ewok.spawn_points:
+		for s2 in ewok.spawn_points:
+			if s1.global_position.x < 0.0 and s2.global_position.x > 0.0:
+				min_cross_spawn = minf(min_cross_spawn, s1.global_position.distance_to(s2.global_position))
+	check(min_cross_spawn >= 35.0, "UAT-08: Tempest Treehouse opposing team spawns never face off close (%.1fm >= 35m)" % min_cross_spawn)
+	var ewok_space := ewok.get_world_3d().direct_space_state
+	var pads_grounded := 0
+	var pads := ewok.find_children("*", "JumpPad", true, false)
+	for p_node in pads:
+		var jp := p_node as Node3D
+		rq.from = jp.global_position + Vector3.UP * 0.4
+		rq.to = jp.global_position + Vector3.DOWN * 0.5
+		if not ewok_space.intersect_ray(rq).is_empty():
+			pads_grounded += 1
+	check(pads_grounded == pads.size() and pads.size() >= 4,
+		"UAT-08: every Tempest Treehouse jump pad rests on solid geometry (%d/%d)" % [pads_grounded, pads.size()])
+	ewok.queue_free()
+	await physics_frames(2)
+
+	# UAT-09: Sunny Park & Playground full-height cover blocks cross-map flag LOS + spawns clear
+	for cov_arena: Arena in [SunnyPark.new(), Playground.new()]:
+		cov_arena.bake_navigation = false
+		add_child(cov_arena)
+		await physics_frames(2)
+		var cspace := cov_arena.get_world_3d().direct_space_state
+		rq.from = cov_arena.flag_pedestals[0] + Vector3.UP * 1.4
+		rq.to = cov_arena.flag_pedestals[1] + Vector3.UP * 1.4
+		check(not cspace.intersect_ray(rq).is_empty(),
+			"UAT-09: %s full-height cover blocks direct flag-to-flag standing sightline" % cov_arena.arena_name)
+		var spawn_clear := 0
+		for sp_m in cov_arena.spawn_points:
+			door_q.transform = Transform3D(Basis.IDENTITY, sp_m.global_position + Vector3.UP * (Actor.BODY_HEIGHT * 0.5 + 0.05))
+			if cspace.intersect_shape(door_q, 1).is_empty():
+				spawn_clear += 1
+		check(spawn_clear == cov_arena.spawn_points.size(),
+			"UAT-09: every spawn on %s is clear of cover geometry (%d/%d)" % [cov_arena.arena_name, spawn_clear, cov_arena.spawn_points.size()])
+		cov_arena.queue_free()
+		await physics_frames(2)
+
+	# UAT-02: Plant The Bomb dead player + dropped bomb never freezes bots, and spectator cam activates
+	var saved_bots_uat := GameSettings.bot_count
+	GameSettings.arena = 7
+	GameSettings.bot_count = 5
+	var bomb_game := start_match(GameSettings.MatchMode.PLANT_THE_BOMB)
+	var b_ctrl := bomb_game.get("controller") as MatchController
+	var b_player := bomb_game.get("player") as Player
+	var b_bots: Array = bomb_game.get("bots")
+	var b_target: BombTarget = b_ctrl.bomb_target
+	await fast_forward(float(b_ctrl.mode.countdown_seconds) + 0.5)
+	# Kill human player and force bomb dropped (classic UAT freeze trigger!)
+	b_player.alive = false
+	if b_target != null:
+		b_target.drop_bomb(Vector3(-14.0, 1.5, -8.0))
+	var start_pos: Dictionary = {}
+	for b_node in b_bots:
+		var bot := b_node as Bot
+		if bot != null and bot.alive:
+			start_pos[bot] = bot.global_position
+	await fast_forward(8.0)
+	b_player._process(0.05)
+	check(bool(b_player.get("_spectating")) == true,
+		"UAT-02: dead player in Plant The Bomb automatically engages teammate spectator camera")
+	var moved_bots := 0
+	for bot_key in start_pos:
+		var bot := bot_key as Bot
+		if is_instance_valid(bot) and bot.global_position.distance_to(start_pos[bot_key] as Vector3) > 2.0:
+			moved_bots += 1
+	check(moved_bots >= 3,
+		"UAT-02: bots keep moving and contesting when player is dead & bomb is dropped (%d/%d moved)" % [moved_bots, start_pos.size()])
+	GameSettings.arena = saved_arena_uat
+	GameSettings.bot_count = saved_bots_uat
+	await end_match(bomb_game, saved_mode_uat)
+
 
 
 

@@ -204,11 +204,11 @@ func _build_treehouse() -> void:
 	ArenaKit.deco_box(decor, Vector3(0.28, 0.28, 8.5), Vector3(-4.05, eave_y, 0.0), WOOD_DARK, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.WOOD)
 	ArenaKit.deco_box(decor, Vector3(0.28, 0.28, 8.5), Vector3( 4.05, eave_y, 0.0), WOOD_DARK, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.WOOD)
 	var shingle_roof_mat := ArenaKit.shingle_mat(Color(0.84, 0.42, 0.22), 0.36)
-	var roof_l := ArenaKit.deco_box(decor, Vector3(5.6, 0.24, 9.6), Vector3(-2.35, eave_y + 1.15, 0.0), Color(0.84, 0.42, 0.22), Vector3(0.0, 0.0, 26.0))
-	roof_l.material_override = shingle_roof_mat
-	var roof_r := ArenaKit.deco_box(decor, Vector3(5.6, 0.24, 9.6), Vector3( 2.35, eave_y + 1.15, 0.0), Color(0.84, 0.42, 0.22), Vector3(0.0, 0.0, -26.0))
-	roof_r.material_override = shingle_roof_mat
-	ArenaKit.deco_cylinder(decor, 0.18, 9.8, Vector3(0.0, eave_y + 2.32, 0.0), WOOD_DARK, Vector3(90.0, 0.0, 0.0), -1.0, ArenaKit.SurfaceType.WOOD)
+	var roof_l := ArenaKit.box(geometry, Vector3(5.6, 0.24, 9.6), Vector3(-2.35, eave_y + 1.15, 0.0), Color(0.84, 0.42, 0.22), Vector3(0.0, 0.0, 26.0))
+	(roof_l.get_node("Mesh") as MeshInstance3D).material_override = shingle_roof_mat
+	var roof_r := ArenaKit.box(geometry, Vector3(5.6, 0.24, 9.6), Vector3( 2.35, eave_y + 1.15, 0.0), Color(0.84, 0.42, 0.22), Vector3(0.0, 0.0, -26.0))
+	(roof_r.get_node("Mesh") as MeshInstance3D).material_override = shingle_roof_mat
+	ArenaKit.cylinder(geometry, 0.18, 9.8, Vector3(0.0, eave_y + 2.32, 0.0), WOOD_DARK, ArenaKit.SurfaceType.WOOD).rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	# Warm glowing backyard string-light bulbs under the south & north eaves!
 	var bulb_mat := StandardMaterial3D.new()
 	bulb_mat.albedo_color = Color(1.0, 0.94, 0.72)

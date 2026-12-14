@@ -13,6 +13,9 @@ uniform float rim_strength : hint_range(0.0, 1.0) = 0.24;
 uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D texture_orm : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float normal_scale : hint_range(0.0, 2.0) = 0.82;
+uniform bool use_uhd_albedo = false;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform float uhd_grain_strength : hint_range(0.0, 1.0) = 0.65;
 
 varying vec3 v_world_pos;
 varying vec3 v_normal;
@@ -52,6 +55,15 @@ void fragment() {
 		+ texture(texture_orm, uv_y).rgb * w.y
 		+ texture(texture_orm, uv_z).rgb * w.z;
 
+	if (use_uhd_albedo) {
+		vec3 tex_a = texture(texture_albedo, uv_x).rgb * w.x
+			+ texture(texture_albedo, uv_y).rgb * w.y
+			+ texture(texture_albedo, uv_z).rgb * w.z;
+		float luma = dot(tex_a, vec3(0.299, 0.587, 0.114));
+		float grain = clamp(mix(1.0, luma / 0.54, uhd_grain_strength), 0.35, 1.24);
+		col = wood_tint.rgb * grain;
+	}
+
 	vec3 nx = texture(texture_normal, uv_x).rgb * 2.0 - 1.0;
 	vec3 ny = texture(texture_normal, uv_y).rgb * 2.0 - 1.0;
 	vec3 nz = texture(texture_normal, uv_z).rgb * 2.0 - 1.0;
@@ -60,10 +72,10 @@ void fragment() {
 	NORMAL_MAP = n_blend * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = normal_scale;
 
-	AO = mix(orm.r, pat, 0.45);
+	AO = use_uhd_albedo ? orm.r : mix(orm.r, pat, 0.45);
 	AO_LIGHT_AFFECT = 0.62;
 	ALBEDO = col;
-	ROUGHNESS = clamp(mix(roughness, orm.g, 0.42) + (1.0 - pat) * 0.14, 0.25, 0.92);
+	ROUGHNESS = use_uhd_albedo ? clamp(orm.g, 0.25, 0.95) : clamp(mix(roughness, orm.g, 0.42) + (1.0 - pat) * 0.14, 0.25, 0.92);
 	METALLIC = 0.0;
 	SPECULAR = 0.38;
 

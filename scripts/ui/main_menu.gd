@@ -214,7 +214,7 @@ func _ready() -> void:
 
 	_workbench = GarageWorkbench.new()
 	_workbench.visible = false
-	_workbench.position = Vector3(120.0, 0.0, 0.0)
+	_workbench.position = Vector3(120.0, 120.0, 0.0)
 	add_child(_workbench)
 
 	_workbench_panel = WorkbenchPanel.new()
@@ -394,15 +394,27 @@ func _build_island() -> void:
 	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lawn_mat := ShaderMaterial.new()
 	lawn_mat.shader = load("res://assets/materials/lawn.gdshader") as Shader
+	var grass_tex := UhdPack.texture("grass_albedo")
+	if grass_tex != null:
+		lawn_mat.set_shader_parameter(&"use_grass_textures", true)
+		lawn_mat.set_shader_parameter(&"grass_albedo", grass_tex)
+		lawn_mat.set_shader_parameter(&"grass_normal", UhdPack.texture("grass_normal"))
+		lawn_mat.set_shader_parameter(&"grass_orm", UhdPack.texture("grass_orm"))
+		lawn_mat.set_shader_parameter(&"uhd_lawn", true)
 	grass.material_override = lawn_mat
-	ArenaKit.deco_cylinder(_stage, 2.4, 4.2, Vector3(0.0, -2.6, -1.6), Color(0.55, 0.37, 0.22), Vector3.ZERO, 7.4)
-	ArenaKit.deco_cylinder(_stage, 0.9, 1.6, Vector3(0.0, -5.5, -1.6), Color(0.45, 0.3, 0.18), Vector3.ZERO, 2.3)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_stage, 2.4, 4.2, Vector3(0.0, -2.6, -1.6), Color(0.55, 0.37, 0.22), Vector3.ZERO, 7.4),
+			"bark", Color(0.72, 0.54, 0.36), 0.58, true, 0.72)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_stage, 0.9, 1.6, Vector3(0.0, -5.5, -1.6), Color(0.45, 0.3, 0.18), Vector3.ZERO, 2.3),
+			"bark", Color(0.62, 0.45, 0.30), 0.58, true, 0.72)
 	for rock: Vector3 in [Vector3(-8.5, -1.5, 0.5), Vector3(8.8, -0.8, -2.5), Vector3(-6.5, -3.5, -5.0)]:
-		ArenaKit.deco_sphere(_stage, 0.7, rock, Color(0.5, 0.42, 0.36), 0.7)
+		ArenaKit.paint_uhd(ArenaKit.deco_sphere(_stage, 0.7, rock, Color(0.5, 0.42, 0.36), 0.7),
+				"cobble", Color(0.74, 0.66, 0.58), 0.85, true, 0.75)
 	# Your platform: bigger, with a gold ring.
-	ArenaKit.deco_cylinder(_stage, 1.15, 0.3, PLAYER_SPOT + Vector3(0.0, 0.15, 0.0), Color(0.93, 0.93, 0.98))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_stage, 1.15, 0.3, PLAYER_SPOT + Vector3(0.0, 0.15, 0.0), Color(0.93, 0.93, 0.98)),
+			"concrete", Color(0.96, 0.96, 1.0), 1.4, true, 0.35)
 	var ring := ArenaKit.deco_cylinder(_stage, 1.25, 0.12, PLAYER_SPOT + Vector3(0.0, 0.08, 0.0), Color(1.0, 0.8, 0.15))
 	ring.material_override = ArenaKit.mat(Color(1.0, 0.8, 0.15), 0.5, 0.0, 0.6)
+	ArenaKit.paint_uhd(ring, "anodized", Color(1.0, 0.84, 0.22), 1.6, true, 0.42)
 	# Yellow lightning bolts crackling over the squad, straight from the drawing.
 	_bolts.append(_lightning_bolt(Vector3(-2.5, 4.9, -3.0), -14.0))
 	_bolts.append(_lightning_bolt(Vector3(4.2, 4.6, -3.0), 12.0))
@@ -487,11 +499,14 @@ func _add_squad_member(member_name: String, tint: Color, hat: StringName, spot: 
 	_slots.append(slot)
 	# A floating platform; raised ones get a little stalk underneath.
 	var top := spot.y + 0.25
-	ArenaKit.deco_cylinder(slot, 0.78, 0.25, spot + Vector3(0.0, 0.125, 0.0), Color(0.93, 0.93, 0.98))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(slot, 0.78, 0.25, spot + Vector3(0.0, 0.125, 0.0), Color(0.93, 0.93, 0.98)),
+			"concrete", Color(0.96, 0.96, 1.0), 1.4, true, 0.35)
 	var ring := ArenaKit.deco_cylinder(slot, 0.86, 0.1, spot + Vector3(0.0, 0.05, 0.0), tint)
 	ring.material_override = ArenaKit.mat(tint, 0.5, 0.0, 0.5)
+	ArenaKit.paint_uhd(ring, "anodized", tint.lightened(0.22), 1.6, true, 0.42)
 	if spot.y > 0.0:
-		ArenaKit.deco_cylinder(slot, 0.18, spot.y, Vector3(spot.x, spot.y * 0.5, spot.z), Color(0.8, 0.82, 0.9))
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(slot, 0.18, spot.y, Vector3(spot.x, spot.y * 0.5, spot.z), Color(0.8, 0.82, 0.9)),
+				"anodized", Color(0.86, 0.88, 0.95), 1.6, true, 0.42)
 	var model := CharacterModel.new()
 	slot.add_child(model)
 	model.setup(member_name, tint, hat)
@@ -731,7 +746,7 @@ func _build_mode_picker() -> void:
 	arena_row.add_child(prev_arena)
 	_arena_button = UiKit.small_button("", Vector2(142, 30))
 	_arena_button.add_theme_font_size_override("font_size", 14)
-	_arena_button.tooltip_text = "9 Arenas: Backyard Fortress, Home Turf, Tempest Treehouse, Sunny Park, Playground, Soccer Stadium (Twilight), Two Fortresses, Dusty Courtyard (de_dust), Duststorm II (de_dust2)."
+	_arena_button.tooltip_text = "10 Arenas: Backyard Fortress, Home Turf, Tempest Treehouse, Sunny Park, Playground, Soccer Stadium (Twilight), Two Fortresses, Dusty Courtyard (de_dust), Duststorm II (de_dust2), Maple Manor (2-Story Toy House)."
 	_arena_button.pressed.connect(_cycle_arena.bind(1))
 	arena_row.add_child(_arena_button)
 	var next_arena := UiKit.small_button(">", Vector2(32, 30))

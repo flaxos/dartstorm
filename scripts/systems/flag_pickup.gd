@@ -44,8 +44,9 @@ func _ready() -> void:
 	_pedestal = Node3D.new()
 	_pedestal.name = "Pedestal"
 	add_child(_pedestal)
-	ArenaKit.deco_cylinder(_pedestal, 1.4, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.18, 0.25))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_pedestal, 1.4, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.18, 0.25)), "concrete", Color(0.26, 0.30, 0.38), 1.4)
 	var ring := ArenaKit.deco_cylinder(_pedestal, 1.25, 0.14, Vector3(0.0, 0.07, 0.0), team_col, Vector3.ZERO, -1.0, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ring, "anodized", team_col, 1.6)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	# 2. Moving Flag Assembly
@@ -55,10 +56,11 @@ func _ready() -> void:
 
 	# Pole
 	var pole := ArenaKit.deco_cylinder(_flag_model, 0.045, POLE_HEIGHT, Vector3(0.0, POLE_HEIGHT * 0.5, 0.0), Color(0.85, 0.88, 0.92), Vector3.ZERO, -1.0, ArenaKit.SurfaceType.METAL)
+	ArenaKit.paint_uhd(pole, "anodized", Color(0.90, 0.92, 0.96), 1.8, false)
 	pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 	# Gold finial sphere on top
-	ArenaKit.deco_sphere(_flag_model, 0.09, Vector3(0.0, POLE_HEIGHT + 0.08, 0.0), Color(1.0, 0.85, 0.2), 1.0, 0.2, ArenaKit.SurfaceType.METAL)
+	ArenaKit.paint_uhd(ArenaKit.deco_sphere(_flag_model, 0.09, Vector3(0.0, POLE_HEIGHT + 0.08, 0.0), Color(1.0, 0.85, 0.2), 1.0, 0.2, ArenaKit.SurfaceType.METAL), "anodized", Color(1.0, 0.85, 0.2), 2.0, false)
 
 	# Cloth Banner (Pennant)
 	_banner_mesh = MeshInstance3D.new()
@@ -71,7 +73,7 @@ func _ready() -> void:
 	banner_mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	banner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	banner_mat.roughness = 0.6
-	_banner_mesh.material_override = banner_mat
+	_banner_mesh.material_override = ArenaKit.uhd_material("fabric", team_col, banner_mat, 2.0, false)
 	_banner_mesh.position = Vector3(0.44, POLE_HEIGHT - 0.35, 0.0)
 	_flag_model.add_child(_banner_mesh)
 

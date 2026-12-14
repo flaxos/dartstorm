@@ -58,24 +58,34 @@ func _build_garage() -> void:
 	var floor_mesh := ArenaKit.box(self, Vector3(14.0, 0.2, 12.0), Vector3(0.0, -0.1, 0.0), CONCRETE_COLOR, Vector3.ZERO, ArenaKit.SurfaceType.DEFAULT)
 	if floor_mesh != null:
 		floor_mesh.name = "GarageFloor"
+		ArenaKit.paint_uhd(floor_mesh, "concrete", Color(0.86, 0.86, 0.88), 0.55, true, 0.8)
 
 	# Back wall (North, behind workbench)
-	ArenaKit.box(self, Vector3(14.0, 5.0, 0.2), Vector3(0.0, 2.5, -2.5), WALL_COLOR, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(14.0, 5.0, 0.2), Vector3(0.0, 2.5, -2.5), WALL_COLOR, Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC),
+			"plaster", Color(0.96, 0.94, 0.90), 0.55, true, 0.6)
 	# Baseboard trim along back wall
-	ArenaKit.deco_box(self, Vector3(14.0, 0.16, 0.04), Vector3(0.0, 0.08, -2.38), WOOD_TOP.darkened(0.3))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(14.0, 0.16, 0.04), Vector3(0.0, 0.08, -2.38), WOOD_TOP.darkened(0.3)),
+			"timber", Color(0.68, 0.45, 0.26), 1.0, true, 0.6)
 
 	# Left Wall (West)
-	ArenaKit.box(self, Vector3(0.2, 5.0, 12.0), Vector3(-6.5, 2.5, 0.0), WALL_COLOR.darkened(0.05), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(0.2, 5.0, 12.0), Vector3(-6.5, 2.5, 0.0), WALL_COLOR.darkened(0.05), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC),
+			"plaster", Color(0.91, 0.89, 0.85), 0.55, true, 0.6)
 	# Right Wall (East) & South Back Wall + Solid Ceiling enclosing the workshop completely
-	ArenaKit.box(self, Vector3(0.2, 5.0, 12.0), Vector3(6.5, 2.5, 0.0), WALL_COLOR.darkened(0.05), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
-	ArenaKit.box(self, Vector3(14.0, 5.0, 0.2), Vector3(0.0, 2.5, 5.8), WALL_COLOR.darkened(0.08), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC)
-	ArenaKit.box(self, Vector3(14.0, 0.25, 12.0), Vector3(0.0, 4.7, 1.5), CONCRETE_COLOR.darkened(0.18), Vector3.ZERO, ArenaKit.SurfaceType.DEFAULT)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(0.2, 5.0, 12.0), Vector3(6.5, 2.5, 0.0), WALL_COLOR.darkened(0.05), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC),
+			"plaster", Color(0.91, 0.89, 0.85), 0.55, true, 0.6)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(14.0, 5.0, 0.2), Vector3(0.0, 2.5, 5.8), WALL_COLOR.darkened(0.08), Vector3.ZERO, ArenaKit.SurfaceType.PLASTIC),
+			"plaster", Color(0.88, 0.86, 0.82), 0.55, true, 0.6)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(14.0, 0.25, 12.0), Vector3(0.0, 4.7, 1.5), CONCRETE_COLOR.darkened(0.18), Vector3.ZERO, ArenaKit.SurfaceType.DEFAULT),
+			"concrete", Color(0.70, 0.70, 0.72), 0.55, true, 0.6)
 
 	# Ceiling rafters (exposed wooden roof trusses)
 	for z in [-1.5, 0.5, 2.5]:
-		ArenaKit.deco_box(self, Vector3(13.0, 0.18, 0.18), Vector3(0.0, 4.4, z), WOOD_TOP.darkened(0.25))
-		ArenaKit.deco_box(self, Vector3(0.18, 1.2, 0.18), Vector3(-3.5, 3.8, z), WOOD_TOP.darkened(0.25))
-		ArenaKit.deco_box(self, Vector3(0.18, 1.2, 0.18), Vector3(3.5, 3.8, z), WOOD_TOP.darkened(0.25))
+		ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(13.0, 0.18, 0.18), Vector3(0.0, 4.4, z), WOOD_TOP.darkened(0.25)),
+				"timber", Color(0.72, 0.48, 0.28), 0.9, true, 0.6)
+		ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.18, 1.2, 0.18), Vector3(-3.5, 3.8, z), WOOD_TOP.darkened(0.25)),
+				"timber", Color(0.72, 0.48, 0.28), 0.9, true, 0.6)
+		ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.18, 1.2, 0.18), Vector3(3.5, 3.8, z), WOOD_TOP.darkened(0.25)),
+				"timber", Color(0.72, 0.48, 0.28), 0.9, true, 0.6)
 
 	# Local ReflectionProbe so metallic & glossy blaster skins gleam inside the garage
 	if RenderingServer.get_rendering_device() != null:
@@ -107,43 +117,57 @@ func _build_garage() -> void:
 
 func _build_workbench_table() -> void:
 	# Heavy solid butcher block tabletop
-	ArenaKit.box(self, Vector3(2.4, 0.08, 1.1), Vector3(0.0, TABLE_HEIGHT, 0.0), WOOD_TOP, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(2.4, 0.08, 1.1), Vector3(0.0, TABLE_HEIGHT, 0.0), WOOD_TOP, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.98, 0.76, 0.50), 0.68, true, 0.38)
 
 	# 4 Heavy Steel Legs
 	for x in [-1.05, 1.05]:
 		for z in [-0.42, 0.42]:
-			ArenaKit.deco_box(self, Vector3(0.08, TABLE_HEIGHT, 0.08), Vector3(x, TABLE_HEIGHT * 0.5, z), STEEL_LEG)
+			ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.08, TABLE_HEIGHT, 0.08), Vector3(x, TABLE_HEIGHT * 0.5, z), STEEL_LEG),
+					"anodized", Color(0.28, 0.31, 0.37), 1.8, true, 0.5)
 
 	# Lower storage shelf
-	ArenaKit.box(self, Vector3(2.2, 0.04, 0.9), Vector3(0.0, 0.22, 0.0), WOOD_TOP.darkened(0.2), Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(2.2, 0.04, 0.9), Vector3(0.0, 0.22, 0.0), WOOD_TOP.darkened(0.2), Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.84, 0.62, 0.40), 0.68, true, 0.38)
 
 	# Items on lower shelf (ammo crates / plastic storage tubs)
-	ArenaKit.deco_box(self, Vector3(0.45, 0.32, 0.38), Vector3(-0.65, 0.38, 0.0), Color(0.2, 0.5, 0.8))
-	ArenaKit.deco_box(self, Vector3(0.52, 0.28, 0.34), Vector3(0.55, 0.36, 0.05), Color(0.9, 0.45, 0.15))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.45, 0.32, 0.38), Vector3(-0.65, 0.38, 0.0), Color(0.2, 0.5, 0.8)),
+			"slide", Color(0.26, 0.62, 0.94), 1.6, true, 0.45)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.52, 0.28, 0.34), Vector3(0.55, 0.36, 0.05), Color(0.9, 0.45, 0.15)),
+			"slide", Color(0.98, 0.54, 0.22), 1.6, true, 0.45)
 
 	# Self-Healing Green Cutting Mat in center of table
-	ArenaKit.deco_box(self, Vector3(1.35, 0.008, 0.68), Vector3(0.0, TABLE_HEIGHT + 0.044, 0.0), CUTTING_MAT)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(1.35, 0.008, 0.68), Vector3(0.0, TABLE_HEIGHT + 0.044, 0.0), CUTTING_MAT),
+			"rubber", Color(0.18, 0.52, 0.32), 2.5, true, 0.45)
 	# Cutting mat grid border
 	ArenaKit.deco_box(self, Vector3(1.30, 0.009, 0.015), Vector3(0.0, TABLE_HEIGHT + 0.045, 0.31), Color(0.85, 0.95, 0.85, 0.8))
 	ArenaKit.deco_box(self, Vector3(1.30, 0.009, 0.015), Vector3(0.0, TABLE_HEIGHT + 0.045, -0.31), Color(0.85, 0.95, 0.85, 0.8))
 
 	# Heavy Blue Workshop Bench Vise on Left Corner
 	var vise_pos := Vector3(-1.02, TABLE_HEIGHT + 0.04, 0.25)
-	ArenaKit.deco_box(self, Vector3(0.18, 0.12, 0.22), vise_pos + Vector3(0.0, 0.06, 0.0), VISE_BLUE)
-	ArenaKit.deco_box(self, Vector3(0.08, 0.08, 0.22), vise_pos + Vector3(-0.06, 0.14, 0.0), STEEL_LEG)
-	ArenaKit.deco_box(self, Vector3(0.08, 0.08, 0.22), vise_pos + Vector3(0.06, 0.14, 0.0), STEEL_LEG)
-	ArenaKit.deco_cylinder(self, 0.01, 0.24, vise_pos + Vector3(-0.12, 0.08, 0.0), Color(0.85, 0.85, 0.9), Vector3(0.0, 0.0, 90.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.18, 0.12, 0.22), vise_pos + Vector3(0.0, 0.06, 0.0), VISE_BLUE),
+			"chassis", Color(0.24, 0.46, 0.82), 2.2, true, 0.5)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.08, 0.08, 0.22), vise_pos + Vector3(-0.06, 0.14, 0.0), STEEL_LEG),
+			"anodized", Color(0.28, 0.31, 0.37), 2.4, true, 0.5)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.08, 0.08, 0.22), vise_pos + Vector3(0.06, 0.14, 0.0), STEEL_LEG),
+			"anodized", Color(0.28, 0.31, 0.37), 2.4, true, 0.5)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.01, 0.24, vise_pos + Vector3(-0.12, 0.08, 0.0), Color(0.85, 0.85, 0.9), Vector3(0.0, 0.0, 90.0)),
+			"anodized", Color(0.95, 0.96, 1.0), 3.0, true, 0.4)
 
 	# Articulated Desk Lamp on Right Side
 	var lamp_base := Vector3(0.95, TABLE_HEIGHT + 0.04, -0.25)
-	ArenaKit.deco_cylinder(self, 0.09, 0.02, lamp_base + Vector3(0.0, 0.01, 0.0), STEEL_LEG)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.09, 0.02, lamp_base + Vector3(0.0, 0.01, 0.0), STEEL_LEG),
+			"anodized", Color(0.24, 0.26, 0.32), 2.5, true, 0.4)
 	# Cantilever arm struts
-	ArenaKit.deco_cylinder(self, 0.012, 0.38, lamp_base + Vector3(-0.08, 0.18, 0.05), STEEL_LEG, Vector3(-20.0, 0.0, -15.0))
-	ArenaKit.deco_cylinder(self, 0.012, 0.36, lamp_base + Vector3(-0.24, 0.38, 0.10), STEEL_LEG, Vector3(25.0, 0.0, -40.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.012, 0.38, lamp_base + Vector3(-0.08, 0.18, 0.05), STEEL_LEG, Vector3(-20.0, 0.0, -15.0)),
+			"anodized", Color(0.28, 0.31, 0.37), 3.0, true, 0.4)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.012, 0.36, lamp_base + Vector3(-0.24, 0.38, 0.10), STEEL_LEG, Vector3(25.0, 0.0, -40.0)),
+			"anodized", Color(0.28, 0.31, 0.37), 3.0, true, 0.4)
 	# Conical lamp shade angled down (shadow off so it never occludes its own task lamp)
 	var shade_pos := lamp_base + Vector3(-0.38, 0.45, 0.14)
 	var shade := ArenaKit.deco_cylinder(self, 0.07, 0.10, shade_pos, Color(0.95, 0.75, 0.2), Vector3(35.0, 30.0, 0.0))
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ArenaKit.paint_uhd(shade, "chassis", Color(0.98, 0.80, 0.28), 2.8, true, 0.4)
 
 	# Warm Focused Task SpotLight aimed cleanly onto the turntable below the shade rim
 	var task_light := SpotLight3D.new()
@@ -159,14 +183,20 @@ func _build_workbench_table() -> void:
 
 func _build_decorations() -> void:
 	# Wooden Wall Pegboard behind table
-	ArenaKit.box(self, Vector3(2.4, 1.3, 0.04), Vector3(0.0, 1.85, -2.38), PEGBOARD_COLOR, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.deco_box(self, Vector3(2.48, 0.06, 0.06), Vector3(0.0, 2.52, -2.37), WOOD_TOP.darkened(0.4))
-	ArenaKit.deco_box(self, Vector3(2.48, 0.06, 0.06), Vector3(0.0, 1.18, -2.37), WOOD_TOP.darkened(0.4))
+	ArenaKit.paint_uhd(ArenaKit.box(self, Vector3(2.4, 1.3, 0.04), Vector3(0.0, 1.85, -2.38), PEGBOARD_COLOR, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.80, 0.66, 0.50), 0.78, true, 0.38)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(2.48, 0.06, 0.06), Vector3(0.0, 2.52, -2.37), WOOD_TOP.darkened(0.4)),
+			"timber", Color(0.62, 0.42, 0.24), 0.78, true, 0.38)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(2.48, 0.06, 0.06), Vector3(0.0, 1.18, -2.37), WOOD_TOP.darkened(0.4)),
+			"timber", Color(0.62, 0.42, 0.24), 0.78, true, 0.38)
 
 	# Pegboard Hanging Tools (Wrench, Pliers, Screwdrivers)
-	ArenaKit.deco_box(self, Vector3(0.04, 0.32, 0.015), Vector3(-0.8, 1.9, -2.34), Color(0.8, 0.82, 0.85))
-	ArenaKit.deco_box(self, Vector3(0.05, 0.24, 0.02), Vector3(-0.6, 1.85, -2.34), Color(0.9, 0.2, 0.2))
-	ArenaKit.deco_box(self, Vector3(0.04, 0.28, 0.02), Vector3(-0.4, 1.88, -2.34), Color(0.2, 0.2, 0.25))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.04, 0.32, 0.015), Vector3(-0.8, 1.9, -2.34), Color(0.8, 0.82, 0.85)),
+			"anodized", Color(0.92, 0.94, 0.98), 2.5, true, 0.4)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.05, 0.24, 0.02), Vector3(-0.6, 1.85, -2.34), Color(0.9, 0.2, 0.2)),
+			"rubber", Color(0.96, 0.26, 0.24), 2.5, true, 0.5)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.04, 0.28, 0.02), Vector3(-0.4, 1.88, -2.34), Color(0.2, 0.2, 0.25)),
+			"rubber", Color(0.28, 0.28, 0.34), 2.5, true, 0.5)
 
 	# Garage Dartboard Test Target (concentric foam target circles)
 	dart_target = Node3D.new()
@@ -175,39 +205,54 @@ func _build_decorations() -> void:
 	add_child(dart_target)
 
 	# Target backboard (Black square)
-	ArenaKit.deco_box(dart_target, Vector3(0.72, 0.72, 0.03), Vector3.ZERO, Color(0.12, 0.14, 0.18))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(dart_target, Vector3(0.72, 0.72, 0.03), Vector3.ZERO, Color(0.12, 0.14, 0.18)),
+			"foam", Color(0.18, 0.20, 0.26), 2.2, true, 0.55)
 	# White outer circle (25 pts)
-	ArenaKit.deco_cylinder(dart_target, 0.32, 0.015, Vector3(0.0, 0.0, 0.02), Color(0.95, 0.95, 0.95), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart_target, 0.32, 0.015, Vector3(0.0, 0.0, 0.02), Color(0.95, 0.95, 0.95), Vector3(90.0, 0.0, 0.0)),
+			"foam", Color(0.98, 0.98, 0.98), 2.4, true, 0.5)
 	# Blue ring (50 pts)
-	ArenaKit.deco_cylinder(dart_target, 0.24, 0.018, Vector3(0.0, 0.0, 0.025), Color(0.2, 0.55, 0.95), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart_target, 0.24, 0.018, Vector3(0.0, 0.0, 0.025), Color(0.2, 0.55, 0.95), Vector3(90.0, 0.0, 0.0)),
+			"foam", Color(0.24, 0.62, 1.0), 2.4, true, 0.5)
 	# Red ring (75 pts)
-	ArenaKit.deco_cylinder(dart_target, 0.15, 0.020, Vector3(0.0, 0.0, 0.03), Color(0.95, 0.25, 0.2), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart_target, 0.15, 0.020, Vector3(0.0, 0.0, 0.03), Color(0.95, 0.25, 0.2), Vector3(90.0, 0.0, 0.0)),
+			"foam", Color(0.98, 0.30, 0.24), 2.4, true, 0.5)
 	# Yellow Bullseye (100 pts!)
-	ArenaKit.deco_cylinder(dart_target, 0.06, 0.022, Vector3(0.0, 0.0, 0.035), Color(1.0, 0.85, 0.15), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart_target, 0.06, 0.022, Vector3(0.0, 0.0, 0.035), Color(1.0, 0.85, 0.15), Vector3(90.0, 0.0, 0.0)),
+			"foam", Color(1.0, 0.90, 0.22), 2.4, true, 0.5)
 
 	# Small workshop accessories on the cutting mat
 	var mat_y := TABLE_HEIGHT + 0.048
 	# Roll of blue electrical tape
-	ArenaKit.deco_cylinder(self, 0.042, 0.026, Vector3(-0.48, mat_y + 0.013, 0.18), Color(0.15, 0.45, 0.95), Vector3(90.0, 0.0, 0.0))
-	ArenaKit.deco_cylinder(self, 0.024, 0.028, Vector3(-0.48, mat_y + 0.013, 0.18), Color(0.7, 0.7, 0.75), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.042, 0.026, Vector3(-0.48, mat_y + 0.013, 0.18), Color(0.15, 0.45, 0.95), Vector3(90.0, 0.0, 0.0)),
+			"vinyl", Color(0.18, 0.52, 1.0), 4.0, true, 0.45)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.024, 0.028, Vector3(-0.48, mat_y + 0.013, 0.18), Color(0.7, 0.7, 0.75), Vector3(90.0, 0.0, 0.0)),
+			"anodized", Color(0.82, 0.84, 0.90), 4.0, true, 0.45)
 	# Roll of orange tape
-	ArenaKit.deco_cylinder(self, 0.038, 0.022, Vector3(-0.40, mat_y + 0.011, 0.24), Color(1.0, 0.45, 0.05), Vector3(90.0, 0.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.038, 0.022, Vector3(-0.40, mat_y + 0.011, 0.24), Color(1.0, 0.45, 0.05), Vector3(90.0, 0.0, 0.0)),
+			"vinyl", Color(1.0, 0.52, 0.10), 4.0, true, 0.45)
 	# Screwdrivers lying on bench
-	ArenaKit.deco_box(self, Vector3(0.022, 0.022, 0.16), Vector3(0.48, mat_y + 0.01, 0.18), Color(0.9, 0.2, 0.15), Vector3(0.0, 25.0, 0.0))
-	ArenaKit.deco_cylinder(self, 0.004, 0.10, Vector3(0.53, mat_y + 0.01, 0.10), Color(0.85, 0.85, 0.9), Vector3(90.0, 25.0, 0.0))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.022, 0.022, 0.16), Vector3(0.48, mat_y + 0.01, 0.18), Color(0.9, 0.2, 0.15), Vector3(0.0, 25.0, 0.0)),
+			"chassis", Color(0.96, 0.26, 0.20), 4.0, true, 0.4)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.004, 0.10, Vector3(0.53, mat_y + 0.01, 0.10), Color(0.85, 0.85, 0.9), Vector3(90.0, 25.0, 0.0)),
+			"anodized", Color(0.96, 0.97, 1.0), 5.0, true, 0.35)
 	# Spare upgrade spring coils
 	for i in 3:
-		ArenaKit.deco_cylinder(self, 0.014, 0.06, Vector3(-0.35 + float(i) * 0.04, mat_y + 0.014, -0.22), Color(0.88, 0.75, 0.3), Vector3(0.0, 0.0, 90.0))
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.014, 0.06, Vector3(-0.35 + float(i) * 0.04, mat_y + 0.014, -0.22), Color(0.88, 0.75, 0.3), Vector3(0.0, 0.0, 90.0)),
+				"anodized", Color(0.95, 0.82, 0.36), 4.5, true, 0.5)
 	# Loose foam darts on mat
 	for i in 3:
 		var dart_z := 0.20 + float(i) * 0.04
-		ArenaKit.deco_cylinder(self, 0.008, 0.07, Vector3(0.32, mat_y + 0.008, dart_z), Color(0.2, 0.6, 1.0), Vector3(0.0, 0.0, 90.0))
-		ArenaKit.deco_cylinder(self, 0.010, 0.014, Vector3(0.36, mat_y + 0.008, dart_z), Color(1.0, 0.45, 0.05), Vector3(0.0, 0.0, 90.0))
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.008, 0.07, Vector3(0.32, mat_y + 0.008, dart_z), Color(0.2, 0.6, 1.0), Vector3(0.0, 0.0, 90.0)),
+				"foam", Color(0.24, 0.66, 1.0), 8.0, true, 0.55)
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.010, 0.014, Vector3(0.36, mat_y + 0.008, dart_z), Color(1.0, 0.45, 0.05), Vector3(0.0, 0.0, 90.0)),
+				"rubber", Color(1.0, 0.52, 0.12), 8.0, true, 0.45)
 
 	# Padded foam gun cradle / stand in center
 	var stand_y := mat_y + 0.025
-	ArenaKit.deco_box(self, Vector3(0.04, 0.05, 0.03), Vector3(-0.16, stand_y, 0.0), STEEL_LEG)
-	ArenaKit.deco_box(self, Vector3(0.04, 0.05, 0.03), Vector3(0.16, stand_y, 0.0), STEEL_LEG)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.04, 0.05, 0.03), Vector3(-0.16, stand_y, 0.0), STEEL_LEG),
+			"foam", Color(0.20, 0.22, 0.28), 6.0, true, 0.55)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.04, 0.05, 0.03), Vector3(0.16, stand_y, 0.0), STEEL_LEG),
+			"foam", Color(0.20, 0.22, 0.28), 6.0, true, 0.55)
 
 	# Turntable root node for blaster
 	turntable = Node3D.new()

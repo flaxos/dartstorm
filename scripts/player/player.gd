@@ -76,6 +76,7 @@ var _fp_left_arm: Node3D
 var _fp_right_arm: Node3D
 var _fp_left_arm_rest_pos: Vector3 = Vector3.ZERO
 var _sleeve_mat: Material
+var _cuff_mat: Material
 var _skin_mat: Material
 var _reloading: bool = false
 var _reload_time: float = 0.0
@@ -850,8 +851,14 @@ func _on_weapon_changed(state: WeaponState) -> void:
 	if _sleeve_mat != null:
 		if _sleeve_mat is ShaderMaterial:
 			(_sleeve_mat as ShaderMaterial).set_shader_parameter(&"albedo_color", Color(color.r, color.g, color.b, 1.0))
-		elif _sleeve_mat is StandardMaterial3D:
-			(_sleeve_mat as StandardMaterial3D).albedo_color = color
+		elif _sleeve_mat is BaseMaterial3D:
+			(_sleeve_mat as BaseMaterial3D).albedo_color = color
+	if _cuff_mat != null:
+		var cuff_col := color.darkened(0.18)
+		if _cuff_mat is ShaderMaterial:
+			(_cuff_mat as ShaderMaterial).set_shader_parameter(&"albedo_color", Color(cuff_col.r, cuff_col.g, cuff_col.b, 1.0))
+		elif _cuff_mat is BaseMaterial3D:
+			(_cuff_mat as BaseMaterial3D).albedo_color = cuff_col
 	var skin: StringName = skin_id if skin_id != &"default" else (GameSettings.player2_skin if player_index == 1 else GameSettings.player_skin)
 	var atts: Dictionary = state.attachments if state != null else {}
 	_view_model = BlasterModel.create(state.data, true, skin, atts)
@@ -1021,8 +1028,15 @@ func _build_fp_arms() -> void:
 		sleeve_sm.set_shader_parameter(&"normal_scale", 0.52)
 		sleeve_sm.set_shader_parameter(&"normal_uv_scale", 5.0)
 	var cuff_sm := ArenaKit.toon_mat(color.darkened(0.18), 0.90, 0.18, 0.0, true, Color(0.18, 0.22, 0.48), true)
+	var cuff_material := ArenaKit.uhd_material("fleece", color.darkened(0.18), cuff_sm, 3.8, false, 0.72)
+	if cuff_material != cuff_sm:
+		cuff_material = cuff_material.duplicate() as Material
 	var skin_sm := ArenaKit.toon_mat(Color(1.0, 0.80, 0.64), 0.56, 0.36, 0.0, true, Color(0.72, 0.38, 0.36), true, 0.06, 0.68)
-	_sleeve_mat = sleeve_sm
+	var sleeve_material := ArenaKit.uhd_material("fleece", color, sleeve_sm, 3.4, false, 0.72)
+	if sleeve_material != sleeve_sm:
+		sleeve_material = sleeve_material.duplicate() as Material
+	_sleeve_mat = sleeve_material
+	_cuff_mat = cuff_material
 	_skin_mat = skin_sm
 
 	# Prefer sculpted articulated 5-finger Pixar FP hands & folded hoodie sleeves (fp_arms.tscn)
@@ -1033,8 +1047,8 @@ func _build_fp_arms() -> void:
 			_fp_arms.name = "FirstPersonArms"
 			_view_root.add_child(_fp_arms)
 			ModelLoader.apply_materials_recursive(_fp_arms, {
-				"sleeve": sleeve_sm,
-				"cuff": cuff_sm,
+				"sleeve": sleeve_material,
+				"cuff": cuff_material,
 				"skin": skin_sm,
 			})
 			_disable_fp_shadows_recursive(_fp_arms)
@@ -1052,9 +1066,9 @@ func _build_fp_arms() -> void:
 	_fp_right_arm = Node3D.new()
 	_fp_right_arm.name = "RightArm"
 	_fp_arms.add_child(_fp_right_arm)
-	var r_sleeve := _capsule_arm(_fp_right_arm, 0.044, 0.28, Vector3(0.11, -0.22, 0.17), sleeve_sm)
+	var r_sleeve := _capsule_arm(_fp_right_arm, 0.044, 0.28, Vector3(0.11, -0.22, 0.17), sleeve_material)
 	r_sleeve.rotation_degrees = Vector3(50.0, -18.0, 14.0)
-	var r_cuff := _fp_cyl(_fp_right_arm, 0.042, 0.047, 0.044, Vector3(0.050, -0.148, 0.102), cuff_sm, Vector3(50.0, -18.0, 14.0))
+	var r_cuff := _fp_cyl(_fp_right_arm, 0.042, 0.047, 0.044, Vector3(0.050, -0.148, 0.102), cuff_material, Vector3(50.0, -18.0, 14.0))
 	r_cuff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var r_palm := _fp_sphere(_fp_right_arm, 0.042, Vector3(0.012, -0.105, 0.062), skin_sm, Vector3(0.95, 1.10, 0.95))
 	r_palm.rotation_degrees = Vector3(-14.0, 0.0, 0.0)
@@ -1064,9 +1078,9 @@ func _build_fp_arms() -> void:
 	_fp_left_arm = Node3D.new()
 	_fp_left_arm.name = "LeftArm"
 	_fp_arms.add_child(_fp_left_arm)
-	var l_sleeve := _capsule_arm(_fp_left_arm, 0.044, 0.30, Vector3(-0.128, -0.205, 0.062), sleeve_sm)
+	var l_sleeve := _capsule_arm(_fp_left_arm, 0.044, 0.30, Vector3(-0.128, -0.205, 0.062), sleeve_material)
 	l_sleeve.rotation_degrees = Vector3(52.0, 26.0, -22.0)
-	var l_cuff := _fp_cyl(_fp_left_arm, 0.042, 0.047, 0.052, Vector3(-0.072, -0.152, -0.025), cuff_sm, Vector3(52.0, 26.0, -22.0))
+	var l_cuff := _fp_cyl(_fp_left_arm, 0.042, 0.047, 0.052, Vector3(-0.072, -0.152, -0.025), cuff_material, Vector3(52.0, 26.0, -22.0))
 	l_cuff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var l_palm := _fp_sphere(_fp_left_arm, 0.042, Vector3(-0.036, -0.122, -0.088), skin_sm, Vector3(1.10, 0.88, 1.04))
 	l_palm.rotation_degrees = Vector3(12.0, 24.0, 0.0)
@@ -1090,7 +1104,8 @@ func _build_zombie_arms() -> void:
 	_zombie_arms = Node3D.new()
 	_zombie_arms.name = "ZombieArms"
 	_view_root.add_child(_zombie_arms)
-	var z_sleeve := ArenaKit.toon_mat(Color(0.38, 0.78, 0.28), 0.65, 0.30, 0.24, true, Color(0.16, 0.42, 0.20))
+	var z_sleeve := ArenaKit.uhd_material("fleece", Color(0.38, 0.78, 0.28),
+			ArenaKit.toon_mat(Color(0.38, 0.78, 0.28), 0.65, 0.30, 0.24, true, Color(0.16, 0.42, 0.20)), 3.4, false, 0.72)
 	var z_hand := ArenaKit.toon_mat(Color(0.48, 0.86, 0.38), 0.55, 0.38, 0.24, true, Color(0.20, 0.48, 0.22))
 	for side: float in [-1.0, 1.0]:
 		var arm := _capsule_arm(_zombie_arms, 0.066, 0.42, Vector3(side * 0.22, -0.16, -0.36), z_sleeve)

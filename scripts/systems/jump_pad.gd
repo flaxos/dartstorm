@@ -12,9 +12,10 @@ var _squash: float = 0.0
 
 
 func _ready() -> void:
-	ArenaKit.deco_cylinder(self, pad_radius + 0.15, 0.14, Vector3(0.0, 0.07, 0.0), Color(0.15, 0.2, 0.35))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, pad_radius + 0.15, 0.14, Vector3(0.0, 0.07, 0.0), Color(0.15, 0.2, 0.35)), "anodized", Color(0.22, 0.28, 0.44), 1.4)
 	_mat = ArenaKit.deco_cylinder(self, pad_radius, 0.06, Vector3(0.0, 0.16, 0.0), pad_color)
-	ArenaKit.deco_cylinder(self, pad_radius * 0.45, 0.065, Vector3(0.0, 0.165, 0.0), Color(1.0, 0.9, 0.3))
+	ArenaKit.paint_uhd(_mat, "rubber", pad_color, 1.6, false)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, pad_radius * 0.45, 0.065, Vector3(0.0, 0.165, 0.0), Color(1.0, 0.9, 0.3)), "anodized", Color(1.0, 0.9, 0.3), 1.8, false)
 
 	_area = Area3D.new()
 	_area.collision_layer = 0

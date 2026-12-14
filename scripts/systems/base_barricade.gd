@@ -40,7 +40,7 @@ func _build_visuals() -> void:
 	add_child(_mesh_container)
 
 	# 2 Vertical posts
-	var post_mat := ArenaKit.mat(Color(0.45, 0.3, 0.18), 0.7)
+	var post_mat := ArenaKit.uhd_material("timber", Color(0.68, 0.48, 0.30), ArenaKit.mat(Color(0.45, 0.3, 0.18), 0.7), 1.2)
 	for x in [-1.3, 1.3]:
 		var post := MeshInstance3D.new()
 		var p_mesh := BoxMesh.new()
@@ -63,7 +63,8 @@ func _build_visuals() -> void:
 		var b_mesh := BoxMesh.new()
 		b_mesh.size = Vector3(2.8, 0.28, 0.12)
 		plank.mesh = b_mesh
-		plank.material_override = ArenaKit.mat(plank_colors[i % plank_colors.size()], 0.6)
+		var pcol: Color = plank_colors[i % plank_colors.size()]
+		plank.material_override = ArenaKit.uhd_material("timber", pcol.lightened(0.18), ArenaKit.mat(pcol, 0.6), 1.2)
 		plank.position = Vector3(0.0, 0.3 + i * 0.36, (0.05 if i % 2 == 0 else -0.05))
 		plank.rotation_degrees.z = (randf() - 0.5) * 2.0
 		_mesh_container.add_child(plank)
@@ -99,7 +100,7 @@ func _flash_hit() -> void:
 func _restore_board_materials() -> void:
 	var ratio := health / max_health
 	var base_col := Color(0.65, 0.45, 0.25).lerp(Color(0.3, 0.2, 0.15), 1.0 - ratio)
-	var mat := ArenaKit.mat(base_col, 0.7)
+	var mat := ArenaKit.uhd_material("timber", base_col.lightened(0.18), ArenaKit.mat(base_col, 0.7), 1.2)
 	for b in _boards:
 		b.material_override = mat
 

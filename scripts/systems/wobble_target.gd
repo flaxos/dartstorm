@@ -30,8 +30,8 @@ func _ready() -> void:
 	var rings := [Color(1.0, 1.0, 1.0), Color(1.0, 0.3, 0.25), Color(1.0, 1.0, 1.0), Color(1.0, 0.75, 0.1)]
 	for i in rings.size():
 		var ring_radius := target_radius * (1.0 - float(i) / float(rings.size()))
-		ArenaKit.deco_cylinder(_face, ring_radius, 0.08, Vector3(0.0, 0.0, 0.03 * i), rings[i], Vector3(90.0, 0.0, 0.0))
-	ArenaKit.deco_box(self, Vector3(0.14, 0.14, 0.5), Vector3(0.0, 0.0, -0.3), Color(0.3, 0.3, 0.4))
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_face, ring_radius, 0.08, Vector3(0.0, 0.0, 0.03 * i), rings[i], Vector3(90.0, 0.0, 0.0)), "slide", rings[i], 2.0, false)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(self, Vector3(0.14, 0.14, 0.5), Vector3(0.0, 0.0, -0.3), Color(0.3, 0.3, 0.4)), "anodized", Color(0.35, 0.38, 0.48), 1.6)
 
 
 ## Called by a dart when it lands on the target.

@@ -38,6 +38,8 @@ Grab ready-to-play standalone packages from the **[v2.0.0 GitHub Release](https:
 
 Checksums for every release file are published in [`SHA256SUMS.txt`](https://github.com/flaxos/dartstorm/releases/download/v2.0.0/SHA256SUMS.txt).
 
+The optional **Backyard Fortress UHD Showcase** is a separate download for Windows and Linux Forward+ builds. See the [installation and build guide](docs/UHD_PACK.md).
+
 ---
 
 ## Screenshots

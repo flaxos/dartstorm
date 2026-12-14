@@ -42,7 +42,7 @@ void vertex() {
 void fragment() {
 	vec3 base_col = albedo_color.rgb;
 	if (use_albedo_texture) {
-		base_col *= texture(albedo_texture, UV).rgb;
+		base_col *= texture(albedo_texture, UV * normal_uv_scale).rgb;
 	}
 	float v_ao = 1.0;
 	if (use_vertex_color) {

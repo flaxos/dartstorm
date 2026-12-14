@@ -37,6 +37,7 @@ const DEFAULTS := {
 	"touch_fire_mode": 1,
 	"touch_fire_btn_size": 1.0,
 	"graphics_quality": 2,
+	"uhd_pack_enabled": false,
 }
 const NOTICE_SECONDS := 3.0
 ## The bots slider on the menu. Team modes may add one more to even the teams.
@@ -83,6 +84,8 @@ var touch_fire_mode: int = TouchFireMode.HOLD_AND_AIM
 var touch_fire_btn_size: float = 1.0
 ## Graphics quality preset: 0 = Low, 1 = Medium, 2 = High, 3 = Ultra
 var graphics_quality: int = GraphicsQuality.HIGH
+var uhd_pack_enabled: bool = false
+var uhd_pack_slot: String = ""
 var _touch_detected: bool = false
 
 # --- Your player (Player 1) ---
@@ -125,6 +128,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.ensure_actions()
 	load_settings()
+	if uhd_pack_enabled and UhdPack.is_supported():
+		UhdPack.activate(uhd_pack_slot)
 	_apply_demo_overrides()
 	apply()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
@@ -267,6 +272,21 @@ func reset_to_defaults() -> void:
 	InputSetup.reset_to_defaults()
 
 
+func install_uhd_pack(path: String) -> String:
+	var result := await UhdPack.install(path)
+	if result.has("error"):
+		return result["error"]
+	var previous := uhd_pack_slot
+	uhd_pack_slot = result["slot"]
+	if save_settings() != OK:
+		UhdPack.discard(uhd_pack_slot)
+		uhd_pack_slot = previous
+		return "Could not save the UHD install. Check free disk space."
+	UhdPack.discard(previous)
+	UhdPack.startup_error = ""
+	return ""
+
+
 ## True when every preference equals its factory value.
 func is_default() -> bool:
 	for key: String in DEFAULTS:
@@ -359,6 +379,8 @@ func load_settings() -> void:
 	visual_intensity = clampf(float(file.get_value("video", "visual_intensity", visual_intensity)), 0.2, 1.5)
 	fullscreen = bool(file.get_value("video", "fullscreen", fullscreen))
 	graphics_quality = clampi(int(file.get_value("video", "graphics_quality", graphics_quality)), 0, GraphicsQuality.size() - 1)
+	uhd_pack_enabled = bool(file.get_value("video", "uhd_pack_enabled", false))
+	uhd_pack_slot = str(file.get_value("video", "uhd_pack_slot", ""))
 	game_speed = clampf(float(file.get_value("gameplay", "game_speed", game_speed)), 0.70, 1.10)
 	master_volume = clampf(float(file.get_value("audio", "master_volume", master_volume)), 0.0, 1.0)
 	music_volume = clampf(float(file.get_value("audio", "music_volume", music_volume)), 0.0, 1.0)
@@ -395,7 +417,7 @@ func load_settings() -> void:
 		InputSetup.apply_serialized_bindings(raw_bindings)
 
 
-func save_settings() -> void:
+func save_settings() -> Error:
 	var file := ConfigFile.new()
 	file.set_value("meta", "version", SETTINGS_VERSION)
 	file.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
@@ -412,6 +434,8 @@ func save_settings() -> void:
 	file.set_value("video", "visual_intensity", visual_intensity)
 	file.set_value("video", "fullscreen", fullscreen)
 	file.set_value("video", "graphics_quality", graphics_quality)
+	file.set_value("video", "uhd_pack_enabled", uhd_pack_enabled)
+	file.set_value("video", "uhd_pack_slot", uhd_pack_slot)
 	file.set_value("gameplay", "game_speed", game_speed)
 	file.set_value("audio", "master_volume", master_volume)
 	file.set_value("audio", "music_volume", music_volume)
@@ -436,6 +460,11 @@ func save_settings() -> void:
 	var serialized_bindings := InputSetup.serialize_bindings()
 	for action: String in serialized_bindings:
 		file.set_value("bindings", action, serialized_bindings[action])
-	var err := file.save(SAVE_PATH)
+	var temp_path := "%s.%d.tmp" % [SAVE_PATH, OS.get_process_id()]
+	var err := file.save(temp_path)
+	if err == OK:
+		err = DirAccess.rename_absolute(temp_path, SAVE_PATH)
 	if err != OK:
+		DirAccess.remove_absolute(temp_path)
 		push_warning("Could not save settings (error %d)" % err)
+	return err

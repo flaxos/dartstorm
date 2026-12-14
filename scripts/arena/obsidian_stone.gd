@@ -13,7 +13,7 @@ var initial_y: float = 0.0
 
 var _collision: CollisionShape3D
 var _mesh_instance: MeshInstance3D
-var _mat: StandardMaterial3D
+var _mat: BaseMaterial3D
 
 
 func _ready() -> void:
@@ -32,13 +32,22 @@ func _build_visuals() -> void:
 	_collision.position.y = 0.16
 	add_child(_collision)
 
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = Color(0.14, 0.12, 0.16)
-	_mat.roughness = 0.82
-	_mat.metallic = 0.15
-	_mat.emission_enabled = true
-	_mat.emission = Color(0.9, 0.3, 0.05)
-	_mat.emission_energy_multiplier = 0.4
+	var base_mat := StandardMaterial3D.new()
+	base_mat.albedo_color = Color(0.14, 0.12, 0.16)
+	base_mat.roughness = 0.82
+	base_mat.metallic = 0.15
+	base_mat.emission_enabled = true
+	base_mat.emission = Color(0.9, 0.3, 0.05)
+	base_mat.emission_energy_multiplier = 0.4
+	var uhd_mat := ArenaKit.uhd_material("cobble", Color(0.26, 0.24, 0.30), base_mat, 1.1, true, 0.72)
+	if uhd_mat != base_mat and uhd_mat is BaseMaterial3D:
+		var dup := (uhd_mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+		dup.emission_enabled = true
+		dup.emission = Color(0.92, 0.30, 0.05)
+		dup.emission_energy_multiplier = 0.4
+		_mat = dup
+	else:
+		_mat = base_mat
 
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 1.35

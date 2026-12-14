@@ -1,0 +1,1266 @@
+{
+  "schema_version": 1,
+  "project": "Dartstorm UHD Expansion",
+  "baseline_pack": {
+    "id": "dartstorm-uhd-showcase",
+    "version": "1.0.0",
+    "pck_bytes": 357955616,
+    "pck_mib": 341.37,
+    "cap_mib": 500.0,
+    "remaining_mib": 158.63,
+    "families": [
+      "timber",
+      "grass",
+      "bark",
+      "foliage",
+      "shingles",
+      "slide",
+      "vinyl",
+      "anodized",
+      "pool",
+      "chassis",
+      "grip",
+      "fleece",
+      "foam"
+    ]
+  },
+  "planned_new_families": {
+    "concrete": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "home_turf"
+    },
+    "plaster": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "home_turf"
+    },
+    "asphalt": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "home_turf"
+    },
+    "tile": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "home_turf"
+    },
+    "carpet": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "home_turf"
+    },
+    "fabric": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "home_turf"
+    },
+    "rubber": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "home_turf"
+    },
+    "thatch": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "tempest_treehouse"
+    },
+    "mulch": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "playground_sunny_park"
+    },
+    "sand": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "playground_sunny_park"
+    },
+    "cobble": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "playground_sunny_park"
+    },
+    "brick": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "playground_sunny_park"
+    },
+    "gravel": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "playground_sunny_park"
+    },
+    "sandstone": {
+      "size": 2048,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 16.0,
+      "batch": "dust_desert"
+    },
+    "terracotta": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "dust_desert"
+    },
+    "fur": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "backyard_shared"
+    },
+    "ice": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "backyard_shared"
+    },
+    "denim": {
+      "size": 1024,
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "est_mib": 4.0,
+      "batch": "backyard_shared"
+    }
+  },
+  "arenas": {
+    "backyard_fortress": {
+      "index": 0,
+      "scene": "res://scenes/arenas/backyard_fortress.tscn",
+      "builder": "res://scripts/arena/backyard_fortress.gd",
+      "batch": "showcase_plus_backyard_gaps",
+      "surfaces": [
+        {
+          "id": "bf_lawn",
+          "part": "_build_ground_and_fence / ground, outer_grass",
+          "current_appearance": "Lush green lawn with mower stripes and UHD blade detail/wear",
+          "uv_scale": "0.83 world XZ (lawn.gdshader)",
+          "tint_shader_rules": "lawn.gdshader (use_grass_textures + uhd_lawn)",
+          "family": "grass",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/treehouse.png"
+        },
+        {
+          "id": "bf_fence_panels",
+          "part": "_build_ground_and_fence / 4 perimeter fence walls",
+          "current_appearance": "Honey-pine boards with cream fence tint",
+          "uv_scale": "0.68 world triplanar",
+          "tint_shader_rules": "FENCE (0.97, 0.94, 0.86), ORMMaterial3D",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/treehouse.png"
+        },
+        {
+          "id": "bf_fence_posts_and_caps",
+          "part": "_build_ground_and_fence / fence posts and pyramid finial caps",
+          "current_appearance": "Base toy_wood.gdshader posts and flat toon_mat caps",
+          "uv_scale": "0.68 world triplanar",
+          "tint_shader_rules": "FENCE_POST (0.85, 0.8, 0.7), lightened(0.06) caps",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_forts_ramps_deck_railings",
+          "part": "_build_fort & _build_treehouse / platforms, ramps, walkways, railings, battlements",
+          "current_appearance": "UHD timber boards",
+          "uv_scale": "0.68 world triplanar",
+          "tint_shader_rules": "Team tint on fort body, lightened dark on battlements, WHITE on walkways",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/deck.png"
+        },
+        {
+          "id": "bf_fort_trim_posts_roof",
+          "part": "_build_fort / fort deck trim, corner posts, team stripe, battlement caps, roof posts, roof slab",
+          "current_appearance": "Base toy_wood / StandardMaterial3D plastic / mat_styled roof",
+          "uv_scale": "0.68 timber / 0.85 plastic / 0.95 shingles",
+          "tint_shader_rules": "Preserve dynamic team colors (WOOD/WOOD_DARK/main/dark)",
+          "family": "timber,slide,shingles",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_fort_flags",
+          "part": "_build_fort / flagpole, gold finial, waving_flag",
+          "current_appearance": "Toon metal pole/finial, cloth_flag.gdshader banner",
+          "uv_scale": "1.6 pole/finial, cloth_flag shader + fabric detail",
+          "tint_shader_rules": "Preserve vertex wind wave & dynamic team colors",
+          "family": "anodized,fabric",
+          "decision": "reuse_and_new",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_treehouse_trunk_limbs",
+          "part": "_build_treehouse / trunk_body, 3 oak limbs",
+          "current_appearance": "UHD oak bark",
+          "uv_scale": "0.58 world triplanar",
+          "tint_shader_rules": "Color.WHITE",
+          "family": "bark",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/deck.png"
+        },
+        {
+          "id": "bf_treehouse_posts_headers_rope_ladder",
+          "part": "_build_treehouse / deck posts, pavilion posts, header beams, ridge beam, walkway posts, rope ladder",
+          "current_appearance": "Base toy_wood posts/beams/rungs + untextured rope cylinders",
+          "uv_scale": "0.68 timber / 1.8 thatch(rope)",
+          "tint_shader_rules": "WOOD_DARK/WOOD timber, ROPE tint on ropes",
+          "family": "timber,thatch",
+          "decision": "reuse_and_new",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_treehouse_roof",
+          "part": "_build_treehouse / roof_l, roof_r",
+          "current_appearance": "UHD mineral roof shingles",
+          "uv_scale": "0.95 world triplanar",
+          "tint_shader_rules": "Color.WHITE",
+          "family": "shingles",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/treehouse.png"
+        },
+        {
+          "id": "bf_treehouse_bulbs",
+          "part": "_build_treehouse / string-light bulbs",
+          "current_appearance": "Warm glowing unshaded/emissive spheres",
+          "uv_scale": "n/a",
+          "tint_shader_rules": "Emissive cue (emission_energy 2.4)",
+          "family": "excluded",
+          "decision": "exclude_intentional",
+          "priority": "P3",
+          "status": "excluded",
+          "proof": "Emissive string bulbs intentionally stay clean and unmapped per art direction"
+        },
+        {
+          "id": "bf_treehouse_canopy_and_hedge",
+          "part": "_build_treehouse & _build_mirror_alley / canopy puffs, UHDCanopyLeaves, hedge body & puffs",
+          "current_appearance": "UHD oak foliage + scattered leaf MultiMesh",
+          "uv_scale": "1.35 canopy, 1.0 leaf cards, 1.60 hedge",
+          "tint_shader_rules": "Soft green silhouette, specular disabled",
+          "family": "foliage",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/treehouse.png"
+        },
+        {
+          "id": "bf_slide",
+          "part": "_build_treehouse / yellow slide & rails",
+          "current_appearance": "UHD neutral rotomolded plastic tinted bright yellow",
+          "uv_scale": "0.55 world triplanar",
+          "tint_shader_rules": "SLIDE (1.0, 0.85, 0.15) and darkened(0.2)",
+          "family": "slide",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/first-person.png"
+        },
+        {
+          "id": "bf_mirrors",
+          "part": "_build_mirror_alley / add_mirror (anodized corner caps & frame)",
+          "current_appearance": "UHD anodized caps, chrome reflective face & glowing LED frame",
+          "uv_scale": "1.6 mesh UV on caps; mirror glass & LEDs excluded",
+          "tint_shader_rules": "corner_tint.lightened(0.42); mirror glass metallic=0.94, roughness=0.03",
+          "family": "anodized",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/mirror-alley.png"
+        },
+        {
+          "id": "bf_cover_crates_barriers",
+          "part": "_build_cover / _crate (tactical_crate.tscn), _barrier (inflatable_barrier.tscn)",
+          "current_appearance": "UHD timber crates & vinyl barriers; crate metal hardware preserved; barrier hardware/hazard bands could separate",
+          "uv_scale": "0.85 world triplanar",
+          "tint_shader_rules": "Preserve per-surface tint from albedo_color; keep metal hardware anodized",
+          "family": "timber,vinyl,anodized",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/captures/final/first-person.png (refine barrier steel/hazard separation in Backyard gap pass)"
+        },
+        {
+          "id": "bf_paddling_pool",
+          "part": "_build_paddling_pool / ring, water, rubber duck",
+          "current_appearance": "UHD vinyl ring & pool_normal water ripples; duck is untextured toon/default",
+          "uv_scale": "1.5 ring, 0.68 animated water ripples, 1.5 duck plastic",
+          "tint_shader_rules": "Preserve stylized_water.gdshader caustics/foam/alpha; duck uses slide/chassis tint",
+          "family": "vinyl,pool,slide",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "Ring & water verified; duck body/beak pending"
+        },
+        {
+          "id": "bf_dog_house",
+          "part": "_build_props / dog_house.tscn (Mesh_House, _dog, _tail)",
+          "current_appearance": "Base shader materials: shingle siding, wood_dark trim/roof, steel bowl, plastic kibble, fur puppy",
+          "uv_scale": "0.85 timber/shingles, 1.6 anodized bowl, 2.0 fur",
+          "tint_shader_rules": "Preserve _dog & _tail animation and vertex AO",
+          "family": "shingles,timber,anodized,slide,fur",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_swing_set_sprinkler_gnomes_flowers",
+          "part": "_build_props / _build_swing_set, _build_sprinkler, _build_gnome, _build_flower_bed",
+          "current_appearance": "Untextured StandardMaterial3D default/toon surfaces",
+          "uv_scale": "1.2 swing metal/plastic, 1.8 rope, 1.0 garden soil/mulch, 1.5 gnome ceramic/plastic",
+          "tint_shader_rules": "Preserve animated swing pivots, sprinkler spray particles, and bright toy colors",
+          "family": "anodized,slide,thatch,mulch,plaster",
+          "decision": "reuse_and_new",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        },
+        {
+          "id": "bf_neighbourhood",
+          "part": "_build_neighbourhood / 7 ArenaKit.house, 30 cartoon_tree.tscn, 18 horizon hills",
+          "current_appearance": "Base stucco/shingle/brick houses and cartoon_tree shader materials",
+          "uv_scale": "0.45 plaster walls, 0.65 cobble plinth, 0.95 shingles, 0.55 brick chimney, 0.58 bark, 1.35 foliage",
+          "tint_shader_rules": "Preserve glossy house windows; horizon hills intentionally soft/excluded or grass",
+          "family": "plaster,cobble,shingles,brick,timber,bark,foliage",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png (+ doghouse/pool/swings batch6_verify)"
+        }
+      ]
+    },
+    "home_turf": {
+      "index": 1,
+      "scene": "res://scenes/arenas/home_turf.tscn",
+      "builder": "res://scripts/arena/home_turf.gd",
+      "batch": "batch_1_home_turf_garage",
+      "surfaces": [
+        {
+          "id": "ht_garage_driveway_concrete",
+          "part": "_build_garage / floor, _build_yards / driveway, _build_street / footpath, kerb",
+          "current_appearance": "Flat grey StandardMaterial3D (CONCRETE 0.68, footpath 0.82/0.8/0.76, kerb 0.75)",
+          "uv_scale": "0.55 world triplanar (1.8 m concrete slab repeat)",
+          "tint_shader_rules": "Neutral warm/cool grey concrete albedo multiplied by CONCRETE / footpath / kerb tint",
+          "family": "concrete",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_street_asphalt",
+          "part": "_build_street / asphalt road & white lane dashes",
+          "current_appearance": "Flat dark grey StandardMaterial3D (ASPHALT 0.26, 0.28, 0.32) & off-white dashes",
+          "uv_scale": "0.625 world triplanar (1.6 m repeat)",
+          "tint_shader_rules": "Dark weathered asphalt aggregate; white dashed paint strips",
+          "family": "asphalt",
+          "decision": "new_family",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_house_garage_walls_trim",
+          "part": "_build_house & _build_garage / _wall_piece walls, wall top caps, porch posts & roof, windows, patio roof rim",
+          "current_appearance": "Flat cream StandardMaterial3D (WALL 0.98, 0.93, 0.84) and WALL_EDGE brown caps",
+          "uv_scale": "0.50 world triplanar (2.0 m stucco/plaster repeat)",
+          "tint_shader_rules": "Neutral warm-white painted plaster/stucco tinted by WALL, WALL_EDGE, porch white/trim",
+          "family": "plaster",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_garage_and_street_cars",
+          "part": "_build_garage & _build_street / _car (red garage car, teal garage car, yellow street car)",
+          "current_appearance": "Plastic StandardMaterial3D bodies (red, teal, yellow), flat dark rubber tires, glowing/blue windows",
+          "uv_scale": "1.2 chassis/slide clearcoated toy shell; 1.8 rubber tires; windows kept glossy/bright",
+          "tint_shader_rules": "Preserve bright red/teal/yellow car colors & glossy toy-car sheen; tread rubber on wheels",
+          "family": "chassis,rubber",
+          "decision": "reuse_and_new",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_garage_workbench_and_furniture",
+          "part": "_build_garage / workbench, _build_patio / table & benches, _build_furniture / tables, chairs, coffee table, TV stand, study desk, bookshelf, wardrobes, bedside tables, entry hall table, shoe rack",
+          "current_appearance": "Base toy_wood.gdshader furniture and workbench",
+          "uv_scale": "0.85 world triplanar (scaled cleanly for 3x toy-house furniture)",
+          "tint_shader_rules": "Preserve FURNITURE / FURNITURE_LIGHT / DECKING / WOOD_FLOOR tints",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_house_wood_floors_patio_fences",
+          "part": "_build_house / wood floors (family/kitchen/lounge, hallway, dining), _build_patio / decking & posts, _build_lot / perimeter fences & posts",
+          "current_appearance": "Base toy_wood.gdshader planks & untextured posts",
+          "uv_scale": "0.62 wood floors & patio deck; 0.55 lot fences",
+          "tint_shader_rules": "Preserve WOOD_FLOOR, DECKING, FENCE tints",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_house_tiled_floors_kitchen_bath",
+          "part": "_build_house / entry tiles, laundry/bath tiles, ensuite tiles, kitchen/island counters & fridge, bathtub, vanity",
+          "current_appearance": "Flat StandardMaterial3D light grey/cream tiles, white cabinets, dark grey counters, steel fridge",
+          "uv_scale": "0.80 tile floor, 0.90 plaster/chassis cabinets, 1.2 anodized fridge & counters",
+          "tint_shader_rules": "Neutral ceramic floor tile preserving TILE & entry tints; satin metal fridge",
+          "family": "tile,chassis,anodized",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_house_carpets_rugs_beds_couch",
+          "part": "_build_house / bed 3 green carpet, bed 2 blue carpet, study, main bedroom; _build_furniture / couch, beds, pillows, rugs",
+          "current_appearance": "Flat StandardMaterial3D muted carpets, bright rugs, blue couch, pink/blue beds",
+          "uv_scale": "1.10 carpet, 1.40 woven upholstery/bedding fabric",
+          "tint_shader_rules": "Preserve distinct room colors (green/blue/pink carpets, orange/blue rugs, couch/bed colors)",
+          "family": "carpet,fabric",
+          "decision": "new_family",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_lawns_and_garden",
+          "part": "_build_lot / lawn & outer grass, _build_yards / east garden bed & flowers, yard trees, bushes, shed, sandpit & toy truck, wheelie bins, mailbox, BBQ",
+          "current_appearance": "Base lawn.gdshader without UHD grass maps; untextured trees/bushes/shed/sandpit/bins/BBQ",
+          "uv_scale": "0.75 lawn, 0.58 bark, 1.25 foliage, 0.65 sand, 0.85 timber/plaster/anodized",
+          "tint_shader_rules": "Enable UHD grass_albedo/normal/orm on lawn; preserve bright toy colors on truck, bins, mailbox",
+          "family": "grass,bark,foliage,sand,timber,plaster,anodized,slide,mulch",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_patio_roof_and_racetrack_ramp",
+          "part": "_build_patio / patio roof slab, rooftop toy cylinders/blocks, orange/yellow race-track ramp & rails",
+          "current_appearance": "Flat dark slate patio roof, plastic toys & orange race-track ramp",
+          "uv_scale": "0.85 shingles/concrete patio roof, 0.65 slide race-track ramp & rooftop plastic toys",
+          "tint_shader_rules": "Preserve bright orange/yellow race track & colorful rooftop cover toys",
+          "family": "shingles,slide,chassis",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        },
+        {
+          "id": "ht_mirrors_puddles_trampolines_tv",
+          "part": "_build_furniture / bath/bedroom/ensuite mirrors, kitchen/yard puddles, bed/kids trampolines, lounge TV screen",
+          "current_appearance": "Mirrors (anodized frame), water puddles, jump pads, TV",
+          "uv_scale": "1.6 anodized frames; pool_normal ripples on puddles; slide/vinyl on trampolines",
+          "tint_shader_rules": "Preserve mirror surface, puddle shaders, TV slight emissive",
+          "family": "anodized,pool,vinyl",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/home_turf/uhd/exterior.png"
+        }
+      ]
+    },
+    "tempest_treehouse": {
+      "index": 2,
+      "scene": "res://scenes/arenas/tempest_treehouse.tscn",
+      "builder": "res://scripts/arena/tempest_treehouse.gd",
+      "batch": "batch_2_tempest_treehouse",
+      "surfaces": [
+        {
+          "id": "tt_forest_floor_and_backdrop",
+          "part": "_build_ground_and_trees / ground, outer forest floor",
+          "current_appearance": "Base lawn.gdshader without UHD grass maps + flat green outer backdrop",
+          "uv_scale": "0.75 lawn",
+          "tint_shader_rules": "lawn.gdshader with grass_albedo/normal/orm, deeper forest greens",
+          "family": "grass",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_giant_redwoods_and_root_cover",
+          "part": "_build_giant_tree & _build_root_cover / 8 ancient redwood trunks, 6 root logs, 24 canopy domes",
+          "current_appearance": "Base stylized bark_mat & foliage_mat",
+          "uv_scale": "0.42 bark (giant scale), 1.15 foliage",
+          "tint_shader_rules": "Preserve swaying canopy dome animation & warm/gold/green tint variants",
+          "family": "bark,foliage",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_decks_catwalks_bridges_ramps_fence",
+          "part": "_build_ground_and_trees, _build_base_tree_forts, _build_ewok_village_platforms, _build_canopy_walkways_and_ramps, _build_crow_nest / perimeter fence, decks, railings, walls, bridges, catwalks, ramps, crates",
+          "current_appearance": "Base toy_wood.gdshader timber",
+          "uv_scale": "0.62 world triplanar",
+          "tint_shader_rules": "Preserve WOOD, WOOD_DARK, and dynamic team colors (tint) on fort pavilions & crates",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_rope_bridge_cables_and_thatch_roofs",
+          "part": "_build_base_fort_deck / pav_roof prism THATCH, _build_ewok_village_platforms / watchtower THATCH hut roofs, _build_rope_bridge_x & _build_sloped_catwalk / ROPE guardrails",
+          "current_appearance": "Flat tan/ochre StandardMaterial3D (THATCH) and toy_wood ROPE rails",
+          "uv_scale": "0.95 thatch roofs, 1.60 woven rope rails",
+          "tint_shader_rules": "Warm woven palm/reed thatch and twisted hemp rope",
+          "family": "thatch",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_pavilion_shingles_flags_lanterns",
+          "part": "_build_base_fort_deck / shingled pavilion roof, waving_flag, _add_village_lantern",
+          "current_appearance": "Base shingle_mat, cloth_flag.gdshader, glowing village lanterns",
+          "uv_scale": "0.95 shingles; lanterns excluded (emissive)",
+          "tint_shader_rules": "Preserve tint_dark on shingles, dynamic team banner, emissive lanterns",
+          "family": "shingles,fabric",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_ice_slide_chute_mirrors_puddle",
+          "part": "_build_traversals_and_hazards / slide ramp base, IceSlick, 3 mirrors, bird-bath puddle",
+          "current_appearance": "Base plastic slide base, smooth IceSlick, mirrors, stylized water",
+          "uv_scale": "0.65 slide, 1.0 ice, 1.6 anodized mirror frame, pool_normal water",
+          "tint_shader_rules": "Preserve transparent ice boost slick, mirror reflection, puddle conductivity",
+          "family": "slide,ice,anodized,pool",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        },
+        {
+          "id": "tt_scenery_trees_and_houses",
+          "part": "_build_scenery / 18 cartoon_tree.tscn, 2 ArenaKit.house",
+          "current_appearance": "Base prop/house shaders",
+          "uv_scale": "Prop/house standard UHD",
+          "tint_shader_rules": "Consistent with Backyard/Home Turf house & tree upgrade",
+          "family": "bark,foliage,plaster,shingles,cobble,brick",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/tempest_treehouse/uhd/wide.png (+ tempest_ice_chute.png)"
+        }
+      ]
+    },
+    "playground": {
+      "index": 3,
+      "scene": "res://scenes/arenas/playground.tscn",
+      "builder": "res://scripts/arena/playground.gd",
+      "batch": "batch_3_playground_sunny_park",
+      "surfaces": [
+        {
+          "id": "pg_rubber_mulch_ground",
+          "part": "_build_ground_and_fences / main rubber mulch ground & center blue court inlay",
+          "current_appearance": "Flat terracotta-red & blue StandardMaterial3D",
+          "uv_scale": "0.90 world triplanar (1.1 m poured rubber mulch granule repeat)",
+          "tint_shader_rules": "Neutral-tinted fine rubber crumb safety surface preserving MULCH & MULCH_ACCENT",
+          "family": "mulch",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_perimeter_fence_monkey_bars_swings",
+          "part": "_build_ground_and_fences / fences, _build_monkey_bars / platforms & rails/rungs, _build_swing_sets / frame & chains, seesaw fulcrum, rocker springs",
+          "current_appearance": "SurfaceType.METAL painted/galvanized poles & railings",
+          "uv_scale": "1.20 anodized painted metal / bare steel",
+          "tint_shader_rules": "Preserve bright playground painted colors (FENCE, GREEN, STEEL, RED, BLUE)",
+          "family": "anodized",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_jungle_gym_slides_tubes_blocks_walls",
+          "part": "_build_jungle_gym / platforms, playhouse walls, cone roof, ramp, slide & rails, _build_tire_stacks_and_tubes / crawl tubes, play walls, toy block bunkers, seesaw seats, rockers, sandcastle cones",
+          "current_appearance": "SurfaceType.PLASTIC rotomolded playground plastic",
+          "uv_scale": "0.75 slide / chassis UV-stabilized plastic",
+          "tint_shader_rules": "Preserve saturated RED, BLUE, YELLOW, GREEN, PURPLE toy colors",
+          "family": "slide",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_stilts_bridge_seesaw_sandpit_logs",
+          "part": "_build_jungle_gym / stilts & bridge, seesaw plank, _build_sandpit / border timber logs",
+          "current_appearance": "Base toy_wood.gdshader",
+          "uv_scale": "0.70 timber",
+          "tint_shader_rules": "Preserve WOOD, LOG, YELLOW seesaw plank tints",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_tire_piles",
+          "part": "_build_tire_stacks_and_tubes / _build_tire_pile (5x3 stacked giant tires)",
+          "current_appearance": "Flat dark grey, yellow, green, purple cylinders",
+          "uv_scale": "1.10 molded tread rubber",
+          "tint_shader_rules": "Preserve painted/rubber dark & bright tire colors",
+          "family": "rubber",
+          "decision": "new_family",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_sandpit_and_sandcastle",
+          "part": "_build_sandpit / sand floor & sculpted sandcastle",
+          "current_appearance": "Flat SAND floor + base sand_albedo castle",
+          "uv_scale": "0.65 world triplanar",
+          "tint_shader_rules": "Warm golden playground sand preserving SAND tint",
+          "family": "sand",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        },
+        {
+          "id": "pg_scenery_lawn_trees_houses",
+          "part": "_build_ground_and_fences / backdrop lawn, 14 cartoon_tree, 2 houses",
+          "current_appearance": "Flat green backdrop, base cartoon_tree & houses",
+          "uv_scale": "Standard UHD grass/bark/foliage/plaster/shingles",
+          "tint_shader_rules": "Reuse shared scenery upgrades",
+          "family": "grass,bark,foliage,plaster,shingles,cobble,brick",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/playground/uhd/wide.png"
+        }
+      ]
+    },
+    "sunny_park": {
+      "index": 4,
+      "scene": "res://scenes/arenas/sunny_park.tscn",
+      "builder": "res://scripts/arena/sunny_park.gd",
+      "batch": "batch_3_playground_sunny_park",
+      "surfaces": [
+        {
+          "id": "sp_park_lawn",
+          "part": "_build_ground_and_paths / ground lawn & outer park",
+          "current_appearance": "Base lawn.gdshader without UHD grass maps",
+          "uv_scale": "0.80 lawn.gdshader",
+          "tint_shader_rules": "Enable UHD grass maps while keeping bright park green",
+          "family": "grass",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        },
+        {
+          "id": "sp_gravel_paths",
+          "part": "_build_ground_and_paths / cross walking paths (PATH)",
+          "current_appearance": "Base sand_albedo path",
+          "uv_scale": "0.85 world triplanar",
+          "tint_shader_rules": "Warm pale pea-gravel park walkway preserving PATH tint",
+          "family": "gravel",
+          "decision": "new_family",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        },
+        {
+          "id": "sp_stone_walls_pond_rim_fountain_planters",
+          "part": "_build_ground_and_paths / boundary stone wall, _build_duck_pond_and_bridge / stone shore lip, _build_planter_cover, _build_north_fountain, _build_park_kiosk / stone plinth",
+          "current_appearance": "Base cobble_albedo stone",
+          "uv_scale": "0.55 world triplanar",
+          "tint_shader_rules": "Clean dressed park cobblestone preserving STONE tint",
+          "family": "cobble",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        },
+        {
+          "id": "sp_gazebo_bridge_kiosks_bandstand_tables_benches",
+          "part": "_build_gazebo, _build_duck_pond_and_bridge / footbridge, _build_picnic_grove / picnic_table.tscn, _build_park_kiosk, _build_south_bandstand, _build_bench",
+          "current_appearance": "Base toy_wood.gdshader & picnic_table.tscn",
+          "uv_scale": "0.70 timber, 0.95 shingles on gazebo/kiosk/bandstand roofs",
+          "tint_shader_rules": "Preserve WOOD, WHITE_WOOD, BENCH_WOOD, ROOF_TILE colors",
+          "family": "timber,shingles,anodized,slide",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        },
+        {
+          "id": "sp_bbq_brick_and_iron",
+          "part": "_build_picnic_grove / brick BBQ grill station, _build_park_benches_and_props / cast-iron lamp posts & bench legs",
+          "current_appearance": "Base brick_albedo BBQ & metal iron legs/lamp posts",
+          "uv_scale": "0.85 brick, 1.4 anodized dark iron",
+          "tint_shader_rules": "Preserve warm red brick & dark cast-iron",
+          "family": "brick,anodized",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        },
+        {
+          "id": "sp_hedges_trees_lilypads_duck_pond",
+          "part": "_build_hedges_and_trees / hedges, planters, oak trees (cartoon_tree.tscn); _build_duck_pond_and_bridge / pond water, lily pads, duck; fountain water",
+          "current_appearance": "Untextured hedge boxes, base cartoon_tree, stylized water pond",
+          "uv_scale": "1.50 foliage hedges/trees, pool_normal water, 1.5 slide duck",
+          "tint_shader_rules": "Preserve hedge green, lily pads, duck, fountain glow",
+          "family": "foliage,bark,pool,slide",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/sunny_park/uhd/wide.png"
+        }
+      ]
+    },
+    "soccer_field": {
+      "index": 5,
+      "scene": "res://scenes/arenas/soccer_field.tscn",
+      "builder": "res://scripts/arena/soccer_field.gd",
+      "batch": "batch_4_soccer_two_forts",
+      "surfaces": [
+        {
+          "id": "sf_pitch_grass_and_chalk",
+          "part": "_build_pitch_and_chalk / pitch grass, chalk lines",
+          "current_appearance": "Base lawn.gdshader mower stripes + crisp white chalk deco_boxes",
+          "uv_scale": "0.83 lawn.gdshader; chalk lines kept crisp",
+          "tint_shader_rules": "Enable UHD grass maps on pitch; keep PITCH_GRASS rich & chalk lines bright",
+          "family": "grass",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/soccer_field/uhd/wide.png"
+        },
+        {
+          "id": "sf_running_track",
+          "part": "_build_pitch_and_chalk / outer track backdrop",
+          "current_appearance": "Flat terracotta-red StandardMaterial3D",
+          "uv_scale": "0.85 mulch/rubber running track surface",
+          "tint_shader_rules": "Preserve (0.75, 0.32, 0.22) EPDM synthetic running track color",
+          "family": "mulch",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/soccer_field/uhd/wide.png"
+        },
+        {
+          "id": "sf_field_boards_hurdles_cones_soccer_balls",
+          "part": "_build_pitch_and_chalk / boundary boards, _build_agility_obstacles / slalom poles & hurdles, _build_foam_soccer_ball",
+          "current_appearance": "SurfaceType.PLASTIC colored boards, agility poles, hurdles, black/white soccer balls",
+          "uv_scale": "0.85 slide/chassis plastic + 1.8 foam on foam soccer balls",
+          "tint_shader_rules": "Preserve BLAZE_ORANGE, CYAN_BLUE, LIME_GREEN, white/black soccer ball patches",
+          "family": "slide,foam",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/soccer_field/uhd/wide.png"
+        },
+        {
+          "id": "sf_inflatable_bunkers_wedges_pyramids",
+          "part": "_build_inflatable_bunkers / wedge bunkers, inflatable_bunker.tscn cans, stepped pyramids",
+          "current_appearance": "Vinyl inflatable_bunker.tscn + plastic wedges/pyramids",
+          "uv_scale": "1.20 vinyl world/mesh triplanar",
+          "tint_shader_rules": "Preserve bright orange, cyan, lime speedball vinyl colors",
+          "family": "vinyl",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/soccer_field/uhd/wide.png"
+        },
+        {
+          "id": "sf_goals_dugout_bleachers_floodlights",
+          "part": "_build_soccer_goals / soccer_goal.tscn, _build_dugouts_and_bleachers, _build_floodlight_towers",
+          "current_appearance": "Metal posts/towers, net mesh, wood bench & bleachers, translucent dugout roof",
+          "uv_scale": "1.4 anodized posts/towers/dugout walls, 0.70 timber bleachers/bench, 1.5 fabric net",
+          "tint_shader_rules": "Preserve translucent DUGOUT_ROOF & bright emissive floodlights; net alpha/crispness",
+          "family": "anodized,timber,fabric",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/soccer_field/uhd/wide.png"
+        }
+      ]
+    },
+    "two_forts": {
+      "index": 6,
+      "scene": "res://scenes/arenas/two_forts.tscn",
+      "builder": "res://scripts/arena/two_forts.gd",
+      "batch": "batch_4_soccer_two_forts",
+      "surfaces": [
+        {
+          "id": "tf_terrain_grass_and_moat_stone",
+          "part": "_build_terrain_and_moat / grass terrain slabs, outer skirt, bedrock, perimeter stone walls, coping cornices, moat floor, vault floor/ramp, water canal floors",
+          "current_appearance": "Base lawn.gdshader slabs, flat STONE walls/vault/moat, base cobble bedrock",
+          "uv_scale": "0.80 grass, 0.55 cobble walls/moat/vault, 0.50 sandstone cornices",
+          "tint_shader_rules": "Preserve cool stone masonry & moat contrast against warm team timber",
+          "family": "grass,cobble,sandstone",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/two_forts/uhd/wide.png"
+        },
+        {
+          "id": "tf_moat_and_tunnel_water",
+          "part": "_build_terrain_and_moat & _build_fort / 3 moat puddles + 2 water tunnel puddles",
+          "current_appearance": "stylized_water.gdshader without UHD ripple map",
+          "uv_scale": "0.68 animated ripple_map",
+          "tint_shader_rules": "Enable pool_normal ripple_map while keeping caustics/foam/electrification",
+          "family": "pool",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/two_forts/uhd/wide.png"
+        },
+        {
+          "id": "tf_bridge_and_fort_timber",
+          "part": "_build_center_bridge / bridge deck, rails, posts, roof; _build_fort / facades, balconies, stairs, courtyard decks, corridor walls, vault walls, intel desk",
+          "current_appearance": "Mixed toy_wood.gdshader and flat StandardMaterial3D team_col/TIMBER walls",
+          "uv_scale": "0.65 timber planks",
+          "tint_shader_rules": "Preserve BRIDGE_RED, WOOD_BLUE, WOOD_ORANGE, TIMBER, FLOOR_WOOD",
+          "family": "timber",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/two_forts/uhd/wide.png"
+        },
+        {
+          "id": "tf_props_arches_crates_barrels_trees",
+          "part": "_build_fort & _build_center_bridge & _build_terrain_and_moat / archway_curved.tscn, tactical_crate.tscn, tactical_barrel.tscn, cartoon_tree.tscn",
+          "current_appearance": "Base prop shaders",
+          "uv_scale": "0.85 timber/sandstone, 1.4 anodized barrel trim, 0.58 bark, 1.35 foliage",
+          "tint_shader_rules": "Preserve yellow barrel, metal chimes, sandstone archways",
+          "family": "sandstone,timber,anodized,slide,bark,foliage",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/two_forts/uhd/wide.png"
+        }
+      ]
+    },
+    "dust_courtyard": {
+      "index": 7,
+      "scene": "res://scenes/arenas/dust_courtyard.tscn",
+      "builder": "res://scripts/arena/dust_courtyard.gd",
+      "batch": "batch_5_dust_desert",
+      "surfaces": [
+        {
+          "id": "dc_desert_sand",
+          "part": "_build_ground_and_walls / ground slabs, bedrock, background desert floor",
+          "current_appearance": "Base sand_albedo desert sand",
+          "uv_scale": "0.45 world triplanar (2.2 m wind-rippled desert sand repeat)",
+          "tint_shader_rules": "Warm sunlit desert sand preserving DESERT_SAND brightness",
+          "family": "sand",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust_courtyard/uhd/wide.png"
+        },
+        {
+          "id": "dc_sandstone_walls_ramps_arches_cornices",
+          "part": "_build_ground_and_walls, _build_t_spawn_and_hallway, _build_underpass_and_bridge, _build_east_courtyard_and_bombsite_a, _build_ct_spawn_and_bombsite_b / walls, ramps, retaining walls, parapets, archway_curved.tscn, cornices",
+          "current_appearance": "Base sandstone_albedo / sandstone_smooth_albedo",
+          "uv_scale": "0.48 world triplanar",
+          "tint_shader_rules": "Warm weathered carved adobe/sandstone preserving SANDSTONE & SANDSTONE_DARK value contrast",
+          "family": "sandstone",
+          "decision": "new_family",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust_courtyard/uhd/wide.png"
+        },
+        {
+          "id": "dc_courtyard_pavers",
+          "part": "_build_t_spawn_and_hallway, _build_underpass_and_bridge, _build_east_courtyard_and_bombsite_a, _build_ct_spawn_and_bombsite_b / plazas, bridge deck, underpass floor, Site A/B terraces, CT connector",
+          "current_appearance": "Base cobble_albedo pavers",
+          "uv_scale": "0.55 world triplanar",
+          "tint_shader_rules": "Sun-bleached sandstone pavers preserving PAVER tint",
+          "family": "cobble",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust_courtyard/uhd/wide.png"
+        },
+        {
+          "id": "dc_doors_crates_pallets_awnings_urns_barriers_barrels",
+          "part": "Propped double doors, tactical_crate.tscn, wooden_pallet.tscn, market_awning.tscn, desert_urn.tscn, inflatable_barrier.tscn, tactical_barrel.tscn",
+          "current_appearance": "Base wood doors & prop shaders",
+          "uv_scale": "0.75 timber crates/pallets/doors, 1.2 terracotta urns, 1.4 fabric awnings, 1.0 vinyl barriers, 1.4 anodized/slide barrels",
+          "tint_shader_rules": "Preserve warm terracotta, orange/yellow striped market awnings, crate hardware",
+          "family": "timber,terracotta,fabric,vinyl,anodized,slide",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust_courtyard/uhd/wide.png"
+        }
+      ]
+    },
+    "dust2": {
+      "index": 8,
+      "scene": "res://scenes/arenas/dust2.tscn",
+      "builder": "res://scripts/arena/dust2.gd",
+      "batch": "batch_5_dust_desert",
+      "surfaces": [
+        {
+          "id": "d2_desert_sand",
+          "part": "_build_ground_and_walls / ground slabs, bedrock, desert horizon floor",
+          "current_appearance": "Base sand_albedo desert sand",
+          "uv_scale": "0.45 world triplanar",
+          "tint_shader_rules": "Shared with Dust Courtyard desert sand",
+          "family": "sand",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust2/uhd/wide.png"
+        },
+        {
+          "id": "d2_sandstone_architecture",
+          "part": "Canyon walls, Suicide walls/ramps, Long House, Pit walls/plat, A Long/Catwalk/Short A/Site A, B Tunnels, Site B, B Window, archway_curved.tscn, cornices",
+          "current_appearance": "Base sandstone_albedo / sandstone_smooth_albedo",
+          "uv_scale": "0.48 world triplanar",
+          "tint_shader_rules": "Shared with Dust Courtyard sandstone & SANDSTONE_DARK",
+          "family": "sandstone",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust2/uhd/wide.png"
+        },
+        {
+          "id": "d2_courtyard_pavers",
+          "part": "T-Spawn, Outside Tunnel, Outside Long, Long House floor, Pit floor, Mid Avenue, Lower Mid, Upper/Lower B Tunnel, Site B floor, CT Spawn",
+          "current_appearance": "Base cobble_albedo pavers",
+          "uv_scale": "0.55 world triplanar",
+          "tint_shader_rules": "Shared with Dust Courtyard pavers",
+          "family": "cobble",
+          "decision": "reuse_existing",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust2/uhd/wide.png"
+        },
+        {
+          "id": "d2_metal_doors_and_blue_box",
+          "part": "_build_long_a_and_pit / Blue Box (TRIM_BLUE metal), _build_mid_and_doors / Mid metal double doors (METAL_DOOR)",
+          "current_appearance": "SurfaceType.METAL painted steel container & double doors",
+          "uv_scale": "1.10 world triplanar",
+          "tint_shader_rules": "Preserve TRIM_BLUE & METAL_DOOR gunmetal steel readability",
+          "family": "anodized",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust2/uhd/wide.png"
+        },
+        {
+          "id": "d2_wooden_doors_crates_pallets_awnings_urns_barriers_barrels",
+          "part": "Long House & B double doors, Xbox/crates, wooden_pallet.tscn, market_awning.tscn, desert_urn.tscn, inflatable_barrier.tscn, tactical_barrel.tscn",
+          "current_appearance": "Base wood doors & prop shaders",
+          "uv_scale": "Shared desert prop bindings",
+          "tint_shader_rules": "Consistent with Dust Courtyard",
+          "family": "timber,terracotta,fabric,vinyl,anodized,slide",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/dust2/uhd/wide.png"
+        }
+      ]
+    }
+  },
+  "shared_scopes": {
+    "lobby": {
+      "builder": "res://scripts/ui/main_menu.gd",
+      "surfaces": [
+        {
+          "id": "sc_lobby_island",
+          "part": "_build_island / grass top, tapered earth/rock base, floating rocks, player & squad pedestals",
+          "current_appearance": "Base lawn.gdshader grass, flat brown island underside, grey-white pedestals with glowing team rings",
+          "uv_scale": "0.83 lawn, 0.58 bark/earth rock, 1.5 anodized/slide pedestals",
+          "tint_shader_rules": "Preserve emissive rings and crackling lightning bolts; upgrade grass & rock/pedestals",
+          "family": "grass,bark,cobble,anodized",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/lobby/uhd/lobby-island.png"
+        }
+      ]
+    },
+    "workbench": {
+      "builder": "res://scripts/ui/garage_workbench.gd",
+      "surfaces": [
+        {
+          "id": "sc_workbench_room_and_table",
+          "part": "_build_garage & _build_workbench_table & _build_decorations / concrete floor & ceiling, plaster walls, wood butcher-block table, baseboard, pegboard, rafters, steel legs/vise/lamp, green cutting mat, dartboard, tape/tools/loose darts",
+          "current_appearance": "Flat concrete floor/ceiling, plastic walls, base toy_wood table/pegboard, flat green mat & tools",
+          "uv_scale": "0.60 concrete, 0.55 plaster, 1.40 timber butcher block, 2.2 anodized steel, 2.0 rubber cutting mat",
+          "tint_shader_rules": "Preserve bright task spotlight, reflection probe sheen on turntable blaster, and crisp dartboard rings",
+          "family": "concrete,plaster,timber,anodized,rubber,foam",
+          "decision": "reuse_and_new",
+          "priority": "P0",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/workbench/uhd/workbench-clean.png"
+        }
+      ]
+    },
+    "heroes_and_cosmetics": {
+      "builder": "res://scripts/effects/character_model.gd",
+      "surfaces": [
+        {
+          "id": "sc_hero_clothing_pants_shoes_hair",
+          "part": "_ensure_instance_materials & _build_from_hero_model / hoodie fleece, denim pants, sneaker rubber, hair strands, backpack, procedural fallback limbs",
+          "current_appearance": "toon_character.gdshader with 512px normal-only maps",
+          "uv_scale": "4.0-6.0 mesh UV (toon_character.gdshader)",
+          "tint_shader_rules": "MUST preserve toon_character.gdshader vertex AO, hit_flash, frost_amount, fire_glow, wet_gloss, electric_arc, zombie color override, and skin SSS",
+          "family": "fleece,denim,rubber",
+          "decision": "reuse_and_new",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/batch6_verify/heroes_elemental_blasters.png"
+        },
+        {
+          "id": "sc_hero_skin_eyes_mouth",
+          "part": "_build_from_hero_model / Mat_Skin, Mat_Cheek, Mat_Sclera, Mat_Iris, Mat_Pupil, Mat_Catchlight, Mat_Mouth*",
+          "current_appearance": "Clean Pixar SSS skin, glossy catchlight eyes, smiling/flinching mouth",
+          "uv_scale": "n/a",
+          "tint_shader_rules": "Intentionally clean Pixar facial materials; adding noisy pores hurts expression clarity",
+          "family": "excluded",
+          "decision": "exclude_intentional",
+          "priority": "P3",
+          "status": "excluded",
+          "proof": "Keep expressive Pixar face & eyes crisp and free of pore noise"
+        },
+        {
+          "id": "sc_hero_hats_and_shield",
+          "part": "_build_hat / cap, beanie, propeller, party, cowboy, crown, goggles, bunny, horns, spiky; foam_shield.gdshader",
+          "current_appearance": "Toon materials per hat; animated hex foam_shield.gdshader",
+          "uv_scale": "3.0 fabric/fleece/anodized on cloth/leather/metal hats; foam_shield excluded",
+          "tint_shader_rules": "Preserve bright propeller rainbow & glossy goggle lenses; shield bubble kept graphic",
+          "family": "fleece,fabric,anodized",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/batch6_verify/heroes_elemental_blasters.png"
+        }
+      ]
+    },
+    "first_person_arms": {
+      "builder": "res://scripts/player/player.gd",
+      "surfaces": [
+        {
+          "id": "sc_fp_arms_sleeves_cuffs_zombie",
+          "part": "_build_fp_arms & _build_zombie_arms / fp_arms.tscn sleeves, cuffs, skin, fallback arms, zombie arms",
+          "current_appearance": "Sleeve uses UHD fleece (ORMMaterial3D); cuffs, skin & zombie arms use toon_mat",
+          "uv_scale": "3.4 mesh UV on sleeve & cuff",
+          "tint_shader_rules": "Preserve dynamic weapon-swap sleeve color update, cast_shadow=OFF, clean SSS skin hands",
+          "family": "fleece",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "Sleeve verified in build/uhd/captures/final/first-person.png; upgrade cuffs & zombie sleeve fleece"
+        }
+      ]
+    },
+    "blasters_and_foam_bat": {
+      "builder": "res://scripts/effects/blaster_model.gd & scripts/effects/blaster_attachments.gd",
+      "surfaces": [
+        {
+          "id": "sc_all_blasters_and_skins",
+          "part": "get_chassis_material, _build_from_model, _build_bat, _attach_chainstorm_belt, BlasterAttachments",
+          "current_appearance": "UHD only active on first-person Flax's Chainstorm + first-person Foam Bat barrel; all other blasters, 3rd-person Chainstorm, hardware, safety tips, attachments, and chainstorm belt use base materials",
+          "uv_scale": "1.5 chassis, 2.0 grip, 2.2 foam, 2.0 anodized hardware",
+          "tint_shader_rules": "Preserve blaster_skin.gdshader finishes (matte/gloss/metallic/holo/emissive), safety-orange tips, holographic reticle/glass transparency, and attachment sockets",
+          "family": "chassis,grip,foam,anodized,slide",
+          "decision": "reuse_existing",
+          "priority": "P1",
+          "status": "verified",
+          "proof": "FP Chainstorm & FP Bat verified in Showcase; expand to all 11 blasters, 3rd-person, workbench, attachments & bat neck/grip"
+        }
+      ]
+    },
+    "elemental_pickups_and_objectives": {
+      "builder": "scripts/systems/{elemental_pickup,shield_pickup,grenade_pickup,bat_pickup,power_up_pickup,ammo_bucket,jump_pad,wobble_target,flag_pickup,bomb_target,base_core,base_barricade}.gd",
+      "surfaces": [
+        {
+          "id": "sc_pickups_objectives_targets",
+          "part": "Pads, canisters, grenades, ammo buckets, jump pads, bullseye targets, flag pedestals/banners, bomb briefcase, BaseCore pedestal/ring, BaseBarricade planks",
+          "current_appearance": "StandardMaterial3D & ArenaKit primitives + unshaded beams/labels",
+          "uv_scale": "1.5-2.5 mesh/world triplanar (anodized pads/bands, slide/chassis housings, foam darts/grenades, fabric flag, timber barricades)",
+          "tint_shader_rules": "Keep light beams, floating labels, and emissive crystals crisp and bright; only upgrade physical bases/casings/planks",
+          "family": "anodized,chassis,foam,fabric,timber,rubber",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/treehouse.png"
+        }
+      ]
+    },
+    "dart_visuals": {
+      "builder": "res://scripts/combat/dart_projectile.gd",
+      "surfaces": [
+        {
+          "id": "sc_foam_dart_body_and_trails",
+          "part": "_foam (foam_dart.gdshader), _tip, _trail, _elem_fx",
+          "current_appearance": "Procedural porous cell sine in foam_dart.gdshader + unshaded elemental ribbons/stars/bolts/flakes",
+          "uv_scale": "2.4 mesh UV on foam dart cylinder",
+          "tint_shader_rules": "Keep orange tip & elemental trails bright and readable; enhance foam_dart.gdshader with subtle closed-cell foam relief when resting/scavenged",
+          "family": "foam",
+          "decision": "reuse_existing",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/workbench/uhd/workbench-clean.png"
+        }
+      ]
+    },
+    "combat_effects_and_hazards": {
+      "builder": "scripts/effects/{combat_fx,foam_burst,foam_splat,podium}.gd & scripts/arena/{water_puddle,ice_slick,lava_hazard,obsidian_stone}.gd & scripts/systems/wind_zone.gd & wind_vent.gd",
+      "surfaces": [
+        {
+          "id": "sc_hazards_and_podium",
+          "part": "WaterPuddle, IceSlick, WindZone fan/windsock, WindVent rim/grate/blades, Podium steps & grass, ObsidianStone, LavaHazard",
+          "current_appearance": "Pool ripple only on backyard paddling pool; IceSlick flat alpha; WindZone toon fan/windsock; Podium metallic steps + base lawn",
+          "uv_scale": "0.68 water ripple, 1.0 ice, 1.4 anodized fan/vent/podium, 1.5 fabric sock, 0.83 grass",
+          "tint_shader_rules": "Keep FoamBurst, FoamSplat, comic starbursts, lightning arcs, steam plumes, wind ribbons, and lava_foam glow graphic and crisp (excluded)",
+          "family": "pool,ice,anodized,fabric,grass,cobble",
+          "decision": "reuse_and_new",
+          "priority": "P2",
+          "status": "verified",
+          "proof": "build/uhd/expansion/captures/backyard/uhd/first-person.png (+ tempest_ice_chute.png)"
+        }
+      ]
+    },
+    "weather_effects": {
+      "builder": "res://scripts/systems/weather_effects.gd",
+      "surfaces": [
+        {
+          "id": "sc_weather_particles",
+          "part": "_particles_rain, _particles_snow, _particles_leaves, _particles_heat, lightning arcs",
+          "current_appearance": "Unshaded translucent CPUParticles3D & lightning bolts",
+          "uv_scale": "n/a",
+          "tint_shader_rules": "Intentionally graphic atmospheric particle cues and lightning flashes",
+          "family": "excluded",
+          "decision": "exclude_intentional",
+          "priority": "P3",
+          "status": "excluded",
+          "proof": "Keep weather streaks, snow, leaves, heat motes & lightning flashes clean and crisp"
+        }
+      ]
+    }
+  }
+}

@@ -34,8 +34,9 @@ func _ready() -> void:
 		weapon = load(BAT_WEAPON_PATH) as WeaponData
 	_wait_left = first_delay
 
-	ArenaKit.deco_cylinder(self, 0.85, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.16, 0.19, 0.28))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.85, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.16, 0.19, 0.28)), "anodized", Color(0.22, 0.26, 0.36), 1.4)
 	_ring = ArenaKit.deco_cylinder(self, 0.70, 0.13, Vector3(0.0, 0.07, 0.0), Color(1.0, 0.55, 0.12))
+	ArenaKit.paint_uhd(_ring, "slide", Color(1.0, 0.55, 0.12), 1.6)
 
 	_display = Node3D.new()
 	_display.position.y = 1.15

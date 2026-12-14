@@ -25,6 +25,7 @@ config/custom_user_dir_name="dartstorm"
 
 [autoload]
 
+UhdPack="*res://scripts/core/uhd_pack.gd"
 GameSettings="*res://scripts/core/game_settings.gd"
 Sfx="*res://scripts/core/sfx.gd"
 Progression="*res://scripts/core/progression.gd"

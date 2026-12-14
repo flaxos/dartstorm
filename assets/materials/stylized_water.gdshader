@@ -16,6 +16,8 @@ uniform float wave_frequency : hint_range(0.5, 20.0) = 4.2;
 uniform float wave_height : hint_range(0.0, 0.2) = 0.02;
 uniform float foam_edge_width : hint_range(0.01, 0.35) = 0.10;
 uniform float electrified : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_ripple_map = false;
+uniform sampler2D ripple_map : hint_normal, filter_linear_mipmap, repeat_enable;
 
 varying vec3 v_world_pos;
 varying vec2 v_local_xz;
@@ -54,6 +56,13 @@ void fragment() {
 	float n_wave2 = cos(v_world_pos.x * 11.0 - t * 1.3) * sin(v_world_pos.z * 11.0 + t * 1.8);
 	vec3 wave_normal = normalize(vec3((n_wave1 + n_wave2) * 0.14, 1.0, (n_wave1 - n_wave2) * 0.14));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wave_normal, 0.0)).xyz);
+	if (use_ripple_map) {
+		vec2 ripple_uv = v_world_pos.xz * 0.68;
+		vec2 waves = texture(ripple_map, ripple_uv + vec2(t * 0.035, t * 0.018)).rg * 2.0 - 1.0;
+		waves += texture(ripple_map, ripple_uv.yx * 1.24 - vec2(t * 0.022, t * 0.031)).gr * 2.0 - 1.0;
+		wave_normal.xz += waves * 0.24;
+		NORMAL = normalize((VIEW_MATRIX * vec4(wave_normal, 0.0)).xyz);
+	}
 
 	// Depth color gradient + crisp sunlit Voronoi caustics
 	vec4 water_col = mix(deep_color, shallow_color, smoothstep(0.15, 0.92, dist));

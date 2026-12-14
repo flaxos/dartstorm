@@ -70,9 +70,11 @@ func _create_site(site_id: String, pos: Vector3) -> void:
 
 	# 1. Site Floor Boundary Ring & Stencil
 	var ring := ArenaKit.deco_cylinder(site_root, SITE_RADIUS, 0.08, Vector3(0.0, 0.04, 0.0), Color(0.95, 0.25, 0.15))
+	ArenaKit.paint_uhd(ring, "anodized", Color(0.95, 0.28, 0.18), 1.4)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var inner := ArenaKit.deco_cylinder(site_root, SITE_RADIUS - 0.25, 0.09, Vector3(0.0, 0.045, 0.0), Color(0.12, 0.14, 0.18))
+	ArenaKit.paint_uhd(inner, "concrete", Color(0.20, 0.22, 0.28), 1.2)
 	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	# Glowing beacon light
@@ -120,12 +122,12 @@ func _build_bomb_model() -> void:
 	add_child(_bomb_model)
 
 	# Sleek tactical briefcase / C4 foam pack
-	ArenaKit.deco_box(_bomb_model, Vector3(0.38, 0.28, 0.14), Vector3(0.0, 0.14, 0.0), Color(0.18, 0.2, 0.24), Vector3.ZERO, 0.0, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(_bomb_model, Vector3(0.38, 0.28, 0.14), Vector3(0.0, 0.14, 0.0), Color(0.18, 0.2, 0.24), Vector3.ZERO, 0.0, ArenaKit.SurfaceType.PLASTIC), "anodized", Color(0.22, 0.24, 0.30), 2.0, false)
 	# Dual foam explosive canisters
-	ArenaKit.deco_cylinder(_bomb_model, 0.05, 0.34, Vector3(-0.09, 0.14, 0.08), Color(0.95, 0.45, 0.1), Vector3(90.0, 0.0, 0.0), -1.0, ArenaKit.SurfaceType.PLASTIC)
-	ArenaKit.deco_cylinder(_bomb_model, 0.05, 0.34, Vector3(0.09, 0.14, 0.08), Color(0.95, 0.45, 0.1), Vector3(90.0, 0.0, 0.0), -1.0, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_bomb_model, 0.05, 0.34, Vector3(-0.09, 0.14, 0.08), Color(0.95, 0.45, 0.1), Vector3(90.0, 0.0, 0.0), -1.0, ArenaKit.SurfaceType.PLASTIC), "foam", Color(0.95, 0.45, 0.1), 2.4, false)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_bomb_model, 0.05, 0.34, Vector3(0.09, 0.14, 0.08), Color(0.95, 0.45, 0.1), Vector3(90.0, 0.0, 0.0), -1.0, ArenaKit.SurfaceType.PLASTIC), "foam", Color(0.95, 0.45, 0.1), 2.4, false)
 	# Keypad & digital display screen
-	ArenaKit.deco_box(_bomb_model, Vector3(0.16, 0.08, 0.03), Vector3(0.0, 0.20, 0.08), Color(0.1, 0.8, 0.3), Vector3.ZERO, 0.4, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(_bomb_model, Vector3(0.16, 0.08, 0.03), Vector3(0.0, 0.20, 0.08), Color(0.1, 0.8, 0.3), Vector3.ZERO, 0.4, ArenaKit.SurfaceType.PLASTIC), "slide", Color(0.1, 0.8, 0.3), 2.4, false)
 
 	# Blinking LED Light
 	_bomb_light = OmniLight3D.new()

@@ -15,7 +15,7 @@ var melted_left: float = 0.0
 
 var _area: Area3D
 var _mesh: MeshInstance3D
-var _ice_material: StandardMaterial3D
+var _ice_material: Material
 var _water_material: StandardMaterial3D
 var _actor_cooldowns: Dictionary = {}
 
@@ -23,12 +23,19 @@ var _actor_cooldowns: Dictionary = {}
 func _ready() -> void:
 	add_to_group(&"ice_slicks")
 
-	_ice_material = StandardMaterial3D.new()
-	_ice_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ice_material.albedo_color = Color(0.82, 0.95, 1.0, 0.72)
-	_ice_material.roughness = 0.04
-	_ice_material.metallic = 0.1
-	_ice_material.metallic_specular = 0.95
+	var ice_fb := StandardMaterial3D.new()
+	ice_fb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ice_fb.albedo_color = Color(0.82, 0.95, 1.0, 0.72)
+	ice_fb.roughness = 0.04
+	ice_fb.metallic = 0.1
+	ice_fb.metallic_specular = 0.95
+	var uhd_ice := ArenaKit.uhd_material("ice", Color(0.92, 0.98, 1.0, 0.86), ice_fb, 1.35, true, 0.92)
+	if uhd_ice != ice_fb and uhd_ice is BaseMaterial3D:
+		var ice_dup := (uhd_ice as BaseMaterial3D).duplicate() as BaseMaterial3D
+		ice_dup.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ice_material = ice_dup
+	else:
+		_ice_material = ice_fb
 
 	_water_material = StandardMaterial3D.new()
 	_water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

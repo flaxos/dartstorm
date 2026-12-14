@@ -182,6 +182,7 @@ static func parse_arena(val: String) -> int:
 		"2fort", "two_forts", "twoforts": return 6
 		"dust", "dust_courtyard", "courtyard": return 7
 		"dust2", "duststorm", "duststorm2": return 8
+		"maple", "manor", "maple_manor", "villa": return 9
 	return 0
 
 

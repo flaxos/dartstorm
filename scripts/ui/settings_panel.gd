@@ -73,6 +73,8 @@ func _build() -> void:
 	_slider(video, "Visual effects", 0.2, 1.5, 0.05, GameSettings.visual_intensity,
 			func(value: float) -> void: GameSettings.visual_intensity = value)
 	_graphics_quality_picker(video)
+	if UhdPack.is_supported():
+		_uhd_pack_controls(video)
 	_toggle(video, "Fullscreen", GameSettings.fullscreen,
 			func(on: bool) -> void: GameSettings.fullscreen = on)
 	_slider(video, "Volume", 0.0, 1.0, 0.05, GameSettings.master_volume,
@@ -156,6 +158,65 @@ func _graphics_quality_picker(parent: Control) -> void:
 		button.text = GameSettings.GRAPHICS_QUALITY_NAMES[q_idx[0]]
 		GameSettings.apply()
 		Sfx.play(&"ui_click"))
+
+
+func _uhd_pack_controls(parent: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	parent.add_child(row)
+	var title := UiKit.label("UHD Pack", 20, UiKit.CREAM, 4)
+	title.custom_minimum_size.x = 220
+	row.add_child(title)
+	var toggle := UiKit.small_button("OFF", Vector2(84, 40))
+	row.add_child(toggle)
+	var import_button := UiKit.small_button("IMPORT…", Vector2(110, 40))
+	row.add_child(import_button)
+	var status := UiKit.label("", 16, UiKit.SKY, 0)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size.x = 420
+	parent.add_child(status)
+	var refresh := func(message: String = "") -> void:
+		var slot := GameSettings.uhd_pack_slot
+		var enabled := GameSettings.uhd_pack_enabled
+		toggle.text = "ON" if enabled else "OFF"
+		toggle.disabled = UhdPack.installing or (not enabled and not UhdPack.has_install(slot))
+		import_button.disabled = UhdPack.installing
+		if not message.is_empty():
+			status.text = message
+		elif enabled and not UhdPack.startup_error.is_empty() and not UhdPack.has_install(slot):
+			status.text = UhdPack.startup_error
+		elif enabled and slot != UhdPack.active_slot or (not enabled and UhdPack.active()):
+			status.text = UhdPack.startup_error if not UhdPack.startup_error.is_empty() else "Applies after restart."
+		elif UhdPack.active():
+			status.text = "Backyard Fortress Showcase active."
+		elif UhdPack.has_install(slot):
+			status.text = "Installed. Turn on to use after restart."
+		else:
+			status.text = "Download and extract the Showcase from GitHub Releases."
+	refresh.call()
+	toggle.pressed.connect(func() -> void:
+		GameSettings.uhd_pack_enabled = not GameSettings.uhd_pack_enabled
+		if GameSettings.save_settings() != OK:
+			GameSettings.uhd_pack_enabled = not GameSettings.uhd_pack_enabled
+			refresh.call("Could not save the UHD setting.")
+		else:
+			refresh.call()
+		Sfx.play(&"ui_click"))
+	var picker := FileDialog.new()
+	picker.title = "Import Dartstorm UHD Pack"
+	picker.access = FileDialog.ACCESS_FILESYSTEM
+	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	picker.use_native_dialog = true
+	picker.add_filter("*.pck", "Godot resource pack")
+	row.add_child(picker)
+	import_button.pressed.connect(func() -> void: picker.popup_centered_ratio(0.66))
+	picker.file_selected.connect(func(path: String) -> void:
+		status.text = "Verifying and copying pack…"
+		toggle.disabled = true
+		import_button.disabled = true
+		var error: String = await GameSettings.install_uhd_pack(path)
+		if is_instance_valid(status) and status.is_inside_tree():
+			refresh.call(error if not error.is_empty() else "Imported. The chosen setting applies after restart."))
 
 
 func _touch_picker(parent: Control) -> void:

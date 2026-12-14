@@ -9,6 +9,7 @@ extends StaticBody3D
 @export var frame_color: Color = Color(0.2, 0.9, 1.0)
 ## Length of the two support legs below the panel (0 for wall-mounted).
 @export var leg_length: float = 0.0
+var uhd_frame: String = ""
 
 const THICKNESS := 0.25
 
@@ -80,7 +81,10 @@ func _ready() -> void:
 	frame_mat.emission = frame_color
 	frame_mat.emission_energy_multiplier = 1.25
 
-	var corner_mat := ArenaKit.toon_mat(Color(0.20, 0.26, 0.38), 0.28, 0.72, 0.0, false, Color(0.16, 0.22, 0.36), false, 0.35, 0.0, 0.78)
+	var corner_tint := Color(0.20, 0.26, 0.38)
+	var corner_mat: Material = ArenaKit.toon_mat(corner_tint, 0.28, 0.72, 0.0, false, Color(0.16, 0.22, 0.36), false, 0.35, 0.0, 0.78)
+	if not uhd_frame.is_empty():
+		corner_mat = ArenaKit.uhd_material(uhd_frame, corner_tint.lightened(0.42), corner_mat, 1.6, false)
 	for side: float in [-1.0, 1.0]:
 		# Top & bottom glowing horizontal tubular bars
 		var h_cyl := CylinderMesh.new()

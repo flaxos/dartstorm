@@ -1,0 +1,42 @@
+Take ownership of completing Dartstorm’s optional UHD texture pack. Work directly in /home/flax/games/dartstorm on the existing working tree. Implement the art, generation tools, bindings, captures and tests. Start now and continue through every batch. A plan or a set of prompts alone is insufficient.
+
+FIRST SESSION
+
+1. Read project instructions, git status --short, git diff, docs/UHD_PACK.md and tools/uhd/. Important Showcase files are untracked. Preserve them and all unrelated edits. Never reset, clean, overwrite the 1.0.0 release or delete existing captures. Use build/uhd/expansion/ for new outputs and disposable user data. Keep build/.gdignore intact.
+2. Inspect scripts/core/uhd_pack.gd, scripts/arena/arena_kit.gd, scripts/arena/backyard_fortress.gd and the existing shader and presentation bindings. Review build/uhd/captures/ if present. Run from the project root with Godot 4.4.1:
+   mkdir -p build/uhd/expansion
+   godot --headless --path . -s res://tools/uhd/inventory.gd -- --out="$PWD/build/uhd/expansion/inventory.json"
+3. Create or resume tools/uhd/coverage.json. Map all nine arenas and nine shared scopes, including unfinished Backyard surfaces. Trace anonymous materials and procedural meshes to the exact builder, function and semantic part. Inspect shared scopes in code and in-game because their inventory only lists direct references. Record current appearance, reference capture, UV/world scale, tint and shader rules, stable ID, reuse/new decision, priority, status and proof for each surface group. Runtime node names and colour alone are unreliable keys. Mark intentional exclusions with reasons. Resolve unclear identities before binding them. Continue other work if one surface is blocked.
+4. Extend tools/uhd/capture.gd beyond its Backyard-specific setup. Select the actual arena and record its identity. Define repeatable wide, player-height and close-up views per arena. Capture Home Turf and its Garage first. Pick the most prominent uncovered surface visible there, create one complete material and compare it with the base game under identical conditions. Inspect actual rendered images, correct defects, then use that result as the reference for the batch.
+
+ART DIRECTION
+
+Aim for a photograph of a beautifully built, colourful toy world. Keep Dartstorm’s shapes, saturated team colours, friendly proportions and clear sightlines. Reward close inspection with moulded plastic grain, soft woven fibres, subtle edge wear and believable material response. From across an arena keep large shapes clean and readable. Avoid gritty colour grading, exaggerated noise, fake highlights, baked shadows, logos, lettering and repeated distinctive marks. Preserve custom skins, animation, transparency and emissive cues.
+
+Start with the 13 existing families in tools/uhd/materials.json. Reuse them wherever the physical surface matches. Adjust scale, orientation, tint and roughness per binding. Spend new texture memory where a close-up visibly benefits. Use 1K or 2K for most new surfaces and reserve 4K for demonstrated hero detail. Check how shared material caches handle different scales and tints. Never mutate a shared base material in place.
+
+For each new family use the available image tool with original game references. Example prompt:
+“Create an original seamless square orthographic albedo tile of [material] covering [metres] at [resolution]. Match [reference palette and feature size]. Show [specific surface detail] under flat diffuse illumination. Keep [tint constraints]. Exclude perspective, objects, directional lighting, shadows, specular reflections, text and borders. All four edges must repeat cleanly.”
+
+Record tool/model, prompt, native size, source rights, processing, hashes and seed where available. Save masters and provenance under the expansion folder. If generation is unavailable or unsuitable, extend tools/uhd/generate_materials.py with deterministic NumPy/Pillow recipes and continue. Label the actual method. Keep approved image sources recoverable and ensure regeneration cannot overwrite approved work. Derive tangent normals from coherent relief, calibrate linear ORM (R occlusion, G roughness, B metallic), and use sRGB albedo. Follow the existing RGB PNG and <id>_<channel>.png contract. Use only channels the shader consumes. Test 3×3 tiling, grazing light, distance mipmaps and moving-camera shimmer. Check seams, directional grain and stretched UVs in game.
+
+PRODUCTION ORDER
+
+• Home Turf including Garage, then Tempest Treehouse.
+• Playground and Sunny Park, then Soccer Stadium (soccer_field) and Two Forts.
+• Dust Courtyard and dust2. Share desert materials where appropriate.
+• Finish Backyard gaps and audit all shared scopes across batches. Cover heroes and cosmetics, first-person arms, toy props, dart visuals, elemental pickups, combat effects, weather effects, lobby and workbench. Keep intentionally graphic UI, particles and gameplay cues crisp. Document any surfaces best left unchanged.
+
+After every batch update coverage, materials.json, generators, bindings, provenance and docs/UHD_PACK.md. Save captures, measured sizes, tests and the next unfinished ID in a progress log. Resume from that log after interruptions. Do not stop after the pilot.
+
+PACK AND VERIFICATION
+
+The current 1.0.0 PCK is about 341.4 MiB. The installer and builder cap the PCK itself at 500 MiB, leaving about 158.6 MiB. Measure staged payloads after each batch. Reuse maps and reduce low-impact resolutions before crossing the limit. Keep the existing texture-only PCK, mipmaps, desktop compression, signed manifest and restart-based manual import. Preserve existing IDs and fallback on old packs missing new maps. Test missing channels as a group. If compatibility must change, document migration and coordinate client and pack schema. Never weaken verification, raise limits silently, expose signing secrets or publish a release.
+
+If no release signing workflow is available, build and test in a disposable project copy with a temporary test key and matching test public key only there. Keep production trust unchanged. Label test bundles clearly. Deliver reproducible unsigned staging inputs and the maintainer signing command.
+
+Run tools/validate.sh and git diff --check. Verify base-only, Showcase 1.0.0, expanded pack on, off after restart, missing and corrupt pack, mixed-setting multiplayer and split-screen. Preserve gameplay, collision signatures, navigation and network behaviour. Check base exports contain no optional masters or payloads. Test Linux and Windows Forward+ where available. Report unavailable tests explicitly.
+
+For every arena compare matched base/UHD captures at native 3840×2160 with 2× MSAA. Record median FPS, p95 frame time, renderer memory, hardware and collision signature. Target at least 60 FPS median and at most 20 ms p95 on RTX 3060 12 GB. Keep lighting and quality settings fixed for texture comparisons. Report any separate lighting changes independently. Do not claim a pass from headless tests or another GPU.
+
+Finish with a coverage summary by arena and shared scope, before/after contact sheets, artifact paths, PCK size and remaining budget, validation results, unresolved items and exact reproduction commands. Distinguish generated, bound, visually verified and release-signed work.

@@ -9,6 +9,9 @@ uniform float wave_speed : hint_range(0.5, 12.0) = 4.6;
 uniform float wave_amp : hint_range(0.0, 0.6) = 0.24;
 uniform float wave_freq : hint_range(1.0, 14.0) = 5.5;
 uniform vec4 shadow_tint : source_color = vec4(0.22, 0.26, 0.56, 1.0);
+uniform sampler2D fabric_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fabric_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool use_uhd_fabric = false;
 
 varying vec2 v_uv;
 
@@ -27,6 +30,13 @@ void fragment() {
 	// Subtle woven fabric micro-stitch variation
 	float weave = (sin(v_uv.x * 160.0) * sin(v_uv.y * 120.0)) * 0.025;
 	vec3 col = mix(flag_color.rgb, stripe_color.rgb, stripe * 0.85) + weave;
+	if (use_uhd_fabric) {
+		vec2 f_uv = v_uv * vec2(3.6, 2.2);
+		vec3 tex_col = texture(fabric_albedo, f_uv).rgb;
+		col = clamp(col * mix(vec3(1.0), tex_col * 1.13, 0.72), vec3(0.0), vec3(1.0));
+		NORMAL_MAP = texture(fabric_normal, f_uv).rgb;
+		NORMAL_MAP_DEPTH = 0.55;
+	}
 	ALBEDO = col;
 	ROUGHNESS = 0.78;
 	METALLIC = 0.0;

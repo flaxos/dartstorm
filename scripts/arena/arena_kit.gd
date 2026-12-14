@@ -30,6 +30,7 @@ const INK_NAVY := Color(0.039, 0.094, 0.239, 1.0)
 static var _materials: Dictionary = {}
 static var _toon_materials: Dictionary = {}
 static var _outline_materials: Dictionary = {}
+static var _uhd_materials: Dictionary = {}
 
 static var _sandstone_albedo: Texture2D = preload("res://assets/textures/arenas/sandstone_albedo.png")
 static var _sandstone_normal: Texture2D = preload("res://assets/textures/arenas/sandstone_normal.png")
@@ -73,6 +74,82 @@ static func clear_materials() -> void:
 	_materials.clear()
 	_toon_materials.clear()
 	_outline_materials.clear()
+	_uhd_materials.clear()
+
+
+## Optional ORM surface for explicit UHD slots. Moving props use mesh UVs.
+static func uhd_material(id: String, tint: Color, fallback: Material, scale: float,
+		world_space: bool = true, normal_strength: float = 0.65,
+		triplanar_sharpness: float = 1.0, vertex_color: bool = false) -> Material:
+	if not UhdPack.active():
+		return fallback
+	var key := [id, tint, scale, world_space, normal_strength, triplanar_sharpness, vertex_color]
+	if _uhd_materials.has(key):
+		return _uhd_materials[key]
+	var albedo := UhdPack.texture(id + "_albedo")
+	var normal := UhdPack.texture(id + "_normal")
+	var orm := UhdPack.texture(id + "_orm")
+	if albedo == null or normal == null or orm == null:
+		return fallback
+	var surface := ORMMaterial3D.new()
+	surface.resource_name = "UHD " + id
+	surface.albedo_color = tint
+	surface.albedo_texture = albedo
+	surface.orm_texture = orm
+	surface.normal_enabled = true
+	surface.normal_texture = normal
+	surface.normal_scale = normal_strength
+	if id == "foliage":
+		surface.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	if vertex_color:
+		surface.vertex_color_use_as_albedo = true
+	surface.ao_enabled = true
+	surface.ao_light_affect = 0.4
+	surface.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	surface.uv1_scale = Vector3.ONE * scale
+	surface.uv1_triplanar = world_space
+	surface.uv1_world_triplanar = world_space
+	surface.uv1_triplanar_sharpness = triplanar_sharpness
+	_uhd_materials[key] = surface
+	return surface
+
+
+## Applies an explicit UHD material to either a MeshInstance3D or a body owning "Mesh".
+static func paint_uhd(target: Node, id: String, tint: Color, scale: float,
+		world_space: bool = true, normal_strength: float = 0.65,
+		triplanar_sharpness: float = 4.0) -> void:
+	if target == null or not UhdPack.active():
+		return
+	var mesh := target as MeshInstance3D
+	if mesh == null:
+		mesh = target.get_node_or_null("Mesh") as MeshInstance3D
+	if mesh != null:
+		mesh.material_override = uhd_material(id, tint, mesh.material_override, scale,
+				world_space, normal_strength, triplanar_sharpness)
+
+
+## Replaces a toon ShaderMaterial surface slot while preserving albedo tint and vertex AO.
+static func paint_shader_surface(mesh: MeshInstance3D, surface_idx: int, id: String,
+		scale: float, tint_mul: Color = Color.WHITE, world_space: bool = true,
+		normal_strength: float = 0.65) -> void:
+	if mesh == null or not UhdPack.active() or mesh.mesh == null:
+		return
+	var shader_mat := mesh.get_active_material(surface_idx) as ShaderMaterial
+	if shader_mat == null:
+		return
+	var base_tint := Color.WHITE
+	var raw_tint: Variant = shader_mat.get_shader_parameter(&"albedo_color")
+	if raw_tint is Color:
+		base_tint = raw_tint
+	var vcol := bool(shader_mat.get_shader_parameter(&"use_vertex_color"))
+	var tint := Color(
+		minf(1.0, base_tint.r * tint_mul.r),
+		minf(1.0, base_tint.g * tint_mul.g),
+		minf(1.0, base_tint.b * tint_mul.b),
+		base_tint.a
+	)
+	mesh.set_surface_override_material(surface_idx, uhd_material(id, tint, shader_mat, scale,
+			world_space, normal_strength, 2.0, vcol))
 
 
 ## True when inverted-hull warm-navy comic outlines should be attached for the active
@@ -588,20 +665,26 @@ static func sign_text(parent: Node, text: String, pos: Vector3, rot_deg: Vector3
 static func house(parent: Node, at: Vector3, size: Vector3, wall: Color, roof: Color) -> void:
 	var wall_m := deco_box(parent, size, at + Vector3(0.0, size.y * 0.5, 0.0), wall)
 	wall_m.material_override = toon_mat(wall, 0.84, 0.16, 0.0, false, Color(0.32, 0.34, 0.56))
+	paint_uhd(wall_m, "plaster", wall.lightened(0.08), 0.50, true, 0.60)
 	# Stone foundation plinth + white roof fascia trim
 	var found := deco_box(parent, Vector3(size.x + 0.35, 0.75, size.z + 0.35), at + Vector3(0.0, 0.375, 0.0), Color(0.64, 0.62, 0.58))
 	found.material_override = toon_mat(Color(0.64, 0.62, 0.58), 0.90, 0.12)
+	paint_uhd(found, "concrete", Color(0.76, 0.74, 0.70), 0.65, true, 0.75)
 	var fascia := deco_box(parent, Vector3(size.x + 0.65, 0.42, size.z + 0.65), at + Vector3(0.0, size.y - 0.12, 0.0), Color(0.98, 0.96, 0.90))
 	fascia.material_override = toon_mat(Color(0.98, 0.96, 0.90), 0.65, 0.22)
+	paint_uhd(fascia, "timber", Color(0.96, 0.94, 0.88), 0.80, true, 0.50)
 	var roof_prism := PrismMesh.new()
 	roof_prism.size = Vector3(size.x + 2.0, size.y * 0.58, size.z + 2.0)
 	var roof_m := deco(parent, roof_prism, at + Vector3(0.0, size.y + size.y * 0.29, 0.0), roof)
 	roof_m.material_override = shingle_mat(roof, 0.28)
+	paint_uhd(roof_m, "shingles", roof.lerp(Color.WHITE, 0.68), 0.75, true, 0.80)
 	# Brick chimney with crown cap
 	var chim := deco_box(parent, Vector3(1.5, 2.8, 1.5), at + Vector3(size.x * 0.28, size.y + size.y * 0.38, 0.0), Color(0.72, 0.34, 0.26))
 	chim.material_override = mat_styled(Color(0.72, 0.34, 0.26), SurfaceType.BRICK)
+	paint_uhd(chim, "brick", Color(0.88, 0.46, 0.36), 0.85, true, 0.75)
 	var chim_cap := deco_box(parent, Vector3(1.85, 0.32, 1.85), at + Vector3(size.x * 0.28, size.y + size.y * 0.38 + 1.48, 0.0), Color(0.60, 0.58, 0.56))
 	chim_cap.material_override = toon_mat(Color(0.60, 0.58, 0.56), 0.85, 0.15)
+	paint_uhd(chim_cap, "concrete", Color(0.74, 0.72, 0.70), 0.70, true, 0.75)
 	# Glossy sky-reflecting windows with white trim frames & cross mullions
 	var win_mat := toon_mat(Color(0.46, 0.74, 0.96), 0.10, 0.95, 0.0, false, Color(0.24, 0.32, 0.52), false, 0.92, 0.0, 0.25)
 	var frame_mat := toon_mat(Color(0.98, 0.96, 0.91), 0.62, 0.24)
@@ -701,10 +784,20 @@ static func tree(parent: Node, at: Vector3, tree_scale: float) -> void:
 	if ModelLoader.has_prop_model(&"cartoon_tree"):
 		var t := prop(parent, &"cartoon_tree", at, Vector3.ZERO, Vector3.ONE * tree_scale)
 		if t != null:
+			var trunk := t.find_child("TrunkBase", true, false) as MeshInstance3D
+			if trunk != null:
+				paint_shader_surface(trunk, 0, "bark", 0.72, Color.WHITE, true, 0.75)
+			var canopy := t.find_child("CanopyBase", true, false) as MeshInstance3D
+			if canopy != null and canopy.mesh != null:
+				for s_idx in canopy.mesh.get_surface_count():
+					paint_shader_surface(canopy, s_idx, "foliage", 1.15, Color(0.92, 0.97, 0.88), true, 0.55)
 			return
-	deco_cylinder(parent, 0.5 * tree_scale, 5.0 * tree_scale, at + Vector3(0.0, 2.5 * tree_scale, 0.0), TRUNK, Vector3.ZERO, -1.0, SurfaceType.WOOD)
-	deco_sphere(parent, 3.2 * tree_scale, at + Vector3(0.0, 6.5 * tree_scale, 0.0), LEAF)
-	deco_sphere(parent, 2.3 * tree_scale, at + Vector3(1.2, 8.3, -0.6) * tree_scale, LEAF_LIGHT)
+	var trunk_mesh := deco_cylinder(parent, 0.5 * tree_scale, 5.0 * tree_scale, at + Vector3(0.0, 2.5 * tree_scale, 0.0), TRUNK, Vector3.ZERO, -1.0, SurfaceType.WOOD)
+	paint_uhd(trunk_mesh, "bark", Color.WHITE, 0.65, true, 0.75)
+	var lf_a := deco_sphere(parent, 3.2 * tree_scale, at + Vector3(0.0, 6.5 * tree_scale, 0.0), LEAF)
+	paint_uhd(lf_a, "foliage", Color(0.76, 0.86, 0.70), 1.35, true, 0.65)
+	var lf_b := deco_sphere(parent, 2.3 * tree_scale, at + Vector3(1.2, 8.3, -0.6) * tree_scale, LEAF_LIGHT)
+	paint_uhd(lf_b, "foliage", Color(0.84, 0.93, 0.75), 1.45, true, 0.60)
 
 
 ## High-poly stylized wooden shipping crate with beveled frame rails, metal brackets, and cross-bracing.
@@ -796,6 +889,95 @@ static func pallet(parent: Node, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO) 
 static func cornice(parent: Node, pos: Vector3, size: Vector3, color: Color = Color(0.74, 0.64, 0.46),
 		rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	return deco_box(parent, size, pos, color, rot_deg, 0.0, SurfaceType.SANDSTONE_SMOOTH)
+
+
+## Recursively applies a UHD material across all ShaderMaterial surfaces of a prop node.
+static func paint_prop(node: Node, id: String, uv_scale: float = 1.0,
+		normal_strength: float = 0.65, fallback_tint: Color = Color.WHITE) -> void:
+	if node == null:
+		return
+	var painted := false
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var mi := child as MeshInstance3D
+			if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+				var mat0 := mi.get_active_material(0)
+				if mat0 is ShaderMaterial:
+					for s_idx in mi.mesh.get_surface_count():
+						paint_shader_surface(mi, s_idx, id, uv_scale, Color.WHITE, true, normal_strength)
+					painted = true
+					continue
+		if child.get_child_count() > 0:
+			paint_prop(child, id, uv_scale, normal_strength, fallback_tint)
+			painted = true
+	if not painted:
+		paint_uhd(node, id, fallback_tint, uv_scale, true, normal_strength)
+
+
+## Applies fabric (canopy/valance/stripes) and timber (wall struts) across market_awning props.
+static func paint_awning(node: Node) -> void:
+	if node == null:
+		return
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var mi := child as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			var s_mat := mi.get_active_material(0) as ShaderMaterial
+			var is_wood := mi.name == &"WallStrut" or (s_mat != null and s_mat.resource_name == "wood_dark")
+			var id := "timber" if is_wood else "fabric"
+			var uv := 1.0 if is_wood else 1.8
+			var nstr := 0.55 if is_wood else 0.60
+			if s_mat != null:
+				for s_idx in mi.mesh.get_surface_count():
+					paint_shader_surface(mi, s_idx, id, uv, Color.WHITE, true, nstr)
+			else:
+				paint_uhd(mi, id, Color(0.95, 0.72, 0.35), uv, true, nstr)
+
+
+static func paint_painted_wood(node: Node, tint: Color, plank_scale: float = 0.68, nstr: float = 0.75) -> void:
+	if node == null:
+		return
+	var timber_alb := UhdPack.texture("timber_albedo")
+	var timber_nrm := UhdPack.texture("timber_normal")
+	var timber_orm := UhdPack.texture("timber_orm")
+	if timber_alb == null or timber_nrm == null or timber_orm == null:
+		return
+	var sm := ShaderMaterial.new()
+	sm.shader = WOOD_SHADER
+	sm.set_shader_parameter(&"wood_tint", Color(tint.r, tint.g, tint.b, 1.0))
+	sm.set_shader_parameter(&"plank_scale", plank_scale)
+	sm.set_shader_parameter(&"normal_scale", nstr)
+	sm.set_shader_parameter(&"use_uhd_albedo", true)
+	sm.set_shader_parameter(&"texture_albedo", timber_alb)
+	sm.set_shader_parameter(&"texture_normal", timber_nrm)
+	sm.set_shader_parameter(&"texture_orm", timber_orm)
+	var mi := node as MeshInstance3D
+	if mi != null:
+		mi.material_override = sm
+		return
+	var child_mesh := node.get_node_or_null("Mesh") as MeshInstance3D
+	if child_mesh != null:
+		child_mesh.material_override = sm
+
+
+static func paint_flag_banners(parent: Node) -> void:
+	if parent == null:
+		return
+	var alb := UhdPack.texture("fabric_albedo")
+	if alb == null:
+		return
+	var norm := UhdPack.texture("fabric_normal")
+	for child in parent.get_children():
+		var mi := child as MeshInstance3D
+		if mi == null or not (mi.material_override is ShaderMaterial):
+			continue
+		var sm := mi.material_override as ShaderMaterial
+		if sm.get_shader_parameter(&"flag_color") is Color:
+			sm.set_shader_parameter(&"fabric_albedo", alb)
+			if norm != null:
+				sm.set_shader_parameter(&"fabric_normal", norm)
+			sm.set_shader_parameter(&"use_uhd_fabric", true)
 
 
 

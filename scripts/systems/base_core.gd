@@ -48,7 +48,7 @@ func _build_visuals() -> void:
 	base_mesh.radial_segments = 16
 	var pedestal := MeshInstance3D.new()
 	pedestal.mesh = base_mesh
-	pedestal.material_override = ArenaKit.mat(UiKit.NAVY_DARK, 0.4, 0.2)
+	pedestal.material_override = ArenaKit.uhd_material("anodized", UiKit.NAVY_DARK.lightened(0.08), ArenaKit.mat(UiKit.NAVY_DARK, 0.4, 0.2), 1.4)
 	pedestal.position = Vector3(0.0, 0.3, 0.0)
 	add_child(pedestal)
 
@@ -79,7 +79,7 @@ func _build_visuals() -> void:
 	ring_mesh.ring_segments = 12
 	_ring = MeshInstance3D.new()
 	_ring.mesh = ring_mesh
-	_ring.material_override = ArenaKit.mat(UiKit.ORANGE, 0.3, 0.8)
+	_ring.material_override = ArenaKit.uhd_material("anodized", UiKit.ORANGE, ArenaKit.mat(UiKit.ORANGE, 0.3, 0.8), 1.8, false)
 	_ring.position = Vector3(0.0, 1.3, 0.0)
 	add_child(_ring)
 

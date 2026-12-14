@@ -133,19 +133,27 @@ func _build_ground(widths: Array[float]) -> void:
 	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lawn_mat := ShaderMaterial.new()
 	lawn_mat.shader = load("res://assets/materials/lawn.gdshader") as Shader
+	var grass_tex := UhdPack.texture("grass_albedo")
+	if grass_tex != null:
+		lawn_mat.set_shader_parameter(&"use_grass_textures", true)
+		lawn_mat.set_shader_parameter(&"grass_albedo", grass_tex)
+		lawn_mat.set_shader_parameter(&"grass_normal", UhdPack.texture("grass_normal"))
+		lawn_mat.set_shader_parameter(&"grass_orm", UhdPack.texture("grass_orm"))
+		lawn_mat.set_shader_parameter(&"uhd_lawn", true)
 	grass.material_override = lawn_mat
-	ArenaKit.deco_cylinder(self, radius + 0.2, 0.3, centre + Vector3(0.0, -0.7, 0.0), Color(0.55, 0.37, 0.22))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, radius + 0.2, 0.3, centre + Vector3(0.0, -0.7, 0.0), Color(0.55, 0.37, 0.22)),
+			"bark", Color(0.72, 0.54, 0.36), 0.58, true, 0.70)
 
 
 func _build_step(place: int, width: float) -> void:
 	var height := STEP_HEIGHT[place]
 	var step_mesh := ArenaKit.deco_box(self, Vector3(width, height, STEP_DEPTH), Vector3(step_x[place], height * 0.5, 0.0), STEP_COLOR[place])
-	step_mesh.material_override = ArenaKit.mat_styled(STEP_COLOR[place], ArenaKit.SurfaceType.METAL, 0.22, 0.78)
+	step_mesh.material_override = ArenaKit.uhd_material("anodized", STEP_COLOR[place].lightened(0.10), ArenaKit.mat_styled(STEP_COLOR[place], ArenaKit.SurfaceType.METAL, 0.22, 0.78), 1.2)
 	# Polished stepped crown & base plinth trim
 	var crown := ArenaKit.deco_box(self, Vector3(width + 0.14, 0.12, STEP_DEPTH + 0.14), Vector3(step_x[place], height - 0.04, 0.0), STEP_COLOR[place].lightened(0.22))
-	crown.material_override = ArenaKit.mat_styled(STEP_COLOR[place].lightened(0.22), ArenaKit.SurfaceType.METAL, 0.18, 0.85)
+	crown.material_override = ArenaKit.uhd_material("anodized", STEP_COLOR[place].lightened(0.26), ArenaKit.mat_styled(STEP_COLOR[place].lightened(0.22), ArenaKit.SurfaceType.METAL, 0.18, 0.85), 1.2)
 	var base := ArenaKit.deco_box(self, Vector3(width + 0.18, 0.14, STEP_DEPTH + 0.18), Vector3(step_x[place], 0.07, 0.0), STEP_COLOR[place].darkened(0.25))
-	base.material_override = ArenaKit.mat_styled(STEP_COLOR[place].darkened(0.25), ArenaKit.SurfaceType.METAL, 0.30, 0.72)
+	base.material_override = ArenaKit.uhd_material("anodized", STEP_COLOR[place].darkened(0.15), ArenaKit.mat_styled(STEP_COLOR[place].darkened(0.25), ArenaKit.SurfaceType.METAL, 0.30, 0.72), 1.2)
 	ArenaKit.sign_text(self, PLACE_TEXT[place], Vector3(step_x[place], height * 0.5, STEP_DEPTH * 0.5 + 0.06),
 			Vector3.ZERO, Color.WHITE, 160, 0.006)
 

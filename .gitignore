@@ -14,7 +14,8 @@ Thumbs.db
 *.swo
 
 # Build and export output
-build/
+build/*
+!build/.gdignore
 builds/
 exports/
 export/

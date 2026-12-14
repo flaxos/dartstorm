@@ -168,15 +168,15 @@ func _build_visuals() -> void:
 		across = across.normalized()
 		var pole_base := -local_dir * (travel - 0.8) + across * (_extent_along(across) - 0.8) + Vector3.DOWN * size.y * 0.5
 		var pole := ArenaKit.deco_cylinder(self, 0.08, pole_height, pole_base + Vector3.UP * pole_height * 0.5, Color(0.92, 0.94, 0.98))
-		pole.material_override = ArenaKit.toon_mat(Color(0.92, 0.94, 0.98), 0.30, 0.62, 0.65, false)
+		pole.material_override = ArenaKit.uhd_material("anodized", Color(0.94, 0.95, 0.98), ArenaKit.toon_mat(Color(0.92, 0.94, 0.98), 0.30, 0.62, 0.65, false), 2.0)
 		var sock_pivot := Node3D.new()
 		sock_pivot.position = pole_base + Vector3.UP * (pole_height - 0.3)
 		sock_pivot.basis = facing
 		add_child(sock_pivot)
 		_sock = Node3D.new()
 		sock_pivot.add_child(_sock)
-		var sock_o := ArenaKit.toon_mat(Color(1.0, 0.45, 0.08), 0.42, 0.48, 0.65, false)
-		var sock_w := ArenaKit.toon_mat(Color(0.98, 0.98, 1.0), 0.42, 0.48, 0.65, false)
+		var sock_o := ArenaKit.uhd_material("fabric", Color(1.0, 0.48, 0.12), ArenaKit.toon_mat(Color(1.0, 0.45, 0.08), 0.42, 0.48, 0.65, false), 2.2, false)
+		var sock_w := ArenaKit.uhd_material("fabric", Color(0.98, 0.98, 1.0), ArenaKit.toon_mat(Color(0.98, 0.98, 1.0), 0.42, 0.48, 0.65, false), 2.2, false)
 		var s0 := ArenaKit.deco_cylinder(_sock, 0.18, 0.72, Vector3(0.0, 0.0, -0.46), Color(1.0, 0.45, 0.1), Vector3(90.0, 0.0, 0.0), 0.36)
 		s0.material_override = sock_o
 		var s1 := ArenaKit.deco_cylinder(_sock, 0.12, 0.72, Vector3(0.0, 0.0, -1.16), Color(1.0, 1.0, 1.0), Vector3(90.0, 0.0, 0.0), 0.18)
@@ -231,12 +231,12 @@ func _build_fan(facing: Basis, at: Vector3) -> void:
 	ring.rings = 28
 	ring.ring_segments = 12
 	var housing := ArenaKit.deco(fan, ring, Vector3.ZERO, Color(0.18, 0.26, 0.42), Vector3(90.0, 0.0, 0.0))
-	housing.material_override = ArenaKit.toon_mat(Color(0.18, 0.26, 0.42), 0.32, 0.65, 0.85, false)
+	housing.material_override = ArenaKit.uhd_material("anodized", Color(0.24, 0.32, 0.50), ArenaKit.toon_mat(Color(0.18, 0.26, 0.42), 0.32, 0.65, 0.85, false), 1.8)
 	var back_plate := ArenaKit.deco_cylinder(fan, radius - 0.1, 0.14, Vector3(0.0, 0.0, 0.25), Color(0.12, 0.17, 0.30), Vector3(90.0, 0.0, 0.0))
-	back_plate.material_override = ArenaKit.toon_mat(Color(0.12, 0.17, 0.30), 0.40, 0.45, 0.0, false)
+	back_plate.material_override = ArenaKit.uhd_material("anodized", Color(0.16, 0.22, 0.38), ArenaKit.toon_mat(Color(0.12, 0.17, 0.30), 0.40, 0.45, 0.0, false), 1.8)
 	_fan_blades = Node3D.new()
 	fan.add_child(_fan_blades)
-	var blade_mat := ArenaKit.toon_mat(Color(1.0, 0.52, 0.08), 0.28, 0.72, 0.75, false)
+	var blade_mat := ArenaKit.uhd_material("slide", Color(1.0, 0.54, 0.12), ArenaKit.toon_mat(Color(1.0, 0.52, 0.08), 0.28, 0.72, 0.75, false), 1.6, false)
 	for i in 4:
 		var blade := ArenaKit.deco_box(_fan_blades, Vector3(0.60, radius - 0.42, 0.08), Vector3.ZERO, Color(1.0, 0.55, 0.1))
 		blade.material_override = blade_mat

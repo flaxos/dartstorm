@@ -16,6 +16,7 @@ uniform sampler2D texture_detail_normal : hint_normal, filter_linear_mipmap, rep
 uniform float normal_scale : hint_range(0.0, 2.0) = 0.22;
 uniform float detail_normal_scale : hint_range(1.0, 64.0) = 10.0;
 uniform float detail_normal_blend : hint_range(0.0, 1.0) = 0.08;
+uniform bool uhd_detail = false;
 
 // 0: MATTE, 1: GLOSS, 2: METALLIC, 3: HOLOGRAPHIC, 4: ANIMATED_EMISSIVE
 uniform int finish_mode : hint_range(0, 4) = 0;
@@ -69,6 +70,9 @@ void fragment() {
 		+ texture(texture_detail_normal, v_weapon_pos.xy * detail_normal_scale).rgb * blend_weights.z;
 
 	vec3 n1 = base_norm * 2.0 - 1.0;
+	if (uhd_detail) {
+		n1.z = sqrt(max(0.0, 1.0 - dot(n1.xy, n1.xy)));
+	}
 	vec3 n2 = det_norm * 2.0 - 1.0;
 	vec3 blended_n = normalize(vec3(n1.xy + n2.xy * detail_normal_blend, max(n1.z, 0.15)));
 	NORMAL_MAP = blended_n * 0.5 + 0.5;

@@ -65,7 +65,52 @@ static func build_attachment(parent: Node3D, attachment_id: StringName, slot_nam
 		_:
 			pass
 
+	_upgrade_uhd_attachment(root, attachment_id)
 	return root
+
+
+static func _upgrade_uhd_attachment(root: Node3D, attachment_id: StringName) -> void:
+	if not UhdPack.active():
+		return
+	for child in root.get_children():
+		var mi := child as MeshInstance3D
+		if mi == null:
+			continue
+		var s_mat := mi.material_override
+		var col := Color.WHITE
+		var met := 0.0
+		if s_mat is StandardMaterial3D:
+			var std := s_mat as StandardMaterial3D
+			if std.emission_enabled or std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			col = std.albedo_color
+			met = std.metallic
+		elif s_mat is ShaderMaterial:
+			var sm := s_mat as ShaderMaterial
+			var a_val: Variant = sm.get_shader_parameter(&"albedo_color")
+			if a_val is Color:
+				col = a_val as Color
+			var m_val: Variant = sm.get_shader_parameter(&"metallic")
+			if m_val != null:
+				met = float(m_val)
+		var fam := "chassis"
+		var uv_sc := 2.2
+		if col.is_equal_approx(BRASS_GOLD) or col.is_equal_approx(DARK_HARDWARE) or met >= 0.4:
+			fam = "anodized"
+			uv_sc = 2.6
+		elif col.is_equal_approx(TAPE_BLUE):
+			fam = "vinyl"
+			uv_sc = 3.2
+		elif col.is_equal_approx(ORANGE_SAFETY):
+			fam = "slide"
+			uv_sc = 2.4
+		elif col.is_equal_approx(MATTE_BLACK):
+			if attachment_id == &"tactical_grip" or attachment_id == &"skeleton_stock":
+				fam = "grip"
+			else:
+				fam = "anodized"
+			uv_sc = 2.4
+		mi.material_override = ArenaKit.uhd_material(fam, col, s_mat, uv_sc, false, 0.45)
 
 
 # ==============================================================================

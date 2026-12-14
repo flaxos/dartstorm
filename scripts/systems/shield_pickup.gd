@@ -31,8 +31,9 @@ func _ready() -> void:
 	add_to_group(&"shield_pickups")
 	_wait_left = first_delay
 
-	ArenaKit.deco_cylinder(self, 0.8, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.12, 0.22, 0.38))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.8, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.12, 0.22, 0.38)), "anodized", Color(0.18, 0.30, 0.48), 1.4)
 	_ring = ArenaKit.deco_cylinder(self, 0.65, 0.13, Vector3(0.0, 0.07, 0.0), Color(0.2, 0.85, 1.0))
+	ArenaKit.paint_uhd(_ring, "slide", Color(0.2, 0.85, 1.0), 1.6)
 
 	_display = Node3D.new()
 	_display.position.y = 1.3

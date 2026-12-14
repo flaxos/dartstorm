@@ -28,20 +28,22 @@ func _ready() -> void:
 	add_to_group(&"wind_vents")
 
 	# Base circular rim and grill
-	ArenaKit.deco_cylinder(self, radius + 0.15, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.2, 0.25, 0.35))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, radius + 0.15, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.2, 0.25, 0.35)), "anodized", Color(0.24, 0.30, 0.42), 1.4)
 	_grate = ArenaKit.deco_cylinder(self, radius, 0.08, Vector3(0.0, 0.08, 0.0), Color(0.12, 0.15, 0.2))
+	ArenaKit.paint_uhd(_grate, "anodized", Color(0.16, 0.20, 0.28), 2.0)
 
 	# Rotating internal fan blades
 	_fan_blades = Node3D.new()
 	_fan_blades.position.y = 0.04
 	add_child(_fan_blades)
+	var blade_mat := ArenaKit.uhd_material("anodized", Color(0.42, 0.48, 0.60), ArenaKit.mat(Color(0.35, 0.4, 0.5), 0.5), 2.0, false)
 	for i in 4:
 		var blade := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = Vector3(radius * 0.85, 0.02, 0.22)
 		blade.mesh = box
 		blade.rotation.y = float(i) * PI * 0.25
-		blade.material_override = ArenaKit.mat(Color(0.35, 0.4, 0.5), 0.5)
+		blade.material_override = blade_mat
 		_fan_blades.add_child(blade)
 
 	# Faint rising wind column

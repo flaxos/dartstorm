@@ -20,6 +20,7 @@ const ARENAS: Array[Dictionary] = [
 	{"name": "TWO FORTS", "path": "res://scenes/arenas/two_forts.tscn"},
 	{"name": "DUSTY COURTYARD", "path": "res://scenes/arenas/dust_courtyard.tscn"},
 	{"name": "DUSTSTORM II", "path": "res://scenes/arenas/dust2.tscn"},
+	{"name": "MAPLE MANOR", "path": "res://scenes/arenas/maple_manor.tscn"},
 ]
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const BOT_SCENE := preload("res://scenes/enemies/bot.tscn")

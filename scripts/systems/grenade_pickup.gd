@@ -97,12 +97,13 @@ func _build_model() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.95, 0.48, 0.12)
 	mat.roughness = 0.7
-	body.material_override = mat
+	body.material_override = ArenaKit.uhd_material("slide", Color(0.95, 0.48, 0.12), mat, 2.2, false)
 	_model.add_child(body)
 
 	var rubber_mat := StandardMaterial3D.new()
 	rubber_mat.albedo_color = Color(0.18, 0.20, 0.26)
 	rubber_mat.roughness = 0.9
+	var cap_mat := ArenaKit.uhd_material("rubber", Color(0.24, 0.26, 0.32), rubber_mat, 2.4, false)
 
 	for cap_y: float in [-0.25, 0.25]:
 		var cap := MeshInstance3D.new()
@@ -112,7 +113,7 @@ func _build_model() -> void:
 		cap_mesh.height = 0.08
 		cap_mesh.radial_segments = 16
 		cap.mesh = cap_mesh
-		cap.material_override = rubber_mat
+		cap.material_override = cap_mat
 		cap.position.y = cap_y
 		_model.add_child(cap)
 

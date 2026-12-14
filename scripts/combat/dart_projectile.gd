@@ -645,13 +645,22 @@ static func _elem_material(elem: DartData.Element, fallback_tint: Color) -> Stan
 
 
 static func _foam_material(tint: Color) -> Material:
-	var key := tint.to_html()
+	var uhd := UhdPack.active()
+	var key := tint.to_html() + ("_uhd" if uhd else "")
 	if not _foam_materials.has(key):
 		var material := ShaderMaterial.new()
 		material.shader = _foam_shader
 		material.set_shader_parameter(&"albedo", Color(tint.r, tint.g, tint.b, 1.0))
 		material.set_shader_parameter(&"roughness", 0.88)
 		material.set_shader_parameter(&"emission_energy", 0.55)
+		if uhd:
+			var alb := UhdPack.texture("foam_albedo")
+			var norm := UhdPack.texture("foam_normal")
+			if alb != null:
+				material.set_shader_parameter(&"foam_albedo", alb)
+				material.set_shader_parameter(&"use_uhd_foam", true)
+			if norm != null:
+				material.set_shader_parameter(&"foam_normal", norm)
 		_foam_materials[key] = material
 	return _foam_materials[key]
 

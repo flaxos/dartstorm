@@ -301,8 +301,8 @@ func _atmosphere_preset(default_pitch: float, default_warm: float) -> Dictionary
 			"vol_fog_albedo": Color(0.90, 0.93, 0.96),
 			"cloud_color": Color(1.0, 1.0, 1.0),
 		}
-	# 5. Home Turf: Warm Sunlit Dollhouse / Indoor-Outdoor Blend
-	if "home" in n:
+	# 5. Home Turf & Maple Manor: Warm Sunlit Dollhouse / Indoor-Outdoor Blend
+	if "home" in n or "manor" in n:
 		return {
 			"sky_top": Color(0.22, 0.48, 0.90),
 			"sky_horizon": Color(0.94, 0.82, 0.68),
@@ -412,12 +412,14 @@ func add_wind_zone(centre: Vector3, zone_size: Vector3, direction: Vector3, stre
 
 
 ## Adds a mirror panel. It faces +Z before `yaw_degrees` is applied.
-func add_mirror(centre: Vector3, yaw_degrees: float, panel_size: Vector2, legs: float = 0.0) -> ReflectiveSurface:
+func add_mirror(centre: Vector3, yaw_degrees: float, panel_size: Vector2, legs: float = 0.0,
+		uhd_frame: String = "") -> ReflectiveSurface:
 	var mirror := REFLECTIVE_SCENE.instantiate() as ReflectiveSurface
 	mirror.position = centre
 	mirror.rotation_degrees.y = yaw_degrees
 	mirror.panel_size = panel_size
 	mirror.leg_length = legs
+	mirror.uhd_frame = uhd_frame
 	geometry.add_child(mirror)
 	return mirror
 

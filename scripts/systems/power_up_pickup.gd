@@ -39,8 +39,9 @@ func setup(p_weapon: WeaponData, p_belt: int, p_first_delay: float, p_respawn: f
 
 func _ready() -> void:
 	add_to_group(&"power_ups")
-	ArenaKit.deco_cylinder(self, 0.9, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.2, 0.35))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.9, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.2, 0.35)), "anodized", Color(0.22, 0.28, 0.44), 1.4)
 	_ring = ArenaKit.deco_cylinder(self, 0.75, 0.13, Vector3(0.0, 0.07, 0.0), UiKit.ORANGE)
+	ArenaKit.paint_uhd(_ring, "slide", UiKit.ORANGE, 1.6)
 	_display = Node3D.new()
 	_display.position.y = 1.4
 	add_child(_display)

@@ -572,6 +572,10 @@ func _build_from_model() -> bool:
 		"safety": ArenaKit.toon_mat(ORANGE_TIP, 0.26, 0.78, 0.0, true, Color(0.68, 0.20, 0.14), true, 0.78, 0.08, 0.0),
 		"grip": ArenaKit.toon_mat(DARK, 0.84, 0.22, 0.0, true, Color(0.10, 0.14, 0.28), true, 0.0, 0.0, 0.0)
 	}
+	if _uses_uhd_chassis():
+		mat_map["grip"] = ArenaKit.uhd_material("grip", DARK.lightened(0.15), mat_map["grip"], 2.0, false, 0.52, 1.0, true)
+		mat_map["hardware"] = ArenaKit.uhd_material("anodized", data.accent_color, mat_map["hardware"], 1.8, false, 0.48, 1.0, true)
+		mat_map["safety"] = ArenaKit.uhd_material("slide", ORANGE_TIP, mat_map["safety"], 2.0, false, 0.45, 1.0, true)
 	ModelLoader.apply_materials_recursive(model_node, mat_map)
 
 	if chassis_mat is ShaderMaterial:
@@ -619,7 +623,8 @@ func _attach_chainstorm_belt(rot_parent: Node3D) -> void:
 	for i in BELT_LINKS:
 		var link := Node3D.new()
 		rot_parent.add_child(link)
-		_tube(0.017, 0.088, Vector3.ZERO, Color(0.22, 0.62, 1.0), link)
+		var dart_b := _tube(0.017, 0.088, Vector3.ZERO, Color(0.22, 0.62, 1.0), link)
+		ArenaKit.paint_uhd(dart_b, "foam", Color(0.22, 0.62, 1.0), 3.0, false)
 		_tube(0.022, 0.024, Vector3(0.0, 0.0, -0.052), ORANGE_TIP, link)
 		_belt.append(link)
 	_layout_belt()
@@ -657,20 +662,28 @@ func _get_relative_position(node: Node3D, root: Node3D) -> Vector3:
 	return pos
 
 
+func _uses_uhd_chassis() -> bool:
+	return data != null and UhdPack.active()
+
+
 func get_chassis_material() -> Material:
 	var b_col := data.body_color if data != null else Color.WHITE
 	var a_col := data.accent_color if data != null else Color.WHITE
 	var has_custom_skin := skin_id != &"default" and not skin_id.is_empty() and Cosmetics.has_skin(skin_id)
 	if has_custom_skin:
+		var uhd := _uses_uhd_chassis()
 		var mat_key := "%s_%s_%s" % [skin_id, b_col.to_html(false), a_col.to_html(false)]
+		if uhd:
+			mat_key += "_uhd"
 		var skin_mat: ShaderMaterial = _skin_materials.get(mat_key, null)
 		if skin_mat == null:
 			skin_mat = ShaderMaterial.new()
 			skin_mat.shader = _skin_shader
 			skin_mat.set_shader_parameter("body_color", b_col)
 			skin_mat.set_shader_parameter("accent_color", a_col)
-			skin_mat.set_shader_parameter("texture_normal", _body_normal)
-			skin_mat.set_shader_parameter("texture_orm", _body_orm)
+			skin_mat.set_shader_parameter("texture_normal", UhdPack.texture("chassis_normal", _body_normal) if uhd else _body_normal)
+			skin_mat.set_shader_parameter("texture_orm", UhdPack.texture("chassis_orm", _body_orm) if uhd else _body_orm)
+			skin_mat.set_shader_parameter("uhd_detail", uhd)
 			skin_mat.set_shader_parameter("texture_detail_normal", _detail_normal)
 			skin_mat.set_shader_parameter("normal_scale", 0.20)
 			skin_mat.set_shader_parameter("detail_normal_scale", 10.0)
@@ -681,7 +694,8 @@ func get_chassis_material() -> Material:
 			skin_mat.set_shader_parameter("finish_mode", Cosmetics.skin_finish(skin_id))
 			_skin_materials[mat_key] = skin_mat
 		return skin_mat
-	return ArenaKit.toon_mat(b_col, 0.26, 0.74, 0.0, true, Color(0.22, 0.26, 0.58), true, 0.76, 0.0, 0.04)
+	var fallback := ArenaKit.toon_mat(b_col, 0.26, 0.74, 0.0, true, Color(0.22, 0.26, 0.58), true, 0.76, 0.0, 0.04)
+	return ArenaKit.uhd_material("chassis", b_col, fallback, 1.5, false, 0.45) if _uses_uhd_chassis() else fallback
 
 
 func _build_pistol(double_barrel: bool) -> void:
@@ -792,7 +806,9 @@ func _build_bat() -> void:
 	barrel.bottom_radius = 0.046
 	barrel.height = 0.36
 	barrel.radial_segments = 24
-	_part(barrel, Vector3(0.0, 0.48, 0.0), body, Vector3.ZERO, bat_pivot, 0.0)
+	var foam_barrel := _part(barrel, Vector3(0.0, 0.48, 0.0), body, Vector3.ZERO, bat_pivot, 0.0)
+	if UhdPack.active() and (skin_id == &"default" or skin_id.is_empty()):
+		foam_barrel.material_override = ArenaKit.uhd_material("foam", body, foam_barrel.material_override, 2.2, false, 0.58)
 
 	# Bold twin racing stripes around the sweet spot
 	for sy: float in [0.39, 0.56]:
@@ -866,7 +882,8 @@ func _build_rotary() -> void:
 	for i in BELT_LINKS:
 		var link := Node3D.new()
 		rot_parent.add_child(link)
-		_tube(0.017, 0.085, Vector3.ZERO, Color(0.3, 0.65, 1.0), link)
+		var dart_b := _tube(0.017, 0.085, Vector3.ZERO, Color(0.3, 0.65, 1.0), link)
+		ArenaKit.paint_uhd(dart_b, "foam", Color(0.3, 0.65, 1.0), 3.0, false)
 		_tube(0.021, 0.022, Vector3(0.0, 0.0, -0.05), ORANGE_TIP, link)
 		_belt.append(link)
 	_layout_belt()
@@ -988,18 +1005,22 @@ func _part(mesh: Mesh, pos: Vector3, color: Color, rot_deg: Vector3, parent: Nod
 	instance.mesh = mesh
 	var is_chassis := not color.is_equal_approx(ORANGE_TIP) and not color.is_equal_approx(DARK) and metallic < 0.2
 	var has_custom_skin := skin_id != &"default" and not skin_id.is_empty() and Cosmetics.has_skin(skin_id)
+	var uhd := _uses_uhd_chassis()
 	if is_chassis and has_custom_skin:
 		var b_col := data.body_color if data != null else color
 		var a_col := data.accent_color if data != null else color
 		var mat_key := "%s_%s_%s" % [skin_id, b_col.to_html(false), a_col.to_html(false)]
+		if uhd:
+			mat_key += "_uhd"
 		var skin_mat: ShaderMaterial = _skin_materials.get(mat_key, null)
 		if skin_mat == null:
 			skin_mat = ShaderMaterial.new()
 			skin_mat.shader = _skin_shader
 			skin_mat.set_shader_parameter("body_color", b_col)
 			skin_mat.set_shader_parameter("accent_color", a_col)
-			skin_mat.set_shader_parameter("texture_normal", _body_normal)
-			skin_mat.set_shader_parameter("texture_orm", _body_orm)
+			skin_mat.set_shader_parameter("texture_normal", UhdPack.texture("chassis_normal", _body_normal) if uhd else _body_normal)
+			skin_mat.set_shader_parameter("texture_orm", UhdPack.texture("chassis_orm", _body_orm) if uhd else _body_orm)
+			skin_mat.set_shader_parameter("uhd_detail", uhd)
 			skin_mat.set_shader_parameter("texture_detail_normal", _detail_normal)
 			skin_mat.set_shader_parameter("normal_scale", 0.20)
 			skin_mat.set_shader_parameter("detail_normal_scale", 10.0)
@@ -1018,12 +1039,16 @@ func _part(mesh: Mesh, pos: Vector3, color: Color, rot_deg: Vector3, parent: Nod
 		instance.set_instance_shader_parameter("part_offset", part_offset)
 		instance.set_instance_shader_parameter("part_rot", part_rot)
 	elif color.is_equal_approx(DARK) and metallic < 0.2:
-		instance.material_override = ArenaKit.toon_mat(DARK, 0.78, 0.24, 0.22 if first_person else 0.60, true, Color(0.10, 0.14, 0.28))
+		var dark_fb := ArenaKit.toon_mat(DARK, 0.78, 0.24, 0.22 if first_person else 0.60, true, Color(0.10, 0.14, 0.28))
+		instance.material_override = ArenaKit.uhd_material("grip", DARK.lightened(0.15), dark_fb, 2.0, false, 0.52) if uhd else dark_fb
 	elif metallic > 0.4:
-		instance.material_override = ArenaKit.toon_mat(color, 0.26, 0.78, 0.22 if first_person else 0.60, true)
+		var met_fb := ArenaKit.toon_mat(color, 0.26, 0.78, 0.22 if first_person else 0.60, true)
+		instance.material_override = ArenaKit.uhd_material("anodized", color, met_fb, 2.0, false, 0.48) if uhd else met_fb
 	else:
 		var s_tint := Color(0.68, 0.20, 0.14) if color.is_equal_approx(ORANGE_TIP) else Color(0.24, 0.28, 0.58)
-		instance.material_override = ArenaKit.toon_mat(color, 0.32, 0.66, 0.22 if first_person else 0.60, true, s_tint)
+		var part_fb := ArenaKit.toon_mat(color, 0.32, 0.66, 0.22 if first_person else 0.60, true, s_tint)
+		var fam := "slide" if color.is_equal_approx(ORANGE_TIP) else "chassis"
+		instance.material_override = ArenaKit.uhd_material(fam, color, part_fb, 1.8, false, 0.45) if uhd else part_fb
 	instance.position = pos
 	instance.rotation_degrees = rot_deg
 	if first_person:

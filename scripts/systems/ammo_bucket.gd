@@ -120,8 +120,8 @@ func _build() -> void:
 	body.add_child(collision)
 	add_child(body)
 
-	ArenaKit.deco_cylinder(self, 0.42, 0.75, Vector3(0.0, 0.375, 0.0), bucket_color, Vector3.ZERO, 0.56)
-	ArenaKit.deco_cylinder(self, 0.6, 0.08, Vector3(0.0, 0.76, 0.0), bucket_color.darkened(0.25), Vector3.ZERO, 0.6)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.42, 0.75, Vector3(0.0, 0.375, 0.0), bucket_color, Vector3.ZERO, 0.56), "slide", bucket_color, 1.2)
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.6, 0.08, Vector3(0.0, 0.76, 0.0), bucket_color.darkened(0.25), Vector3.ZERO, 0.6), "slide", bucket_color.darkened(0.15), 1.4)
 
 	# A pile of darts poking out of the top; it sinks as the bucket drains.
 	_pile = Node3D.new()
@@ -133,8 +133,8 @@ func _build() -> void:
 		dart.position = spot + Vector3(0.0, 0.3, 0.0)
 		dart.rotation = Vector3(spot.z * 1.4, 0.0, -spot.x * 1.4)
 		_pile.add_child(dart)
-		ArenaKit.deco_cylinder(dart, 0.07, 0.42, Vector3.ZERO, Color(0.25, 0.6, 1.0))
-		ArenaKit.deco_cylinder(dart, 0.085, 0.1, Vector3(0.0, 0.26, 0.0), Color(1.0, 0.45, 0.05))
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart, 0.07, 0.42, Vector3.ZERO, Color(0.25, 0.6, 1.0)), "foam", Color(0.25, 0.6, 1.0), 3.0, false)
+		ArenaKit.paint_uhd(ArenaKit.deco_cylinder(dart, 0.085, 0.1, Vector3(0.0, 0.26, 0.0), Color(1.0, 0.45, 0.05)), "slide", Color(1.0, 0.45, 0.05), 3.0, false)
 
 	# Ring on the grass showing the refill range.
 	_ring = MeshInstance3D.new()

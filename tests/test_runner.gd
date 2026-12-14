@@ -134,6 +134,10 @@ func _ready() -> void:
 	await _test_v2_cover_art_parity()
 	# v1.0 UAT Mega Patch Regressions (v2.1.0)
 	await _test_v1_uat_remediations()
+	# UHD Texture Expansion 2.0.0 & Showcase 1.0.0 Compatibility
+	await _test_uhd_expansion_and_compatibility()
+	# Maple Manor: Two-Story Toy-Box House (Accessible Stairs + Upper Floor NavMesh)
+	await _test_maple_manor()
 	print("\n==== %d passed, %d failed ====" % [_passed, _failed])
 	Sfx.quit_game(1 if _failed > 0 else 0)
 
@@ -5265,8 +5269,8 @@ func _test_v1_0_release_regressions() -> void:
 	check(str(ProjectSettings.get_setting("application/config/version", "")) == "2.0.0",
 		"project.godot application/config/version is 2.0.0")
 
-	# 2. All 9 arenas have explicit objectives, spawns, roam points, and AgX atmosphere
-	check(MatchScene.ARENAS.size() == 9, "MatchScene registers all 9 arenas")
+	# 2. All 10 arenas have explicit objectives, spawns, roam points, and AgX atmosphere
+	check(MatchScene.ARENAS.size() == 10, "MatchScene registers all 10 arenas")
 	for i in MatchScene.ARENAS.size():
 		var info: Dictionary = MatchScene.ARENAS[i]
 		var arena_path: String = str(info["path"])
@@ -5970,8 +5974,247 @@ func _test_v1_uat_remediations() -> void:
 	await end_match(bomb_game, saved_mode_uat)
 
 
+func _test_uhd_expansion_and_compatibility() -> void:
+	section("UHD Texture Pack & Showcase 1.0.0/2.0.0 Compatibility")
+
+	# 1. Catalog budget & coverage ledger completeness (repo environment)
+	if FileAccess.file_exists("res://tools/uhd/materials.json"):
+		var mat_text := FileAccess.get_file_as_string("res://tools/uhd/materials.json")
+		var mats: Variant = JSON.parse_string(mat_text)
+		check(mats is Dictionary and (mats as Dictionary).size() == 34,
+			"materials.json registers all 34 UHD material families")
+		if mats is Dictionary:
+			var map_count := 0
+			var est_mib := 0.0
+			for fam: String in (mats as Dictionary).keys():
+				var job: Dictionary = (mats as Dictionary)[fam]
+				var channels: Array = job.get("maps", [])
+				map_count += channels.size()
+				var side := int(job.get("size", 1024))
+				# Each 2048 PBR triplet ~16 MiB BPTC; 1024 triplet ~4 MiB BPTC
+				est_mib += (float(side) / 1024.0) * (float(side) / 1024.0) * 4.0
+			check(map_count == 100, "materials.json declares all 100 texture maps (%d)" % map_count)
+			check(est_mib <= 485.0, "Estimated UHD PCK payload fits cleanly under 500 MiB cap (%.1f MiB)" % est_mib)
+
+	if FileAccess.file_exists("res://tools/uhd/coverage.json"):
+		var cov_text := FileAccess.get_file_as_string("res://tools/uhd/coverage.json")
+		var cov: Variant = JSON.parse_string(cov_text)
+		check(cov is Dictionary, "coverage.json parses cleanly")
+		if cov is Dictionary:
+			var cov_dict: Dictionary = cov
+			var unresolved := 0
+			for sec: String in ["arenas", "shared_scopes"]:
+				var entries: Dictionary = cov_dict.get(sec, {})
+				for k: String in entries.keys():
+					var item: Dictionary = entries[k]
+					for s: Dictionary in item.get("surfaces", []):
+						var st: String = str(s.get("status", "pending"))
+						if st != "verified" and st != "excluded":
+							unresolved += 1
+			check(unresolved == 0, "coverage.json has zero pending/partial items (%d unresolved)" % unresolved)
+
+	# 2. Missing-key fallback safety & Showcase 1.0.0 backwards compatibility
+	var fb_mat := StandardMaterial3D.new()
+	var probe_node := MeshInstance3D.new()
+	probe_node.mesh = BoxMesh.new()
+	probe_node.material_override = fb_mat
+	add_child(probe_node)
+	check(UhdPack.texture("__nonexistent_key__", null) == null,
+		"UhdPack.texture safely returns null for absent keys")
+	var ret_fb := ArenaKit.uhd_material("fur", Color(0.8, 0.7, 0.5), fb_mat, 2.0, false)
+	ArenaKit.paint_uhd(probe_node, "ice", Color.WHITE, 1.0)
+	ArenaKit.paint_painted_wood(probe_node, Color(0.2, 0.5, 1.0))
+	ArenaKit.paint_flag_banners(probe_node)
+	ArenaKit.paint_prop(probe_node, "denim")
+	check(ret_fb != null and probe_node.material_override != null,
+		"ArenaKit UHD helpers safely handle inactive/subset packs without null crashes")
+	probe_node.queue_free()
+
+	# 3. Settings persistence & corrupt/missing PCK security rejection
+	var orig_uhd_on := GameSettings.uhd_pack_enabled
+	var orig_uhd_slot := GameSettings.uhd_pack_slot
+	GameSettings.uhd_pack_enabled = true
+	GameSettings.uhd_pack_slot = "0123456789abcdef0123456789abcdef"
+	GameSettings.save_settings()
+	GameSettings.uhd_pack_enabled = false
+	GameSettings.uhd_pack_slot = ""
+	GameSettings.load_settings()
+	check(GameSettings.uhd_pack_enabled == true and GameSettings.uhd_pack_slot == "0123456789abcdef0123456789abcdef",
+		"GameSettings persists uhd_pack_enabled and uhd_pack_slot cleanly across save/load")
+	GameSettings.uhd_pack_enabled = orig_uhd_on
+	GameSettings.uhd_pack_slot = orig_uhd_slot
+	GameSettings.save_settings()
+
+	const uhd_script: GDScript = preload("res://scripts/core/uhd_pack.gd")
+	var missing_res: Dictionary = uhd_script._inspect("user://__missing_uhd_test_dir__", true)
+	check(missing_res.has("error"), "UhdPack._inspect rejects missing pack bundle cleanly")
+	var bad_dir := "user://__tampered_uhd_test__"
+	DirAccess.make_dir_recursive_absolute(bad_dir)
+	var bf_file := FileAccess.open(bad_dir.path_join(UhdPack.PACK_FILE), FileAccess.WRITE)
+	if bf_file != null:
+		bf_file.store_buffer(PackedByteArray([1, 2, 3, 4]))
+		bf_file.close()
+	var bm_file := FileAccess.open(bad_dir.path_join(UhdPack.MANIFEST_FILE), FileAccess.WRITE)
+	if bm_file != null:
+		bm_file.store_string('{"id":"dartstorm-uhd-showcase","schema":1}')
+		bm_file.close()
+	var bs_file := FileAccess.open(bad_dir.path_join(UhdPack.SIGNATURE_FILE), FileAccess.WRITE)
+	if bs_file != null:
+		bs_file.store_buffer(PackedByteArray([9, 8, 7, 6]))
+		bs_file.close()
+	var bad_res: Dictionary = uhd_script._inspect(bad_dir, true)
+	check(bad_res.has("error"), "UhdPack._inspect rejects invalid/tampered signature cleanly")
+	uhd_script._remove_install(bad_dir)
+
+	# 4. Shared Scopes, Elemental Visuals, Blaster Skins & DogHouse Instantiation
+	var cm := CharacterModel.new()
+	add_child(cm)
+	cm.setup("UhdChar", Color(0.2, 0.55, 1.0), &"bunny")
+	cm.set_elemental_visual(DartData.Element.ICE, true)
+	cm.set_elemental_visual(DartData.Element.FIRE, true)
+	cm.set_elemental_visual(DartData.Element.WATER, true)
+	cm.trigger_hit_flash()
+	cm.set_zombie(true)
+	cm.set_zombie(false)
+	var chain_w := load("res://resources/weapons/flaxs_chainstorm.tres") as WeaponData
+	var bat_w := load("res://resources/weapons/foam_bat.tres") as WeaponData
+	cm.set_weapon(chain_w, &"cyber", {&"optic": &"marksman_scope", &"barrel": &"whisper_shroud"})
+	cm.set_weapon(bat_w, &"default")
+	check(cm.get_weapon() != null and cm.hat_id() == &"bunny",
+		"CharacterModel preserves bunny fur hat, elemental states, and blaster models cleanly")
+	cm.queue_free()
+
+	var dog_h := DogHouse.new()
+	var ice_p := IceSlick.new()
+	var wat_p := WaterPuddle.new()
+	var obs_s := ObsidianStone.new()
+	var flag_u := FlagPickup.new()
+	var bomb_u := BombTarget.new()
+	var core_u := BaseCore.new()
+	var bar_u := BaseBarricade.new()
+	var jmp_u := JumpPad.new()
+	var wob_u := WobbleTarget.new()
+	var wnd_u := WindZone.new()
+	var vnt_u := WindVent.new()
+	var grn_u := GrenadePickup.new()
+	var shd_u := ShieldPickup.new()
+	var elm_u := ElementalPickup.new()
+	var amb_u := AmmoBucket.new()
+	var obj_nodes: Array[Node] = [dog_h, ice_p, wat_p, obs_s, flag_u, bomb_u, core_u, bar_u, jmp_u, wob_u, wnd_u, vnt_u, grn_u, shd_u, elm_u, amb_u]
+	for n in obj_nodes:
+		add_child(n)
+	await physics_frames(2)
+	var valid_count := 0
+	for n in obj_nodes:
+		if is_instance_valid(n):
+			valid_count += 1
+		n.queue_free()
+	check(valid_count == obj_nodes.size(),
+		"All 16 shared arena props, pickups, and hazards instantiate cleanly (%d/%d)" % [valid_count, obj_nodes.size()])
+	await physics_frames(2)
+
+	# 5. All 10 Arenas Instantiate & Retain Valid Colliders/Spawns Under Expansion Layer
+	var all_arenas: Array[Arena] = [
+		BackyardFortress.new(), HomeTurf.new(), TempestTreehouse.new(),
+		Playground.new(), SunnyPark.new(), SoccerField.new(),
+		TwoForts.new(), DustCourtyard.new(), Dust2.new(), MapleManor.new(),
+	]
+	for a: Arena in all_arenas:
+		a.bake_navigation = false
+		add_child(a)
+		await physics_frames(1)
+		var col_shapes := a.find_children("*", "CollisionShape3D", true, false)
+		check(col_shapes.size() >= 25 and a.spawn_points.size() >= 4,
+			"Arena %s retains geometry colliders (%d) and spawn points (%d)" % [a.arena_name, col_shapes.size(), a.spawn_points.size()])
+		a.queue_free()
+		await physics_frames(1)
 
 
+func _test_maple_manor() -> void:
+	section("Maple Manor: two-story toy-box house with accessible stairs")
+	check(DedicatedServer.parse_arena("maple_manor") == 9, "DedicatedServer.parse_arena('maple_manor') -> 9")
+	check(DedicatedServer.parse_arena("manor") == 9, "DedicatedServer.parse_arena('manor') -> 9")
 
+	var arena := (load(MatchScene.arena_path(9)) as PackedScene).instantiate() as Arena
+	add_child(arena)
+	await physics_frames(2)
+	check(arena is MapleManor and arena.arena_name == "Maple Manor", "arena 9 loads Maple Manor")
+	check(arena.spawn_points.size() >= 16, "Maple Manor defines >= 16 spawns (%d)" % arena.spawn_points.size())
+	var upper_spawns := 0
+	for m in arena.spawn_points:
+		if m.global_position.y >= MapleManor.FLOOR2_Y - 0.5:
+			upper_spawns += 1
+	check(upper_spawns >= 4, "Maple Manor includes upper-floor spawns (%d)" % upper_spawns)
+	check(arena.buckets.size() >= 6, "Maple Manor has >= 6 ammo buckets across both floors (%d)" % arena.buckets.size())
+	check(arena.power_up_spots.size() >= 1, "Maple Manor defines upper landing power-up spot")
+	check(arena.find_children("*", "ReflectiveSurface", true, false).size() >= 3, "Maple Manor has >= 3 ricochet mirrors")
+	check(arena.find_children("*", "JumpPad", true, false).size() >= 5, "Maple Manor has >= 5 bouncy beds and patio trampoline")
+	check(arena.find_children("*", "WobbleTarget", true, false).size() >= 3, "Maple Manor has >= 3 dartboards")
+	check(arena.wind_field.get_wind_at(Vector3(-6.0, 2.5, -11.0)).length() > 10.0, "Family room fan creates wind zone")
 
+	# Every spawn point is clear of walls, slabs, and furniture.
+	var space := arena.get_world_3d().direct_space_state
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = Actor.BODY_RADIUS
+	capsule.height = Actor.BODY_HEIGHT
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.collision_mask = Layers.WORLD
+	var clear := 0
+	var blocked_spawns: Array[String] = []
+	for marker in arena.spawn_points:
+		query.transform = Transform3D(Basis.IDENTITY, marker.global_position + Vector3.UP * (Actor.BODY_HEIGHT * 0.5 + 0.05))
+		if space.intersect_shape(query, 1).is_empty():
+			clear += 1
+		else:
+			blocked_spawns.append(str(marker.global_position))
+	check(clear == arena.spawn_points.size(),
+		"every Maple Manor spawn is clear of walls and furniture (%d/%d) %s" % [clear, arena.spawn_points.size(), ", ".join(blocked_spawns)])
 
+	# Zero-jump capsule walk up BOTH the Grand Central Staircase AND Backyard Toy Race-Track Ramp.
+	var stair_top := _walk_capsule_up_ramp(arena, MapleManor.STAIR_LOW, MapleManor.STAIR_HIGH)
+	check(stair_top >= MapleManor.FLOOR2_Y - 0.12,
+		"player capsule walks cleanly up the Grand Central Staircase with zero jump (reached %.2f / %.2f)" % [stair_top, MapleManor.FLOOR2_Y])
+	var ramp_top := _walk_capsule_up_ramp(arena, MapleManor.PERGOLA_RAMP_LOW, MapleManor.PERGOLA_RAMP_HIGH)
+	check(ramp_top >= MapleManor.FLOOR2_Y - 0.12,
+		"player capsule walks cleanly up the Backyard Pergola Ramp with zero jump (reached %.2f / %.2f)" % [ramp_top, MapleManor.FLOOR2_Y])
+
+	# Team balance: front (Blue) and backyard (Orange) each have >= 6 home spawns.
+	check(arena.team_bases.size() == 2, "Maple Manor defines Blue (front) and Orange (backyard) team bases")
+	var home := [0, 0]
+	for marker in arena.spawn_points:
+		var spot := marker.global_position
+		home[0 if spot.distance_to(arena.team_bases[0]) < spot.distance_to(arena.team_bases[1]) else 1] += 1
+	check(home[0] >= 6 and home[1] >= 6, "each team has >= 6 home spawns (blue %d, orange %d)" % [home[0], home[1]])
+
+	# NavMesh bake & full two-story bot reachability from Front Driveway to EVERY room upstairs & rooftops.
+	var waited := 0
+	while not arena.is_navigation_ready and waited < 900:
+		await get_tree().physics_frame
+		waited += 1
+	check(arena.is_navigation_ready, "Maple Manor two-story navmesh baked (after %d frames)" % waited)
+	var nav_map := arena.geometry.get_navigation_map()
+	var start := arena.spawn_points[0].global_position
+	waited = 0
+	while NavigationServer3D.map_get_path(nav_map, start, arena.team_bases[1], true).is_empty() and waited < 300:
+		await get_tree().physics_frame
+		waited += 1
+	var reachable := 0
+	var missing: Array[String] = []
+	for point in arena.roam_points:
+		var path := NavigationServer3D.map_get_path(nav_map, start, point, true)
+		if path.size() >= 2 and path[-1].distance_to(point) < 2.2:
+			reachable += 1
+		else:
+			missing.append(str(point))
+	check(reachable == arena.roam_points.size(),
+		"bots can navigate from front driveway to every ground, upper-floor & rooftop room (%d/%d) %s" % [reachable, arena.roam_points.size(), ", ".join(missing)])
+	var landing_path := NavigationServer3D.map_get_path(nav_map, start, Vector3(0.0, MapleManor.FLOOR2_Y, -5.0), true)
+	check(landing_path.size() >= 2 and landing_path[-1].y > MapleManor.FLOOR2_Y - 0.5,
+		"bots climb the central staircase to the Upper Landing (reached Y=%.2f)" % (landing_path[-1].y if not landing_path.is_empty() else -1.0))
+	var garage_roof_path := NavigationServer3D.map_get_path(nav_map, start, Vector3(-21.0, MapleManor.FLOOR2_Y, 9.5), true)
+	check(garage_roof_path.size() >= 2 and garage_roof_path[-1].y > MapleManor.FLOOR2_Y - 0.5,
+		"bots reach the Double Garage Roof Terrace via Upper Bed 2 (reached Y=%.2f)" % (garage_roof_path[-1].y if not garage_roof_path.is_empty() else -1.0))
+
+	arena.queue_free()
+	await physics_frames(2)

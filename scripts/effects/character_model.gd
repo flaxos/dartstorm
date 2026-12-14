@@ -213,13 +213,29 @@ func hat_id() -> StringName:
 
 func _ensure_instance_materials() -> void:
 	if _my_shirt_mat == null:
-		_my_shirt_mat = _make_toon_mat(_tint, 0.86, _fleece_normal, 0.55, false, 0.08, 0.0, 5.5)
+		_my_shirt_mat = _apply_char_uhd(_make_toon_mat(_tint, 0.86, _fleece_normal, 0.55, false, 0.08, 0.0, 5.5), "fleece", 4.2, 0.68)
 	if _my_pants_mat == null:
-		_my_pants_mat = _make_toon_mat(Color(0.14, 0.24, 0.44), 0.88, _denim_normal, 0.58, false, 0.0, 0.0, 6.0)
+		_my_pants_mat = _apply_char_uhd(_make_toon_mat(Color(0.14, 0.24, 0.44), 0.88, _denim_normal, 0.58, false, 0.0, 0.0, 6.0), "denim", 4.5, 0.72)
 	if _my_skin_mat == null:
 		_my_skin_mat = _make_toon_mat(SKIN, 0.56, null, 0.0, false, 0.68, 0.06, 2.0)
 	if _my_sneaker_mat == null:
-		_my_sneaker_mat = _make_toon_mat(Color(0.97, 0.97, 0.99), 0.54, _sneaker_normal, 0.48, false, 0.0, 0.22, 4.0)
+		_my_sneaker_mat = _apply_char_uhd(_make_toon_mat(Color(0.97, 0.97, 0.99), 0.54, _sneaker_normal, 0.48, false, 0.0, 0.22, 4.0), "rubber", 3.8, 0.58)
+
+
+static func _apply_char_uhd(mat: ShaderMaterial, family: String, n_uv_scale: float, n_strength: float) -> ShaderMaterial:
+	if mat == null or not UhdPack.active():
+		return mat
+	var alb := UhdPack.texture(family + "_albedo")
+	var norm := UhdPack.texture(family + "_normal")
+	if alb != null:
+		mat.set_shader_parameter(&"albedo_texture", alb)
+		mat.set_shader_parameter(&"use_albedo_texture", true)
+	if norm != null:
+		mat.set_shader_parameter(&"texture_normal", norm)
+		mat.set_shader_parameter(&"normal_scale", n_strength)
+		mat.set_shader_parameter(&"normal_uv_scale", n_uv_scale)
+		mat.set_shader_parameter(&"use_normal_map", true)
+	return mat
 
 
 func _set_toon_param(param: StringName, value: float) -> void:
@@ -588,26 +604,30 @@ func _build() -> void:
 	if _build_from_hero_model():
 		return
 
-	var shirt := _cloth_mat(_tint)
-	var pants := _cloth_mat(NAVY)
+	var shirt := ArenaKit.uhd_material("fleece", _tint, _cloth_mat(_tint), 3.4, false, 0.68)
+	var pants := ArenaKit.uhd_material("denim", NAVY, _cloth_mat(NAVY), 3.8, false, 0.72)
+	var sneaker_sole := ArenaKit.uhd_material("rubber", Color(0.97, 0.97, 0.99), _sneaker_mat(), 3.6, false, 0.58)
+	var sneaker_trim := ArenaKit.uhd_material("fabric", _tint.darkened(0.25), _cloth_mat(_tint.darkened(0.25)), 3.2, false, 0.62)
+	var cowl_mat := ArenaKit.uhd_material("fleece", _tint.darkened(0.18), _cloth_mat(_tint.darkened(0.18)), 3.4, false, 0.68)
+	var pocket_mat := ArenaKit.uhd_material("fleece", _tint.darkened(0.28), _cloth_mat(_tint.darkened(0.28)), 3.4, false, 0.68)
 	_legs.clear()
 	for side: float in [-1.0, 1.0]:
 		var leg := _capsule(self, 0.12, 0.74, Vector3(side * 0.15, 0.37, 0.0), pants)
 		_legs.append(leg)
 
 		# Stylized High-Traction Sneaker attached to foot
-		_box_child(leg, Vector3(0.15, 0.055, 0.28), Vector3(0.0, -0.34, -0.04), _sneaker_mat())
-		_box_child(leg, Vector3(0.14, 0.08, 0.22), Vector3(0.0, -0.28, -0.03), _cloth_mat(_tint.darkened(0.25)))
-		_box_child(leg, Vector3(0.145, 0.065, 0.09), Vector3(0.0, -0.32, -0.15), _sneaker_mat())
+		_box_child(leg, Vector3(0.15, 0.055, 0.28), Vector3(0.0, -0.34, -0.04), sneaker_sole)
+		_box_child(leg, Vector3(0.14, 0.08, 0.22), Vector3(0.0, -0.28, -0.03), sneaker_trim)
+		_box_child(leg, Vector3(0.145, 0.065, 0.09), Vector3(0.0, -0.32, -0.15), sneaker_sole)
 
 	_upper = Node3D.new()
 	add_child(_upper)
 	_torso = _capsule(_upper, 0.31, 0.86, Vector3(0.0, 1.05, 0.0), shirt)
 
 	# Hoodie / Combat Vest Cowl Collar
-	_tube_child(_upper, 0.26, 0.07, Vector3(0.0, 1.48, 0.0), _cloth_mat(_tint.darkened(0.18)))
+	_tube_child(_upper, 0.26, 0.07, Vector3(0.0, 1.48, 0.0), cowl_mat)
 	# Tactical chest pocket
-	_box_child(_upper, Vector3(0.11, 0.13, 0.04), Vector3(0.12, 1.15, -0.29), _cloth_mat(_tint.darkened(0.28)))
+	_box_child(_upper, Vector3(0.11, 0.13, 0.04), Vector3(0.12, 1.15, -0.29), pocket_mat)
 
 	# Head
 	_head = _sphere_child(_upper, 0.26, Vector3(0.0, 1.66, 0.0), _skin_mat(SKIN), 1.0)
@@ -633,7 +653,7 @@ func _build() -> void:
 		_arms.append(arm)
 
 		# Sleeve cuff
-		_tube_child(arm, 0.092, 0.04, Vector3(0.0, -0.22, 0.0), _cloth_mat(_tint.darkened(0.2)))
+		_tube_child(arm, 0.092, 0.04, Vector3(0.0, -0.22, 0.0), cowl_mat)
 		# Molded hand
 		_sphere_child(arm, 0.072, Vector3(0.0, -0.28, 0.0), _skin_mat(SKIN), 0.85)
 
@@ -651,8 +671,8 @@ func _build() -> void:
 	# Chainstorm ammo backpack (only shown while carrying it).
 	_backpack = Node3D.new()
 	_upper.add_child(_backpack)
-	ArenaKit.deco_box(_backpack, Vector3(0.5, 0.6, 0.28), Vector3(0.0, 1.12, 0.38), Color(1.0, 0.5, 0.1))
-	ArenaKit.deco_box(_backpack, Vector3(0.52, 0.1, 0.3), Vector3(0.0, 1.3, 0.38), Color(1.0, 0.85, 0.2))
+	ArenaKit.paint_uhd(ArenaKit.deco_box(_backpack, Vector3(0.5, 0.6, 0.28), Vector3(0.0, 1.12, 0.38), Color(1.0, 0.5, 0.1)), "slide", Color(1.0, 0.5, 0.1), 1.6, false)
+	ArenaKit.paint_uhd(ArenaKit.deco_box(_backpack, Vector3(0.52, 0.1, 0.3), Vector3(0.0, 1.3, 0.38), Color(1.0, 0.85, 0.2)), "slide", Color(1.0, 0.85, 0.2), 1.6, false)
 	_backpack.visible = false
 
 	_build_overhead_and_shield()
@@ -684,6 +704,8 @@ func _build_from_hero_model() -> bool:
 
 	_ensure_instance_materials()
 	var hair_mat := _make_toon_mat(Color(0.48, 0.27, 0.14), 0.44, _hair_normal, 0.62, false, 0.14, 0.18, 4.0)
+	var hardware_fb := ArenaKit.toon_mat(Color(0.18, 0.22, 0.32), 0.28, 0.72, 0.0, true, Color(0.2, 0.24, 0.4), false, 0.30, 0.0, 0.72)
+	var white_trim_fb := ArenaKit.toon_mat(Color(0.98, 0.97, 0.93), 0.65, 0.28, 0.0, true)
 	var mat_map := {
 		"clothing": _my_shirt_mat,
 		"shirt": _my_shirt_mat,
@@ -692,8 +714,8 @@ func _build_from_hero_model() -> bool:
 		"shoes": _my_sneaker_mat,
 		"sneaker": _my_sneaker_mat,
 		"hair": hair_mat,
-		"hardware": ArenaKit.toon_mat(Color(0.18, 0.22, 0.32), 0.28, 0.72, 0.0, true, Color(0.2, 0.24, 0.4), false, 0.30, 0.0, 0.72),
-		"whitetrim": ArenaKit.toon_mat(Color(0.98, 0.97, 0.93), 0.65, 0.28, 0.0, true),
+		"hardware": ArenaKit.uhd_material("anodized", Color(0.24, 0.28, 0.40), hardware_fb, 2.2, false, 0.55, 1.0, true),
+		"whitetrim": ArenaKit.uhd_material("rubber", Color(0.98, 0.97, 0.94), white_trim_fb, 3.0, false, 0.45, 1.0, true),
 		"sclera": ArenaKit.toon_mat(Color(0.99, 0.99, 1.0), 0.08, 0.90, 0.0, true, Color(0.68, 0.76, 0.92), false, 0.95),
 		"iris": ArenaKit.toon_mat(Color(0.24, 0.50, 0.92), 0.08, 0.92, 0.0, true, Color(0.18, 0.26, 0.52), false, 0.95),
 		"pupil": ArenaKit.toon_mat(Color(0.03, 0.04, 0.07), 0.06, 0.95, 0.0, true, Color(0.05, 0.05, 0.1), false, 0.95),
@@ -734,8 +756,8 @@ func _build_from_hero_model() -> bool:
 	_backpack = ModelLoader.get_or_create_socket(_hero_model_node, &"Socket_Back", &"Chest")
 	# Populate Chainstorm ammo pack geometry on the back socket (only visible while carrying Rotary)
 	if _backpack != null and _backpack.get_child_count() == 0:
-		ArenaKit.deco_box(_backpack, Vector3(0.46, 0.56, 0.24), Vector3(0.0, -0.08, 0.16), Color(1.0, 0.5, 0.1))
-		ArenaKit.deco_box(_backpack, Vector3(0.48, 0.09, 0.26), Vector3(0.0, 0.10, 0.16), Color(1.0, 0.85, 0.2))
+		ArenaKit.paint_uhd(ArenaKit.deco_box(_backpack, Vector3(0.46, 0.56, 0.24), Vector3(0.0, -0.08, 0.16), Color(1.0, 0.5, 0.1)), "slide", Color(1.0, 0.5, 0.1), 1.6, false)
+		ArenaKit.paint_uhd(ArenaKit.deco_box(_backpack, Vector3(0.48, 0.09, 0.26), Vector3(0.0, 0.10, 0.16), Color(1.0, 0.85, 0.2)), "slide", Color(1.0, 0.85, 0.2), 1.6, false)
 		_backpack.visible = false
 
 	var anim_player: AnimationPlayer = _hero_model_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -813,14 +835,14 @@ func _build_hat() -> void:
 			hat_node.position = Vector3(0.0, base_y, 0.0)
 			_hat_root.add_child(hat_node)
 			ModelLoader.apply_materials_recursive(hat_node, {
-				"main": _cloth_mat(_tint.darkened(0.2)),
-				"accent": _cloth_mat(_tint.lightened(0.3))
+				"main": ArenaKit.uhd_material("fabric", _tint.darkened(0.2), _cloth_mat(_tint.darkened(0.2)), 3.2, false, 0.62),
+				"accent": ArenaKit.uhd_material("fleece", _tint.lightened(0.3), _cloth_mat(_tint.lightened(0.3)), 3.2, false, 0.65)
 			})
 			return
 
 	var main := _tint.darkened(0.14)
-	var main_mat := ArenaKit.toon_mat(main, 0.42, 0.48, 0.72, true)
-	var accent_mat := ArenaKit.toon_mat(_tint.lightened(0.25), 0.38, 0.52, 0.65, true)
+	var main_mat := ArenaKit.uhd_material("fabric", main, ArenaKit.toon_mat(main, 0.42, 0.48, 0.72, true), 3.0, false, 0.62)
+	var accent_mat := ArenaKit.uhd_material("fleece", _tint.lightened(0.25), ArenaKit.toon_mat(_tint.lightened(0.25), 0.38, 0.52, 0.65, true), 3.0, false, 0.65)
 	match _hat_id:
 		&"cap":
 			# Keep exactly 2 direct children under Socket_Head for hat-swap leak regression test
@@ -831,30 +853,30 @@ func _build_hat() -> void:
 		&"beanie":
 			_sphere_child(_hat_root, 0.285, Vector3(0.0, base_y - 0.02, 0.01), main_mat, 0.78)
 			_tube_child(_hat_root, 0.292, 0.085, Vector3(0.0, base_y - 0.07, 0.01), accent_mat)
-			_sphere_child(_hat_root, 0.088, Vector3(0.0, base_y + 0.21, 0.01), ArenaKit.toon_mat(Color.WHITE, 0.65, 0.25, 0.60, true))
+			_sphere_child(_hat_root, 0.088, Vector3(0.0, base_y + 0.21, 0.01), ArenaKit.uhd_material("fur", Color(0.98, 0.98, 1.0), ArenaKit.toon_mat(Color.WHITE, 0.65, 0.25, 0.60, true), 2.8, false, 0.68))
 		&"propeller":
 			# Vibrant cover-art rainbow propeller beanie!
-			var dome := _sphere_child(_hat_root, 0.282, Vector3(0.0, base_y - 0.02, 0.01), ArenaKit.toon_mat(Color(1.0, 0.82, 0.14), 0.36, 0.56, 0.72, true), 0.70)
-			_sphere_child(dome, 0.265, Vector3(-0.055, -0.005, -0.02), ArenaKit.toon_mat(Color(0.95, 0.26, 0.24), 0.36, 0.56, 0.0, true), 0.66)
-			_sphere_child(dome, 0.265, Vector3(0.055, -0.005, 0.02), ArenaKit.toon_mat(Color(0.24, 0.76, 0.34), 0.36, 0.56, 0.0, true), 0.66)
-			_box_child(_hat_root, Vector3(0.32, 0.034, 0.22), Vector3(0.0, base_y - 0.06, -0.24), ArenaKit.toon_mat(Color(0.18, 0.76, 0.36), 0.36, 0.55, 0.60, true), Vector3(8.0, 0.0, 0.0))
-			_tube_child(_hat_root, 0.022, 0.13, Vector3(0.0, base_y + 0.19, 0.01), ArenaKit.toon_mat(Color(0.95, 0.78, 0.22), 0.25, 0.75, 0.45, true))
+			var dome := _sphere_child(_hat_root, 0.282, Vector3(0.0, base_y - 0.02, 0.01), ArenaKit.uhd_material("fabric", Color(1.0, 0.82, 0.14), ArenaKit.toon_mat(Color(1.0, 0.82, 0.14), 0.36, 0.56, 0.72, true), 3.0, false, 0.62), 0.70)
+			_sphere_child(dome, 0.265, Vector3(-0.055, -0.005, -0.02), ArenaKit.uhd_material("fabric", Color(0.95, 0.26, 0.24), ArenaKit.toon_mat(Color(0.95, 0.26, 0.24), 0.36, 0.56, 0.0, true), 3.0, false, 0.62), 0.66)
+			_sphere_child(dome, 0.265, Vector3(0.055, -0.005, 0.02), ArenaKit.uhd_material("fabric", Color(0.24, 0.76, 0.34), ArenaKit.toon_mat(Color(0.24, 0.76, 0.34), 0.36, 0.56, 0.0, true), 3.0, false, 0.62), 0.66)
+			_box_child(_hat_root, Vector3(0.32, 0.034, 0.22), Vector3(0.0, base_y - 0.06, -0.24), ArenaKit.uhd_material("slide", Color(0.18, 0.76, 0.36), ArenaKit.toon_mat(Color(0.18, 0.76, 0.36), 0.36, 0.55, 0.60, true), 2.4, false), Vector3(8.0, 0.0, 0.0))
+			_tube_child(_hat_root, 0.022, 0.13, Vector3(0.0, base_y + 0.19, 0.01), ArenaKit.uhd_material("anodized", Color(0.95, 0.78, 0.22), ArenaKit.toon_mat(Color(0.95, 0.78, 0.22), 0.25, 0.75, 0.45, true), 2.5, false))
 			_propeller = Node3D.new()
 			_propeller.position = Vector3(0.0, base_y + 0.255, 0.01)
 			_hat_root.add_child(_propeller)
-			_box_child(_propeller, Vector3(0.54, 0.022, 0.088), Vector3.ZERO, ArenaKit.toon_mat(Color(0.16, 0.54, 1.0), 0.28, 0.70, 0.55, true))
-			_box_child(_propeller, Vector3(0.088, 0.023, 0.54), Vector3.ZERO, ArenaKit.toon_mat(Color(1.0, 0.36, 0.22), 0.28, 0.70, 0.55, true))
-			_sphere_child(_propeller, 0.042, Vector3(0.0, 0.018, 0.0), ArenaKit.toon_mat(Color(1.0, 0.86, 0.18), 0.22, 0.80, 0.40, true))
+			_box_child(_propeller, Vector3(0.54, 0.022, 0.088), Vector3.ZERO, ArenaKit.uhd_material("slide", Color(0.16, 0.54, 1.0), ArenaKit.toon_mat(Color(0.16, 0.54, 1.0), 0.28, 0.70, 0.55, true), 2.2, false))
+			_box_child(_propeller, Vector3(0.088, 0.023, 0.54), Vector3.ZERO, ArenaKit.uhd_material("slide", Color(1.0, 0.36, 0.22), ArenaKit.toon_mat(Color(1.0, 0.36, 0.22), 0.28, 0.70, 0.55, true), 2.2, false))
+			_sphere_child(_propeller, 0.042, Vector3(0.0, 0.018, 0.0), ArenaKit.uhd_material("anodized", Color(1.0, 0.86, 0.18), ArenaKit.toon_mat(Color(1.0, 0.86, 0.18), 0.22, 0.80, 0.40, true), 2.5, false))
 		&"party":
-			ArenaKit.deco_cylinder(_hat_root, 0.17, 0.42, Vector3(0.0, base_y + 0.18, 0.0), _tint.lightened(0.25), Vector3.ZERO, 0.0)
-			_sphere_child(_hat_root, 0.075, Vector3(0.0, base_y + 0.41, 0.0), ArenaKit.toon_mat(Color(1.0, 0.85, 0.2), 0.45, 0.45, 0.55, true))
+			ArenaKit.paint_uhd(ArenaKit.deco_cylinder(_hat_root, 0.17, 0.42, Vector3(0.0, base_y + 0.18, 0.0), _tint.lightened(0.25), Vector3.ZERO, 0.0), "fabric", _tint.lightened(0.25), 3.0, false)
+			_sphere_child(_hat_root, 0.075, Vector3(0.0, base_y + 0.41, 0.0), ArenaKit.uhd_material("fur", Color(1.0, 0.85, 0.2), ArenaKit.toon_mat(Color(1.0, 0.85, 0.2), 0.45, 0.45, 0.55, true), 2.8, false, 0.68))
 		&"cowboy":
-			var leather_mat := ArenaKit.toon_mat(Color(0.58, 0.36, 0.18), 0.58, 0.32, 0.72, true, Color(0.32, 0.16, 0.14))
+			var leather_mat := ArenaKit.uhd_material("fabric", Color(0.62, 0.40, 0.22), ArenaKit.toon_mat(Color(0.58, 0.36, 0.18), 0.58, 0.32, 0.72, true, Color(0.32, 0.16, 0.14)), 2.6, false, 0.62)
 			_tube_child(_hat_root, 0.46, 0.045, Vector3(0.0, base_y - 0.02, 0.0), leather_mat)
 			_tube_child(_hat_root, 0.225, 0.24, Vector3(0.0, base_y + 0.11, 0.0), leather_mat)
 			_tube_child(_hat_root, 0.232, 0.055, Vector3(0.0, base_y + 0.02, 0.0), main_mat)
 		&"crown":
-			var gold_mat := ArenaKit.toon_mat(GOLD, 0.22, 0.85, 0.65, true, Color(0.65, 0.38, 0.10))
+			var gold_mat := ArenaKit.uhd_material("anodized", GOLD, ArenaKit.toon_mat(GOLD, 0.22, 0.85, 0.65, true, Color(0.65, 0.38, 0.10)), 2.4, false, 0.48)
 			_tube_child(_hat_root, 0.235, 0.125, Vector3(0.0, base_y + 0.03, 0.0), gold_mat)
 			for i in 5:
 				var angle := TAU * float(i) / 5.0
@@ -866,22 +888,23 @@ func _build_hat() -> void:
 			# Cover-art aviator cap + oversized cyan-lens goggles pushed onto forehead!
 			_sphere_child(_hat_root, 0.278, Vector3(0.0, base_y - 0.015, 0.01), main_mat, 0.64)
 			_box_child(_hat_root, Vector3(0.34, 0.036, 0.22), Vector3(0.0, base_y - 0.055, -0.24), main_mat, Vector3(8.0, 0.0, 0.0))
-			var strap_mat := ArenaKit.toon_mat(Color(0.32, 0.22, 0.14), 0.55, 0.35, 0.55, true)
+			var strap_mat := ArenaKit.uhd_material("fabric", Color(0.38, 0.26, 0.18), ArenaKit.toon_mat(Color(0.32, 0.22, 0.14), 0.55, 0.35, 0.55, true), 2.8, false)
+			var frame_mat := ArenaKit.uhd_material("anodized", Color(0.32, 0.24, 0.18), strap_mat, 2.5, false)
 			var lens_mat := ArenaKit.toon_mat(Color(0.42, 0.90, 1.0), 0.10, 0.95, 0.45, true, Color(0.14, 0.42, 0.72))
 			_tube_child(_hat_root, 0.282, 0.065, Vector3(0.0, base_y - 0.02, 0.01), strap_mat)
 			for side: float in [-1.0, 1.0]:
-				_tube_child(_hat_root, 0.095, 0.065, Vector3(side * 0.102, base_y + 0.005, -0.235), strap_mat, Vector3(90.0, 0.0, 0.0))
+				_tube_child(_hat_root, 0.095, 0.065, Vector3(side * 0.102, base_y + 0.005, -0.235), frame_mat, Vector3(90.0, 0.0, 0.0))
 				_tube_child(_hat_root, 0.072, 0.075, Vector3(side * 0.102, base_y + 0.005, -0.242), lens_mat, Vector3(90.0, 0.0, 0.0))
 		&"bunny":
-			var white_mat := ArenaKit.toon_mat(Color(0.98, 0.98, 1.0), 0.52, 0.35, 0.65, true)
-			var pink_mat := ArenaKit.toon_mat(Color(1.0, 0.62, 0.76), 0.55, 0.30, 0.0, true)
+			var white_mat := ArenaKit.uhd_material("fur", Color(0.98, 0.98, 1.0), ArenaKit.toon_mat(Color(0.98, 0.98, 1.0), 0.52, 0.35, 0.65, true), 2.8, false, 0.68)
+			var pink_mat := ArenaKit.uhd_material("fur", Color(1.0, 0.68, 0.80), ArenaKit.toon_mat(Color(1.0, 0.62, 0.76), 0.55, 0.30, 0.0, true), 2.8, false, 0.60)
 			for side: float in [-1.0, 1.0]:
 				var ear := _sphere_child(_hat_root, 0.072, Vector3(side * 0.115, base_y + 0.22, 0.0), white_mat, 3.2)
 				ear.rotation_degrees.z = -side * 14.0
 				var inner := _sphere_child(_hat_root, 0.042, Vector3(side * 0.117, base_y + 0.22, -0.042), pink_mat, 4.4)
 				inner.rotation_degrees.z = -side * 14.0
 		&"horns":
-			var horn_mat := ArenaKit.toon_mat(Color(0.96, 0.20, 0.24), 0.28, 0.65, 0.65, true)
+			var horn_mat := ArenaKit.uhd_material("slide", Color(0.96, 0.22, 0.26), ArenaKit.toon_mat(Color(0.96, 0.20, 0.24), 0.28, 0.65, 0.65, true), 2.2, false)
 			for side: float in [-1.0, 1.0]:
 				var h := ArenaKit.deco_cylinder(_hat_root, 0.068, 0.24, Vector3(side * 0.145, base_y + 0.08, -0.04), Color(0.96, 0.20, 0.24), Vector3(0.0, 0.0, -side * 25.0), 0.0)
 				h.material_override = horn_mat

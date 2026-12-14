@@ -39,6 +39,10 @@ func _ready() -> void:
 	mat.set_shader_parameter(&"shallow_color", puddle_color.lightened(0.2))
 	mat.set_shader_parameter(&"deep_color", puddle_color.darkened(0.3))
 	mat.set_shader_parameter(&"puddle_radius", radius)
+	var ripple_map := UhdPack.texture("pool_normal")
+	if ripple_map != null:
+		mat.set_shader_parameter(&"use_ripple_map", true)
+		mat.set_shader_parameter(&"ripple_map", ripple_map)
 	_water_mesh.material_override = mat
 	_water_mesh.position.y = 0.02
 	_water_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

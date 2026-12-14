@@ -71,20 +71,37 @@ func _process(delta: float) -> void:
 func _build_ground_and_trees() -> void:
 	var lawn_material := ShaderMaterial.new()
 	lawn_material.shader = LAWN_SHADER
+	lawn_material.set_shader_parameter(&"use_grass_textures", true)
+	lawn_material.set_shader_parameter(&"grass_albedo", ArenaKit.GRASS_ALBEDO)
+	lawn_material.set_shader_parameter(&"grass_normal", ArenaKit.GRASS_NORMAL)
+	var grass := UhdPack.texture("grass_albedo")
+	if grass != null:
+		lawn_material.set_shader_parameter(&"grass_albedo", grass)
+		lawn_material.set_shader_parameter(&"grass_normal", UhdPack.texture("grass_normal", ArenaKit.GRASS_NORMAL))
+		lawn_material.set_shader_parameter(&"grass_orm", UhdPack.texture("grass_orm"))
+		lawn_material.set_shader_parameter(&"uhd_lawn", true)
 	var ground := ArenaKit.box(geometry, Vector3(HALF_X * 2.0, 1.0, HALF_Z * 2.0), Vector3(0.0, -0.5, 0.0), Color(0.32, 0.65, 0.26))
 	(ground.get_node("Mesh") as MeshInstance3D).material_override = lawn_material
 
 	# Surrounding forest floor backdrop
-	ArenaKit.deco_box(decor, Vector3(440.0, 0.2, 440.0), Vector3(0.0, -0.16, 0.0), Color(0.26, 0.55, 0.22))
+	var skirt := ArenaKit.deco_box(decor, Vector3(440.0, 0.2, 440.0), Vector3(0.0, -0.16, 0.0), Color(0.26, 0.55, 0.22))
+	var skirt_mat := lawn_material.duplicate() as ShaderMaterial
+	skirt_mat.set_shader_parameter(&"color_a", Color(0.28, 0.58, 0.24))
+	skirt_mat.set_shader_parameter(&"color_b", Color(0.25, 0.53, 0.21))
+	skirt.material_override = skirt_mat
 
 	# Rustic wooden perimeter fence + invisible sky blockers
 	var fence_h := 3.8
 	var sky_h := 24.0
 	var thick := 0.6
-	ArenaKit.box(geometry, Vector3(HALF_X * 2.0 + thick * 2.0, fence_h, thick), Vector3(0.0, fence_h * 0.5, -HALF_Z - thick * 0.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(HALF_X * 2.0 + thick * 2.0, fence_h, thick), Vector3(0.0, fence_h * 0.5, HALF_Z + thick * 0.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(thick, fence_h, HALF_Z * 2.0), Vector3(-HALF_X - thick * 0.5, fence_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(thick, fence_h, HALF_Z * 2.0), Vector3(HALF_X + thick * 0.5, fence_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(HALF_X * 2.0 + thick * 2.0, fence_h, thick), Vector3(0.0, fence_h * 0.5, -HALF_Z - thick * 0.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.68, true, 0.75)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(HALF_X * 2.0 + thick * 2.0, fence_h, thick), Vector3(0.0, fence_h * 0.5, HALF_Z + thick * 0.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.68, true, 0.75)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(thick, fence_h, HALF_Z * 2.0), Vector3(-HALF_X - thick * 0.5, fence_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.68, true, 0.75)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(thick, fence_h, HALF_Z * 2.0), Vector3(HALF_X + thick * 0.5, fence_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.68, true, 0.75)
 	ArenaKit.blocker(geometry, Vector3(HALF_X * 2.0 + 2.0, sky_h, thick), Vector3(0.0, fence_h + sky_h * 0.5, -HALF_Z - thick * 0.5))
 	ArenaKit.blocker(geometry, Vector3(HALF_X * 2.0 + 2.0, sky_h, thick), Vector3(0.0, fence_h + sky_h * 0.5, HALF_Z + thick * 0.5))
 	ArenaKit.blocker(geometry, Vector3(thick, sky_h, HALF_Z * 2.0), Vector3(-HALF_X - thick * 0.5, fence_h + sky_h * 0.5, 0.0))
@@ -112,15 +129,16 @@ func _build_ground_and_trees() -> void:
 func _build_giant_tree(at: Vector3, radius: float, height: float) -> void:
 	var trunk := ArenaKit.cylinder(geometry, radius, height, at + Vector3(0.0, height * 0.5, 0.0), TRUNK, ArenaKit.SurfaceType.WOOD)
 	(trunk.get_node("Mesh") as MeshInstance3D).material_override = ArenaKit.bark_mat()
+	ArenaKit.paint_uhd(trunk, "bark", Color.WHITE, 0.52, true, 0.85, 1.0)
 	var leaf_m1 := ArenaKit.foliage_mat(Color(0.86, 0.96, 0.84), 0.25)
 	var leaf_m2 := ArenaKit.foliage_mat(Color(1.02, 1.08, 0.90), 0.28)
 	var leaf_m3 := ArenaKit.foliage_mat(Color(1.12, 1.06, 0.78), 0.30)
 	var dome1 := ArenaKit.deco_sphere(decor, radius * 3.3, at + Vector3(0.0, height - 0.6, 0.0), LEAF, 0.72)
-	dome1.material_override = leaf_m1
+	dome1.material_override = ArenaKit.uhd_material("foliage", Color(0.82, 0.92, 0.76), leaf_m1, 1.25, true, 0.60)
 	var dome2 := ArenaKit.deco_sphere(decor, radius * 2.6, at + Vector3(1.6, height + 2.0, -1.1), LEAF_LIGHT, 0.68)
-	dome2.material_override = leaf_m2
+	dome2.material_override = ArenaKit.uhd_material("foliage", Color(0.92, 0.98, 0.82), leaf_m2, 1.25, true, 0.60)
 	var dome3 := ArenaKit.deco_sphere(decor, radius * 2.2, at + Vector3(-1.4, height + 3.0, 1.2), LEAF_GOLD, 0.65)
-	dome3.material_override = leaf_m3
+	dome3.material_override = ArenaKit.uhd_material("foliage", Color(0.98, 0.94, 0.70), leaf_m3, 1.25, true, 0.60)
 	_leaves.append(dome1)
 	_leaves.append(dome2)
 	_leaves.append(dome3)
@@ -129,6 +147,7 @@ func _build_giant_tree(at: Vector3, radius: float, height: float) -> void:
 func _build_root_cover(at: Vector3, size: Vector3, rot_y: float) -> void:
 	var root_box := ArenaKit.box(geometry, size, at + Vector3(0.0, size.y * 0.5, 0.0), TRUNK, Vector3(0.0, rot_y, 0.0), ArenaKit.SurfaceType.WOOD)
 	(root_box.get_node("Mesh") as MeshInstance3D).material_override = ArenaKit.bark_mat()
+	ArenaKit.paint_uhd(root_box, "bark", Color.WHITE, 0.65, true, 0.85, 2.0)
 
 
 func _add_village_lantern(at: Vector3) -> void:
@@ -155,7 +174,8 @@ func _build_base_fort_deck(at: Vector3, side_sign: float, tint: Color, tint_dark
 	# 15m x 14m wrap-around timber deck: X in [±18.0, ±33.0], Z in [-7.0, +7.0]
 	var deck_w := 15.0
 	var deck_d := 14.0
-	ArenaKit.box(geometry, Vector3(deck_w, 0.6, deck_d), at - Vector3(0.0, 0.3, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(deck_w, 0.6, deck_d), at - Vector3(0.0, 0.3, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.68, true, 0.70)
 
 	var rail_h := 1.1
 	var rail_t := 0.26
@@ -163,33 +183,43 @@ func _build_base_fort_deck(at: Vector3, side_sign: float, tint: Color, tint_dark
 	var outer_x := at.x + side_sign * (deck_w * 0.5) # ±33.0 (rear edge)
 
 	# Outer rear railing (behind pavilion)
-	ArenaKit.box(geometry, Vector3(rail_t, rail_h, deck_d), Vector3(outer_x, at.y + rail_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(rail_t, rail_h, deck_d), Vector3(outer_x, at.y + rail_h * 0.5, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.78, true, 0.70)
 
 	# Inner chasm-facing railing split for center rope bridge (Z in [-1.8, +1.8])
-	ArenaKit.box(geometry, Vector3(rail_t, rail_h, 5.0), Vector3(inner_x, at.y + rail_h * 0.5, -4.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(rail_t, rail_h, 5.0), Vector3(inner_x, at.y + rail_h * 0.5, 4.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(rail_t, rail_h, 5.0), Vector3(inner_x, at.y + rail_h * 0.5, -4.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.78, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(rail_t, rail_h, 5.0), Vector3(inner_x, at.y + rail_h * 0.5, 4.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.78, true, 0.70)
 
 	# North & South railings split cleanly for:
 	#   * Outer Ground Ramp at X = ±25.5 (opening X in [±23.8, ±27.2], width 3.4m)
 	#   * Inner Village Catwalk at X = ±19.3 (opening X in [±18.0, ±20.6], width 2.6m)
 	for edge_z: float in [-7.0, 7.0]:
 		# Rear rail segment (X: ±27.2..±33.0, length 5.8)
-		ArenaKit.box(geometry, Vector3(5.8, rail_h, rail_t), Vector3(side_sign * 30.1, at.y + rail_h * 0.5, edge_z), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(5.8, rail_h, rail_t), Vector3(side_sign * 30.1, at.y + rail_h * 0.5, edge_z), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.78, true, 0.70)
 		# Middle rail segment between ground ramp and catwalk (X: ±20.6..±23.8, length 3.2)
-		ArenaKit.box(geometry, Vector3(3.2, rail_h, rail_t), Vector3(side_sign * 22.2, at.y + rail_h * 0.5, edge_z), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.2, rail_h, rail_t), Vector3(side_sign * 22.2, at.y + rail_h * 0.5, edge_z), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.78, true, 0.70)
 
 	# Sheltered Ewok Flag Pavilion tucked BEHIND the home trunk (clear 3.2m walk-through around trunk!)
 	# Trunk sits at X = ±25.5 (r = 1.9 -> outer face ±27.4). Pavilion occupies X in [±29.0, ±32.6], Z in [-3.4, +3.4].
 	var pav_center_x := side_sign * 30.8
 	# Back wall
-	ArenaKit.box(geometry, Vector3(0.4, 3.2, 6.8), Vector3(side_sign * 32.6, at.y + 1.6, 0.0), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.4, 3.2, 6.8), Vector3(side_sign * 32.6, at.y + 1.6, 0.0), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", tint.lightened(0.22), 0.78, true, 0.65)
 	# Side half-walls (leaves wide 2.4m walk-around lanes on N/S of pavilion!)
-	ArenaKit.box(geometry, Vector3(3.6, 3.2, 0.4), Vector3(pav_center_x, at.y + 1.6, -3.2), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(3.6, 3.2, 0.4), Vector3(pav_center_x, at.y + 1.6, 3.2), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.6, 3.2, 0.4), Vector3(pav_center_x, at.y + 1.6, -3.2), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", tint.lightened(0.22), 0.78, true, 0.65)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.6, 3.2, 0.4), Vector3(pav_center_x, at.y + 1.6, 3.2), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", tint.lightened(0.22), 0.78, true, 0.65)
 	# Solid shingled Ewok pavilion roof
 	var pav_roof := ArenaKit.box(geometry, Vector3(4.4, 0.3, 7.6), Vector3(pav_center_x, at.y + 3.35, 0.0), tint_dark)
 	(pav_roof.get_node("Mesh") as MeshInstance3D).material_override = ArenaKit.shingle_mat(tint_dark, 0.38)
-	ArenaKit.prism(geometry, Vector3(4.6, 1.5, 7.6), Vector3(pav_center_x, at.y + 4.25, 0.0), THATCH)
+	ArenaKit.paint_uhd(pav_roof, "shingles", tint_dark.lerp(Color.WHITE, 0.55), 0.85, true, 0.75)
+	ArenaKit.paint_uhd(ArenaKit.prism(geometry, Vector3(4.6, 1.5, 7.6), Vector3(pav_center_x, at.y + 4.25, 0.0), THATCH),
+			"thatch", Color.WHITE, 0.85, true, 0.85)
 
 	# Team sign & waving cloth banner facing across the village
 	var sign_x := pav_center_x - side_sign * 2.15
@@ -197,10 +227,13 @@ func _build_base_fort_deck(at: Vector3, side_sign: float, tint: Color, tint_dark
 			Vector3(0.0, 90.0 if side_sign < 0 else -90.0, 0.0), Color.WHITE, 72, 0.008)
 	ArenaKit.waving_flag(decor, Vector3(sign_x, at.y + 5.8, 0.0), Vector2(2.8, 1.6), tint, Color(1.0, 0.96, 0.86),
 			Vector3(0.0, 0.0 if side_sign < 0 else 180.0, 0.0))
+	ArenaKit.paint_flag_banners(decor)
 
 	# Tactical cover crates on the front deck flanking the trunk (clear of spawns & paths)
-	ArenaKit.box(geometry, Vector3(1.3, 1.3, 1.3), Vector3(side_sign * 21.2, at.y + 0.65, -2.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(1.3, 1.3, 1.3), Vector3(side_sign * 21.2, at.y + 0.65, 2.5), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.3, 1.3, 1.3), Vector3(side_sign * 21.2, at.y + 0.65, -2.5), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
+	ArenaKit.paint_painted_wood(ArenaKit.box(geometry, Vector3(1.3, 1.3, 1.3), Vector3(side_sign * 21.2, at.y + 0.65, 2.5), tint, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			tint.lightened(0.08), 0.85, 0.70)
 	_add_village_lantern(Vector3(side_sign * 28.8, at.y + 3.0, 0.0))
 
 
@@ -209,14 +242,18 @@ func _build_base_fort_deck(at: Vector3, side_sign: float, tint: Color, tint_dark
 func _build_ewok_village_platforms() -> void:
 	# 1. Center Chasm Crossroads Platform (Y = 5.4, 7.2 x 7.2 -> X: -3.6..+3.6, Z: -3.6..+3.6)
 	var cross_pos := Vector3(0.0, DECK_Y, 0.0)
-	ArenaKit.box(geometry, Vector3(7.2, 0.5, 7.2), cross_pos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(7.2, 0.5, 7.2), cross_pos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.72, true, 0.70)
 	# Corner wooden corner posts + decorative hanging support cables
 	for cx: float in [-3.4, 3.4]:
 		for cz: float in [-3.4, 3.4]:
-			ArenaKit.cylinder(geometry, 0.14, 1.2, cross_pos + Vector3(cx, 0.6, cz), WOOD_DARK, ArenaKit.SurfaceType.WOOD)
+			ArenaKit.paint_uhd(ArenaKit.cylinder(geometry, 0.14, 1.2, cross_pos + Vector3(cx, 0.6, cz), WOOD_DARK, ArenaKit.SurfaceType.WOOD),
+					"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
 	# Staggered chest-high cover shields on Crossroads (keeps all 4 bridge/slide entries wide open!)
-	ArenaKit.box(geometry, Vector3(0.4, 1.45, 2.0), cross_pos + Vector3(-2.4, 0.725, -2.1), WOOD_DARK, Vector3(0.0, 22.0, 0.0), ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(0.4, 1.45, 2.0), cross_pos + Vector3(2.4, 0.725, 2.1), WOOD_DARK, Vector3(0.0, 22.0, 0.0), ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.4, 1.45, 2.0), cross_pos + Vector3(-2.4, 0.725, -2.1), WOOD_DARK, Vector3(0.0, 22.0, 0.0), ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.4, 1.45, 2.0), cross_pos + Vector3(2.4, 0.725, 2.1), WOOD_DARK, Vector3(0.0, 22.0, 0.0), ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 	_add_village_lantern(cross_pos + Vector3(-3.3, 1.5, -3.3))
 	_add_village_lantern(cross_pos + Vector3(3.3, 1.5, 3.3))
 
@@ -224,55 +261,79 @@ func _build_ewok_village_platforms() -> void:
 	# Bounds: X in [±12.2, ±20.6], Z in [-20.2, -11.8]
 	for side_sign: float in [-1.0, 1.0]:
 		var wpos := Vector3(side_sign * 16.4, WATCH_Y, -16.0)
-		ArenaKit.box(geometry, Vector3(8.4, 0.5, 8.4), wpos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(8.4, 0.5, 8.4), wpos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.88, 0.66, 0.44), 0.72, true, 0.70)
 		# North & Outer railings
-		ArenaKit.box(geometry, Vector3(8.4, 1.05, 0.24), wpos + Vector3(0.0, 0.525, -4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 8.4), wpos + Vector3(side_sign * 4.1, 0.525, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(8.4, 1.05, 0.24), wpos + Vector3(0.0, 0.525, -4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 8.4), wpos + Vector3(side_sign * 4.1, 0.525, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# Inner edge railing split for Crow's Nest ramp (Z in [-17.4, -14.6])
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), wpos + Vector3(-side_sign * 4.1, 0.525, -2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), wpos + Vector3(-side_sign * 4.1, 0.525, 2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), wpos + Vector3(-side_sign * 4.1, 0.525, -2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), wpos + Vector3(-side_sign * 4.1, 0.525, 2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# South edge railing split for Base Fort catwalk at X = ±19.3 (X in [±18.0, ±20.6])
-		ArenaKit.box(geometry, Vector3(5.4, 1.05, 0.24), wpos + Vector3(-side_sign * 1.4, 0.525, 4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(5.4, 1.05, 0.24), wpos + Vector3(-side_sign * 1.4, 0.525, 4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# Rustic Ewok corner hut canopy roof (solid!) & cover crate
 		var hut_corner := wpos + Vector3(side_sign * 2.4, 0.0, -2.4)
-		ArenaKit.cylinder(geometry, 0.14, 3.0, hut_corner + Vector3(-side_sign * 1.2, 1.5, 1.2), WOOD_DARK, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(3.2, 0.26, 3.2), hut_corner + Vector3(0.0, 3.05, 0.0), THATCH, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), wpos + Vector3(-side_sign * 2.1, 0.6, -2.3), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.cylinder(geometry, 0.14, 3.0, hut_corner + Vector3(-side_sign * 1.2, 1.5, 1.2), WOOD_DARK, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.2, 0.26, 3.2), hut_corner + Vector3(0.0, 3.05, 0.0), THATCH, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"thatch", Color.WHITE, 0.90, true, 0.80)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), wpos + Vector3(-side_sign * 2.1, 0.6, -2.3), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
 		_add_village_lantern(wpos + Vector3(0.0, 2.6, 2.2))
 
 	# 3. SW & SE Canopy Village Platforms (X = ±16.4, Z = +16.0, Y = 5.4, size 8.4 x 8.4)
 	# Bounds: X in [±12.2, ±20.6], Z in [+11.8, +20.2]
 	for side_sign: float in [-1.0, 1.0]:
 		var spos := Vector3(side_sign * 16.4, DECK_Y, 16.0)
-		ArenaKit.box(geometry, Vector3(8.4, 0.5, 8.4), spos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(8.4, 0.5, 8.4), spos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.88, 0.66, 0.44), 0.72, true, 0.70)
 		# South & Outer railings
-		ArenaKit.box(geometry, Vector3(8.4, 1.05, 0.24), spos + Vector3(0.0, 0.525, 4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 8.4), spos + Vector3(side_sign * 4.1, 0.525, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(8.4, 1.05, 0.24), spos + Vector3(0.0, 0.525, 4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 8.4), spos + Vector3(side_sign * 4.1, 0.525, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# Inner edge railing split for South Hub bridge (Z in [+14.6, +17.4])
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), spos + Vector3(-side_sign * 4.1, 0.525, -2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), spos + Vector3(-side_sign * 4.1, 0.525, 2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), spos + Vector3(-side_sign * 4.1, 0.525, -2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 2.6), spos + Vector3(-side_sign * 4.1, 0.525, 2.9), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# North edge railing split for Base Fort bridge at X = ±19.3 (X in [±18.0, ±20.6])
-		ArenaKit.box(geometry, Vector3(5.4, 1.05, 0.24), spos + Vector3(-side_sign * 1.4, 0.525, -4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(5.4, 1.05, 0.24), spos + Vector3(-side_sign * 1.4, 0.525, -4.1), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 		# Ewok awning cover & barrel
-		ArenaKit.box(geometry, Vector3(1.2, 1.3, 1.2), spos + Vector3(side_sign * 2.2, 0.65, 2.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.2, 1.3, 1.2), spos + Vector3(side_sign * 2.2, 0.65, 2.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
 		_add_village_lantern(spos + Vector3(0.0, 2.5, -2.2))
 
 	# 4. South Ewok Village Hub Platform (X = 0.0, Z = +16.0, Y = 5.8, size 9.6 x 9.6)
 	# Bounds: X in [-4.8, +4.8], Z in [+11.2, +20.8]
 	var hub_pos := Vector3(0.0, SOUTH_HUB_Y, 16.0)
-	ArenaKit.box(geometry, Vector3(9.6, 0.5, 9.6), hub_pos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(9.6, 0.5, 9.6), hub_pos - Vector3(0.0, 0.25, 0.0), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.72, true, 0.70)
 	# South railing
-	ArenaKit.box(geometry, Vector3(9.6, 1.05, 0.24), hub_pos + Vector3(0.0, 0.525, 4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(9.6, 1.05, 0.24), hub_pos + Vector3(0.0, 0.525, 4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 	# North railing split for Center Crossroads bridge (X in [-1.7, +1.7])
-	ArenaKit.box(geometry, Vector3(3.1, 1.05, 0.24), hub_pos + Vector3(-3.25, 0.525, -4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(3.1, 1.05, 0.24), hub_pos + Vector3(3.25, 0.525, -4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.1, 1.05, 0.24), hub_pos + Vector3(-3.25, 0.525, -4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(3.1, 1.05, 0.24), hub_pos + Vector3(3.25, 0.525, -4.7), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 	# West & East railings split for SW/SE bridges (Z in [+14.6, +17.4])
 	for sx: float in [-4.7, 4.7]:
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 3.2), hub_pos + Vector3(sx, 0.525, -3.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.24, 1.05, 3.2), hub_pos + Vector3(sx, 0.525, 3.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 3.2), hub_pos + Vector3(sx, 0.525, -3.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.24, 1.05, 3.2), hub_pos + Vector3(sx, 0.525, 3.2), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.80, true, 0.70)
 	# Decorative rustic Ewok village totem & cover crates
-	ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), hub_pos + Vector3(-2.6, 0.6, 2.5), Color(0.88, 0.55, 0.22), Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), hub_pos + Vector3(2.6, 0.6, 2.5), Color(0.24, 0.68, 0.78), Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), hub_pos + Vector3(-2.6, 0.6, 2.5), Color(0.88, 0.55, 0.22), Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.96, 0.66, 0.32), 0.85, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.2, 1.2, 1.2), hub_pos + Vector3(2.6, 0.6, 2.5), Color(0.24, 0.68, 0.78), Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.36, 0.82, 0.90), 0.85, true, 0.70)
 	_add_village_lantern(hub_pos + Vector3(0.0, 2.8, -3.5))
 
 
@@ -308,31 +369,39 @@ func _build_rope_bridge_x(x_start: float, x_end: float, z: float, y: float, widt
 	var span := absf(x_end - x_start)
 	var mid_x := (x_start + x_end) * 0.5
 	# Flush continuous walking deck (zero lip or snag!)
-	ArenaKit.box(geometry, Vector3(span, 0.3, width), Vector3(mid_x, y - 0.15, z), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(span, 0.3, width), Vector3(mid_x, y - 0.15, z), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.76, true, 0.70)
 	# Decorative slatted plank ribs slightly recessed so walking is glass-smooth
 	var plank_count := 10
 	var step := span / float(plank_count)
 	for i in plank_count:
 		var px := minf(x_start, x_end) + step * (float(i) + 0.5)
-		ArenaKit.deco_box(decor, Vector3(step * 0.72, 0.04, width + 0.18), Vector3(px, y - 0.01, z), WOOD_DARK, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.deco_box(decor, Vector3(step * 0.72, 0.04, width + 0.18), Vector3(px, y - 0.01, z), WOOD_DARK, Vector3.ZERO, 0.0, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.68, 0.48, 0.30), 0.85, true, 0.70)
 	# Rope side guardrails + wooden stanchion posts
 	for sz: float in [-width * 0.5, width * 0.5]:
-		ArenaKit.box(geometry, Vector3(span, 0.9, 0.14), Vector3(mid_x, y + 0.45, z + sz), ROPE, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.deco_box(decor, Vector3(span + 0.2, 0.14, 0.16), Vector3(mid_x, y + 0.92, z + sz), ROPE)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(span, 0.9, 0.14), Vector3(mid_x, y + 0.45, z + sz), ROPE, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"rope", Color(0.95, 0.88, 0.72), 1.45, true, 0.85)
+		ArenaKit.paint_uhd(ArenaKit.deco_box(decor, Vector3(span + 0.2, 0.14, 0.16), Vector3(mid_x, y + 0.92, z + sz), ROPE),
+				"rope", Color(0.98, 0.92, 0.76), 1.65, true, 0.85)
 		for p in 3:
 			var post_x := lerpf(x_start, x_end, float(p + 1) / 4.0)
-			ArenaKit.deco_cylinder(decor, 0.08, 1.1, Vector3(post_x, y + 0.55, z + sz), WOOD_DARK, Vector3.ZERO, -1.0, ArenaKit.SurfaceType.WOOD)
+			ArenaKit.paint_uhd(ArenaKit.deco_cylinder(decor, 0.08, 1.1, Vector3(post_x, y + 0.55, z + sz), WOOD_DARK, Vector3.ZERO, -1.0, ArenaKit.SurfaceType.WOOD),
+					"timber", Color(0.68, 0.48, 0.30), 0.95, true, 0.70)
 
 
 func _build_sloped_catwalk(low: Vector3, high: Vector3, width: float) -> void:
 	# Flush walkable ramp (top surface runs exactly from low to high)
-	ArenaKit.ramp(geometry, low, high, width, WOOD, 0.3, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.ramp(geometry, low, high, width, WOOD, 0.3, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.76, true, 0.70)
 	# Side rope-and-timber guardrails pitched identically alongside the catwalk
 	var along := (high - low).normalized()
 	var side := Vector3.UP.cross(along).normalized()
 	var rail_offset := side * (width * 0.5 + 0.08)
-	ArenaKit.ramp(geometry, low + rail_offset + Vector3.UP * 0.78, high + rail_offset + Vector3.UP * 0.78, 0.14, ROPE, 0.78, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.ramp(geometry, low - rail_offset + Vector3.UP * 0.78, high - rail_offset + Vector3.UP * 0.78, 0.14, ROPE, 0.78, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.ramp(geometry, low + rail_offset + Vector3.UP * 0.78, high + rail_offset + Vector3.UP * 0.78, 0.14, ROPE, 0.78, ArenaKit.SurfaceType.WOOD),
+			"rope", Color(0.95, 0.88, 0.72), 1.45, true, 0.85)
+	ArenaKit.paint_uhd(ArenaKit.ramp(geometry, low - rail_offset + Vector3.UP * 0.78, high - rail_offset + Vector3.UP * 0.78, 0.14, ROPE, 0.78, ArenaKit.SurfaceType.WOOD),
+			"rope", Color(0.95, 0.88, 0.72), 1.45, true, 0.85)
 
 
 # --- High Crow's Nest & Spire ---
@@ -342,22 +411,30 @@ func _build_crow_nest() -> void:
 	# Bounds: X in [-4.4, +4.4], Z in [-20.4, -11.6]
 	var nest_pos := Vector3(0.0, HIGH_NEST_Y, -16.0)
 	var nest_size := Vector3(8.8, 0.5, 8.8)
-	ArenaKit.box(geometry, nest_size, nest_pos - Vector3(0.0, 0.25, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, nest_size, nest_pos - Vector3(0.0, 0.25, 0.0), WOOD_DARK, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.70, 0.50, 0.32), 0.72, true, 0.70)
 
 	var rail_h := 1.15
 	# North railing
-	ArenaKit.box(geometry, Vector3(nest_size.x, rail_h, 0.22), nest_pos + Vector3(0.0, rail_h * 0.5, -nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(nest_size.x, rail_h, 0.22), nest_pos + Vector3(0.0, rail_h * 0.5, -nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.80, true, 0.70)
 	# West & East railings split for NW/NE catwalk entries (Z in [-17.4, -14.6])
 	for sx: float in [-nest_size.x * 0.5, nest_size.x * 0.5]:
-		ArenaKit.box(geometry, Vector3(0.22, rail_h, 2.9), nest_pos + Vector3(sx, rail_h * 0.5, -2.95), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-		ArenaKit.box(geometry, Vector3(0.22, rail_h, 2.9), nest_pos + Vector3(sx, rail_h * 0.5, 2.95), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.22, rail_h, 2.9), nest_pos + Vector3(sx, rail_h * 0.5, -2.95), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.88, 0.66, 0.44), 0.80, true, 0.70)
+		ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(0.22, rail_h, 2.9), nest_pos + Vector3(sx, rail_h * 0.5, 2.95), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+				"timber", Color(0.88, 0.66, 0.44), 0.80, true, 0.70)
 	# South railing split wide open for Ice Slide Chute (X in [-1.5, +1.5])
-	ArenaKit.box(geometry, Vector3(2.9, rail_h, 0.22), nest_pos + Vector3(-2.95, rail_h * 0.5, nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(2.9, rail_h, 0.22), nest_pos + Vector3(2.95, rail_h * 0.5, nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(2.9, rail_h, 0.22), nest_pos + Vector3(-2.95, rail_h * 0.5, nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.80, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(2.9, rail_h, 0.22), nest_pos + Vector3(2.95, rail_h * 0.5, nest_size.z * 0.5), WOOD, Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.88, 0.66, 0.44), 0.80, true, 0.70)
 
 	# Cover crates on Crow's Nest
-	ArenaKit.box(geometry, Vector3(1.1, 1.1, 1.1), nest_pos + Vector3(-2.6, 0.55, -2.4), Color(1.0, 0.75, 0.2), Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
-	ArenaKit.box(geometry, Vector3(1.1, 1.1, 1.1), nest_pos + Vector3(2.6, 0.55, -2.4), Color(0.2, 0.8, 0.9), Vector3.ZERO, ArenaKit.SurfaceType.WOOD)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.1, 1.1, 1.1), nest_pos + Vector3(-2.6, 0.55, -2.4), Color(1.0, 0.75, 0.2), Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(1.0, 0.82, 0.34), 0.85, true, 0.70)
+	ArenaKit.paint_uhd(ArenaKit.box(geometry, Vector3(1.1, 1.1, 1.1), nest_pos + Vector3(2.6, 0.55, -2.4), Color(0.2, 0.8, 0.9), Vector3.ZERO, ArenaKit.SurfaceType.WOOD),
+			"timber", Color(0.36, 0.90, 0.98), 0.85, true, 0.70)
 	_add_village_lantern(nest_pos + Vector3(0.0, 2.8, 3.8))
 
 	# Chainstorm Power-Up Spot (North of spire trunk)
@@ -382,7 +459,8 @@ func _build_traversals_and_hazards() -> void:
 	var slide_len := sqrt(slide_drop * slide_drop + slide_run * slide_run)
 	var slide_mid := Vector3(0.0, (HIGH_NEST_Y + DECK_Y) * 0.5, -7.6)
 	var slide_angle := rad_to_deg(atan2(slide_drop, slide_run))
-	ArenaKit.ramp(geometry, Vector3(0.0, DECK_Y, -3.6), Vector3(0.0, HIGH_NEST_Y, -11.6), 2.6, Color(0.65, 0.85, 0.95), 0.3, ArenaKit.SurfaceType.PLASTIC)
+	ArenaKit.paint_uhd(ArenaKit.ramp(geometry, Vector3(0.0, DECK_Y, -3.6), Vector3(0.0, HIGH_NEST_Y, -11.6), 2.6, Color(0.65, 0.85, 0.95), 0.3, ArenaKit.SurfaceType.PLASTIC),
+			"slide", Color(0.74, 0.92, 1.0), 0.90, true, 0.35)
 	add_ice_slick(slide_mid + Vector3(0.0, 0.14, 0.0), Vector3(2.4, 0.16, slide_len),
 			Vector3(0.0, 0.0, 1.0), Vector3(slide_angle, 0.0, 0.0))
 

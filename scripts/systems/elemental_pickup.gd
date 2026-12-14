@@ -34,8 +34,9 @@ func _ready() -> void:
 
 	var color := _get_element_color()
 
-	ArenaKit.deco_cylinder(self, 0.8, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.18, 0.25))
+	ArenaKit.paint_uhd(ArenaKit.deco_cylinder(self, 0.8, 0.12, Vector3(0.0, 0.06, 0.0), Color(0.15, 0.18, 0.25)), "anodized", Color(0.22, 0.26, 0.35), 1.4)
 	_ring = ArenaKit.deco_cylinder(self, 0.65, 0.13, Vector3(0.0, 0.07, 0.0), color)
+	ArenaKit.paint_uhd(_ring, "slide", color, 1.6)
 
 	_display = Node3D.new()
 	_display.position.y = 1.3
@@ -141,6 +142,7 @@ func _build_canister(color: Color) -> void:
 	band_mat.albedo_color = Color(0.2, 0.22, 0.28)
 	band_mat.metallic = 0.8
 	band_mat.roughness = 0.4
+	var uhd_band_mat := ArenaKit.uhd_material("anodized", Color(0.26, 0.28, 0.36), band_mat, 2.4, false)
 
 	for band_y: float in [-0.18, 0.18]:
 		var band := MeshInstance3D.new()
@@ -148,7 +150,7 @@ func _build_canister(color: Color) -> void:
 		band_mesh.inner_radius = 0.20
 		band_mesh.outer_radius = 0.25
 		band.mesh = band_mesh
-		band.material_override = band_mat
+		band.material_override = uhd_band_mat
 		band.position.y = band_y
 		_display.add_child(band)
 
